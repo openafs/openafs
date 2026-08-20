@@ -208,9 +208,10 @@ Source33: openafs-client-systemd-helper.sh
 Source34: openafs-LICENSE.Sun
 Source35: openafs-README
 Source37: openafs-server.service
-Source38: openafs.sysconfig
 Source39: openafs-ThisCell
 Source40: openafs-dkms.conf
+Source41: openafs-client.sysconfig
+Source42: openafs-server.sysconfig
 
 %description
 %{openafs_description}
@@ -488,7 +489,8 @@ mv %{buildroot}%{_prefix}/afs/bin/asetkey %{buildroot}%{_sbindir}/asetkey
 #
 mkdir -p %{buildroot}%{_libexecdir}/%{name}
 mkdir -p %{buildroot}%{_sysconfdir}/sysconfig
-install -m 644 %{SOURCE38} %{buildroot}%{_sysconfdir}/sysconfig/openafs
+install -m 644 %{SOURCE41} %{buildroot}%{_sysconfdir}/sysconfig/openafs-client
+install -m 644 %{SOURCE42} %{buildroot}%{_sysconfdir}/sysconfig/openafs-server
 mkdir -p %{buildroot}%{_unitdir}
 install -m 644 %{SOURCE32} %{buildroot}%{_unitdir}/openafs-client.service
 install -m 644 %{SOURCE37} %{buildroot}%{_unitdir}/openafs-server.service
@@ -581,7 +583,29 @@ if [ $1 = 0 ] ; then
 fi
 
 # package openafs-client
+%pre client
+# The client and server settings were combined in one file in previous
+# releases. Migrate non-default client settings from the old config before it
+# is removed by the base package. The file is put into place by the post
+# install scriptlet.
+rm -f %{_localstatedir}/run/openafs-client-sysconfig
+if [ -f %{_sysconfdir}/sysconfig/openafs ]; then
+    if [ ! -f %{_sysconfdir}/sysconfig/openafs-client ]; then
+        AFSD_ARGS=$(. %{_sysconfdir}/sysconfig/openafs >/dev/null 2>&1; echo "$AFSD_ARGS")
+        if [ "x$AFSD_ARGS" != "x-dynroot -fakestat -afsdb" ]; then
+            printf '# OpenAFS Client Configuration\nAFSD_ARGS="%s"\n' \
+                   "$AFSD_ARGS" > %{_localstatedir}/run/openafs-client-sysconfig
+        fi
+    fi
+fi
+
 %post client
+if [ -f %{_localstatedir}/run/openafs-client-sysconfig ]; then
+    cp %{_localstatedir}/run/openafs-client-sysconfig \
+       %{_sysconfdir}/sysconfig/openafs-client
+    rm -f %{_localstatedir}/run/openafs-client-sysconfig
+fi
+
 if [ ! -d /afs ]; then
     mkdir /afs
     chown root:root /afs
@@ -606,7 +630,29 @@ chmod 644 %{_prefix}/vice/etc/CellServDB
 %systemd_postun openafs-client.service
 
 # package openafs-server
+%pre server
+# The client and server settings were combined in one file in previous
+# releases. Migrate non-default server settings from the old config before it
+# is removed by the base package. The file is put into place by the post
+# install scriptlet.
+rm -f %{_localstatedir}/run/openafs-server-sysconfig
+if [ -f %{_sysconfdir}/sysconfig/openafs ]; then
+    if [ ! -f %{_sysconfdir}/sysconfig/openafs-server ]; then
+        BOSSERVER_ARGS=$(. %{_sysconfdir}/sysconfig/openafs >/dev/null 2>&1; echo "$BOSSERVER_ARGS")
+        if [ "x$BOSSERVER_ARGS" != "x" ]; then
+            printf '# OpenAFS Server Configuration\nBOSSERVER_ARGS="%s"\n' \
+                   "$BOSSERVER_ARGS" > %{_localstatedir}/run/openafs-server-sysconfig
+        fi
+    fi
+fi
+
 %post server
+if [ -f %{_localstatedir}/run/openafs-server-sysconfig ]; then
+    cp %{_localstatedir}/run/openafs-server-sysconfig \
+       %{_sysconfdir}/sysconfig/openafs-server
+    rm -f %{_localstatedir}/run/openafs-server-sysconfig
+fi
+
 %systemd_post openafs-server.service
 
 %preun server
@@ -678,7 +724,6 @@ fi
 %if %{with userspace}
 
 %files
-%config(noreplace) %{_sysconfdir}/sysconfig/openafs
 %license LICENSE
 %exclude %{_docdir}/%{name}/LICENSE
 %doc ChangeLog
@@ -780,6 +825,7 @@ fi
 %{_docdir}/%{name}/pdf
 
 %files client
+%config(noreplace) %{_sysconfdir}/sysconfig/openafs-client
 %dir %{_prefix}/vice
 %dir %{_prefix}/vice/cache
 %dir %{_prefix}/vice/etc
@@ -809,6 +855,7 @@ fi
 %{_mandir}/man8/afsd.8*
 
 %files server
+%config(noreplace) %{_sysconfdir}/sysconfig/openafs-server
 %dir %{_prefix}/afs
 %dir %{_prefix}/afs/bin
 %dir %{_prefix}/afs/etc

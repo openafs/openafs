@@ -232,7 +232,7 @@ Source33: openafs-client-systemd-helper.sh
 Source34: openafs-LICENSE.Sun
 Source35: openafs-README
 Source37: openafs-server.service
-Source38: openafs.sysconfig
+Source38: openafs.sysconfig.el7
 Source39: openafs-ThisCell
 Source40: openafs-dkms.conf
 

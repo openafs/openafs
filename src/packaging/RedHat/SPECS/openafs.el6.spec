@@ -233,7 +233,7 @@ Source31: openafs-client.init.el6
 Source34: openafs-LICENSE.Sun
 Source35: openafs-README
 Source36: openafs-server.init.el6
-Source38: openafs.sysconfig
+Source38: openafs.sysconfig.el6
 Source39: openafs-ThisCell
 Source40: openafs-dkms.conf
 

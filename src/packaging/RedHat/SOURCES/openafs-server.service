@@ -3,6 +3,7 @@ Description=OpenAFS Server Service
 After=syslog.target network.target
 
 [Service]
+EnvironmentFile=-/etc/sysconfig/openafs-server
 EnvironmentFile=-/etc/sysconfig/openafs
 ExecStart=/usr/afs/bin/bosserver -nofork $BOSSERVER_ARGS
 ExecStop=/usr/bin/bos shutdown localhost -wait -localauth

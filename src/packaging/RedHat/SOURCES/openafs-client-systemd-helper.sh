@@ -7,6 +7,7 @@ set -e
 
 UMOUNT_TIMEOUT=30
 
+[ -f /etc/sysconfig/openafs-client ] && . /etc/sysconfig/openafs-client
 [ -f /etc/sysconfig/openafs ] && . /etc/sysconfig/openafs
 
 case $1 in
