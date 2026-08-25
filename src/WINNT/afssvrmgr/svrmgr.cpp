@@ -180,14 +180,14 @@ BOOL InitApplication (HINSTANCE hInst, LPTSTR pszCmdLine, int nCmdShow)
    // our windows.
    //
    WNDCLASS wc;
-   GetClassInfo (THIS_HINST, MAKEINTRESOURCE( WC_DIALOG ), &wc);
+   GetClassInfo (THIS_HINST, WC_DIALOG, &wc);
    wc.hInstance = THIS_HINST;
    wc.hIcon = TaLocale_LoadIcon (IDI_MAIN);
    wc.lpszClassName = TEXT("AFSManagerClass");
    wc.style |= CS_GLOBALCLASS;
    RegisterClass (&wc);
 
-   GetClassInfo (THIS_HINST, MAKEINTRESOURCE( WC_DIALOG ), &wc);
+   GetClassInfo (THIS_HINST, WC_DIALOG, &wc);
    wc.hInstance = THIS_HINST;
    wc.hIcon = TaLocale_LoadIcon (IDI_SERVER);
    wc.lpszClassName = TEXT("ServerWindowClass");
