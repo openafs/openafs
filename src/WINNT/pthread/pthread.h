@@ -35,10 +35,15 @@ typedef int pthread_rwlockattr_t;
 typedef int pthread_key_t;
 typedef void *pthread_t;
 
+/* _MSC_VER 1900 is Visual Studio 2015, whose Universal CRT defines timespec. */
+#if defined(_MSC_VER) && _MSC_VER < 1900
 typedef struct  timespec {
     time_t          tv_sec;
     long            tv_nsec;
 } timespec_t;
+#else
+typedef struct timespec timespec_t;
+#endif
 
 
 typedef struct {
