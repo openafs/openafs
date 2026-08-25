@@ -21,6 +21,22 @@ extern "C" {
 #include "al_dynlink.h"
 #include <WINNT/TaAfsAdmSvrClient.h>
 
+#if defined(_MSC_VER) && _MSC_VER >= 1900
+/*
+ * Since Visual Studio 2015 (_MSC_VER 1900), the CRT DLL startup code
+ * pulls in ucrt.lib and vcruntime.lib.  This DLL has its own entry
+ * point, so name the libraries here.  Use the debug versions with the
+ * debug CRT (/MDd), which defines _DEBUG.
+ */
+# if defined(_DEBUG)
+#  pragma comment(lib, "ucrtd.lib")
+#  pragma comment(lib, "vcruntimed.lib")
+# else
+#  pragma comment(lib, "ucrt.lib")
+#  pragma comment(lib, "vcruntime.lib")
+# endif
+#endif
+
 
 /*
  * DEFINITIONS ________________________________________________________________
