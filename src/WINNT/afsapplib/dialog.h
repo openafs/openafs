@@ -129,9 +129,9 @@ typedef struct
    size_t aColumns[ nCOLUMNS_MAX ];	// returns 0-based index into cxColumns
    } VIEWINFO, *LPVIEWINFO;
 
-#define COLUMN_JUSTMASK   0xF0000000    // cxColumns |=  to make right-just col
-#define COLUMN_RIGHTJUST  0x80000000    // cxColumns |=  to make right-just col
-#define COLUMN_CENTERJUST 0x40000000    // cxColumns |=  to make center-just col
+#define COLUMN_JUSTMASK   ((int)0xF0000000)    // cxColumns |=  to make right-just col
+#define COLUMN_RIGHTJUST  ((int)0x80000000)    // cxColumns |=  to make right-just col
+#define COLUMN_CENTERJUST ((int)0x40000000)    // cxColumns |=  to make center-just col
 
 #define COLUMN_SORTREV    0x80000000    // iSort |=  to sort descending
 
