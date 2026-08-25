@@ -28,8 +28,7 @@ LIBOBJS =\
 	$(OUT)\AFS_component_version_number.obj \
 	$(OUT)\bg-fcrypt.obj \
 	$(OUT)\ticket5.obj \
-	$(OUT)\crc.obj \
-	$(OUT)\crypt_conn.obj
+	$(OUT)\crc.obj
 
 $(LIBOBJS):
 
@@ -52,9 +51,6 @@ rxkad.h rxkad_errs.c : rxkad_errs.et rxkad.p.h
 
 $(OUT)\fcrypt.obj: fcrypt.c fcrypt.h sboxes.h rxkad.h rxkad_prototypes.h
 	$(C2OBJ) fcrypt.c
-
-$(OUT)\crypt_conn.obj: crypt_conn.c fcrypt.h private_data.h
-	$(C2OBJ) crypt_conn.c
 
 install: $(INCFILES) $(LIBFILE)
 
