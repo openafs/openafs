@@ -249,15 +249,23 @@ lang::
 
 #################### Compile optional build flags set ###########
 
+# 0x0A00 is Windows 10 (Internet Explorer 10 and 11 for _WIN32_IE), 0x0502
+# Windows Server 2003 SP1; see
+# https://learn.microsoft.com/en-us/windows/win32/winprog/using-the-windows-headers
+# Visual Studio 2015 (1900) and later use the Windows 10 SDK; Visual Studio
+# 2005 uses the Windows SDK 7.1, which predates Windows 10.
+!IF $(AFSVER_CL) >= 1900
+WINVER_DEFS = -D_WIN32_IE=0x0A00 -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00 -DNTDDI_VERSION=0x0A000000
+!ELSE
+WINVER_DEFS = -D_WIN32_IE=0x0502 -D_WIN32_WINNT=0x0502 -DWINVER=0x0502 -DNTDDI_VERSION=0x05020000
+!ENDIF
+
 afscdefs =\
 	-I. \
 	-I$(DESTDIR)\include \
 	-DWIN32_LEAN_AND_MEAN \
 	-DSTRICT \
-	-D_WIN32_IE=0x0502 \
-	-D_WIN32_WINNT=0x0502 \
-	-DWINVER=0x0502 \
-	-DNTDDI_VERSION=0x05020000 \
+	$(WINVER_DEFS) \
 	-DREGISTER_POWER_NOTIFICATIONS \
 	-DAFS_FREELANCE_CLIENT \
         -DAFS_64BITPOINTER_ENV \
