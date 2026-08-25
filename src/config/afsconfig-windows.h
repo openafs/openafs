@@ -264,3 +264,17 @@ typedef int errno_t;
 
 /* Build afsroken.dll as a dynamic library */
 #define ROKEN_LIB_DYNAMIC 1
+
+/*
+ * Visual Studio 2010 (_MSC_VER 1600) and later provide <stdint.h>.  Use
+ * it, and tell roken.h and other headers that check __BIT_TYPES_DEFINED__
+ * not to define these types again; their int8_t is char, not signed char.
+ */
+#if defined(_MSC_VER) && _MSC_VER >= 1600 && !defined(__BIT_TYPES_DEFINED__)
+# include <stdint.h>
+typedef uint8_t  u_int8_t;
+typedef uint16_t u_int16_t;
+typedef uint32_t u_int32_t;
+typedef uint64_t u_int64_t;
+# define __BIT_TYPES_DEFINED__
+#endif
