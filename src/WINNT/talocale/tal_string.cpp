@@ -30,7 +30,12 @@ extern "C" {
 #define _MAX_FNAME  260
 #endif
 
-#define _ttoupper(_ch)    (TCHAR)CharUpper((LPTSTR)_ch)
+static TCHAR
+_ttoupper(TCHAR ch)
+{
+    CharUpperBuff(&ch, 1);
+    return ch;
+}
 
 #define isfmtgarbage(_ch) (isdigit(_ch) || (_ch==TEXT('.')) || (_ch==TEXT(',')) || (_ch==TEXT('-')))
 
