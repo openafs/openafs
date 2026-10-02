@@ -18,6 +18,11 @@
 #include <ubik.h>
 
 #include <windows.h>
+/*
+ * Include winioctl.h before afsd.h; afsint.h defines ReadOnly, which
+ * winioctl.h uses as a bit field name.
+ */
+#include <winioctl.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <malloc.h>
@@ -38,7 +43,6 @@
 
 #include "cm_rpc.h"
 #include <strsafe.h>
-#include <winioctl.h>
 #include <rx\rx.h>
 
 #include "cm_btree.h"
