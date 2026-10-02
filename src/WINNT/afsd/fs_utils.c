@@ -252,7 +252,8 @@ fs_GetParent(char *apath)
     return tspace;
 }
 
-#if (_WINNT_WIN32 < 0x0600)
+/* The Windows Vista (0x0600) SDK declares these. */
+#if (_WIN32_WINNT < 0x0600)
 typedef struct FILE_NAME_INFO {
     DWORD FileNameLength;
     WCHAR FileName[1];
