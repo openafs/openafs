@@ -66,29 +66,46 @@
 pthread_key_t uclient_key;
 #endif
 
-static int lockFile(struct cmd_syndesc *, void *);
-static int readFile(struct cmd_syndesc *, void *);
-static int writeFile(struct cmd_syndesc *, void *);
+/* A file given on the command line, either by AFS path or by FID. */
+enum filespec_type {
+    FILESPEC_PATH = 1,
+    FILESPEC_FID,
+};
+
+struct filespec {
+    enum filespec_type type;
+    union {
+	char *path;		/* FILESPEC_PATH */
+	struct AFSFid fid;	/* FILESPEC_FID */
+    } u;
+};
+
+struct filespec_buf {
+    char buffer[64];		/* Format buffer for FILESPEC_FID */
+};
+
+struct synthesize {
+    int enabled;		/* Set if -synthesize option given */
+    afs_int64 length;		/* Number of bytes to generate */
+};
+
+static int lockFile(struct filespec *spec, int locktype, int waittime);
+static int readFile(struct filespec *spec, int readDir, int md5sum);
+static int writeFile(struct filespec *spec, int append, int force, int md5sum,
+		     struct synthesize synth);
 static void printDatarate(void);
 static void summarizeDatarate(struct timeval *, const char *);
-static int CmdProlog(struct cmd_syndesc *, char **, char **,
-                     char **, char **);
-static int ScanFid(char *, struct AFSFid *);
-static afs_int32 GetVenusFidByFid(char *, char *, int, struct afscp_venusfid **);
-static afs_int32 GetVenusFidByPath(char *, char *, struct afscp_venusfid **);
+static afs_int32 GetVenusFidByFid(struct AFSFid *, int,
+				  struct afscp_venusfid **);
+static afs_int32 GetVenusFidByPath(char *, struct afscp_venusfid **);
 static int BreakUpPath(char *, char **, char **);
+#ifdef AFS_NT40_ENV
+static void ConvertAFSPath(char **);
+#endif
 
 static char pnp[AFSPATHMAX];	/* filename of this program when called */
 static int verbose = 0;		/* Set if -verbose option given */
-static int clear = 0;		/* Set if -clear option given,
-				   Unset if -crypt given; default is -crypt */
-static int cellGiven = 0;	/* Set if -cell option given */
-static int force = 0;		/* Set if -force option given */
-static int readlock = 0;	/* Set if -readlock option given */
-static int waittime = 0;	/* Set if -waittime option given */
-static int useFid = 0;		/* Set if fidwrite/fidread/fidappend invoked */
-static int append = 0;		/* Set if append/fidappend invoked */
-static int readDir = 0;		/* Set if readdir/fidreaddir invoked. */
+
 static struct timeval starttime, opentime, readtime, writetime;
 static afs_uint64 xfered = 0;
 static struct timeval now;
@@ -103,7 +120,6 @@ static struct timezone Timezone;
 #define MEGABYTE_F 1048576.0f
 
 static MD5_CTX md5;
-static int md5sum = 0;		/* Set if -md5 option given */
 
 struct wbuf {
     struct wbuf *next;
@@ -129,6 +145,180 @@ enum optionsList {
     OPT_readlock,
     OPT_as_user,
 };
+
+/*!
+ * Free the resources held by a filespec.
+ *
+ * \param[in]	spec	filespec to free
+ */
+static void
+FreeFileSpec(struct filespec *spec)
+{
+    if (spec->type == FILESPEC_PATH) {
+	free(spec->u.path);
+	spec->u.path = NULL;
+    }
+}
+
+/*!
+ * Format a filespec as a string for messages.
+ *
+ * \param[in]	spec	filespec to format
+ * \param[in]	buf	buffer to hold a formatted FID
+ *
+ * \return the AFS path, or the FID formatted in buf
+ *
+ * \note The returned string is valid only while both spec and buf are.
+ */
+static const char *
+FormatFileSpec(struct filespec *spec, struct filespec_buf *buf)
+{
+    if (spec->type == FILESPEC_FID) {
+	snprintf(buf->buffer, sizeof(buf->buffer), "%lu.%lu.%lu",
+		 afs_printable_uint32_lu(spec->u.fid.Volume),
+		 afs_printable_uint32_lu(spec->u.fid.Vnode),
+		 afs_printable_uint32_lu(spec->u.fid.Unique));
+	return buf->buffer;
+    }
+    return spec->u.path;
+}
+
+/*!
+ * Get a 64-bit integer option value.
+ *
+ * \param[in]	as	parsed command syntax
+ * \param[in]	pos	option offset
+ * \param[out]	value	option value
+ *
+ * \return 0 on success
+ * \retval CMD_MISSING	the option was not given
+ * \retval EINVAL	the option value is not a valid integer
+ */
+static int
+OptionAsInt64(struct cmd_syndesc *as, int pos, afs_int64 *value)
+{
+    char *str = NULL;
+    int code;
+
+    code = cmd_OptionAsString(as, pos, &str);
+    if (code != 0) {
+	return code;
+    }
+
+    if (util_GetInt64(str, value) != 0) {
+	fprintf(stderr, "%s: invalid value '%s' for %s\n", pnp, str,
+		as->parms[pos].name);
+	code = EINVAL;
+    }
+
+    free(str);
+    return code;
+}
+
+/*!
+ * Get the -synthesize option value.
+ *
+ * \param[in]	as	parsed command syntax
+ * \param[in]	pos	option offset
+ * \param[out]	synth	synthesize settings; synth->enabled is left
+ *			unset when the option was not given
+ *
+ * \return 0 on success
+ * \retval EINVAL	the option value is not a valid length
+ */
+static int
+OptionAsSynthesize(struct cmd_syndesc *as, int pos, struct synthesize *synth)
+{
+    int code;
+
+    memset(synth, 0, sizeof(*synth));
+
+    if (cmd_OptionPresent(as, pos)) {
+	code = OptionAsInt64(as, pos, &synth->length);
+	if (code != 0) {
+	    return code;
+	}
+	synth->enabled = 1;
+    }
+
+    return 0;
+}
+
+/*!
+ * Get a path option value as a filespec.
+ *
+ * \param[in]	as	parsed command syntax
+ * \param[in]	pos	option offset
+ * \param[out]	spec	filespec for the AFS path
+ *
+ * \return 0 on success
+ * \retval CMD_MISSING	the option was not given
+ *
+ * \note Free the filespec with FreeFileSpec(), even on failure.
+ */
+static int
+OptionAsPath(struct cmd_syndesc *as, int pos, struct filespec *spec)
+{
+    int code;
+
+    memset(spec, 0, sizeof(*spec));
+    spec->type = FILESPEC_PATH;
+
+    code = cmd_OptionAsString(as, pos, &spec->u.path);
+    if (code != 0) {
+	return code;
+    }
+
+#ifdef AFS_NT40_ENV
+    ConvertAFSPath(&spec->u.path);
+#endif /* AFS_NT40_ENV */
+    return 0;
+}
+
+/*!
+ * Get a FID option value as a filespec.
+ *
+ * The FID is given as three numbers separated by dots, representing (in
+ * order) the volume id, vnode number, and uniquifier, e.g. "576821346.1.1".
+ *
+ * \param[in]	as	parsed command syntax
+ * \param[in]	pos	option offset
+ * \param[out]	spec	filespec for the FID
+ *
+ * \return 0 on success
+ * \retval CMD_MISSING	the option was not given
+ * \retval EINVAL	the option value is not a valid FID
+ *
+ * \note Free the filespec with FreeFileSpec(), even on failure.
+ */
+static int
+OptionAsFid(struct cmd_syndesc *as, int pos, struct filespec *spec)
+{
+    char *str = NULL;
+    int code;
+    unsigned long f1, f2, f3;
+
+    memset(spec, 0, sizeof(*spec));
+    spec->type = FILESPEC_FID;
+
+    code = cmd_OptionAsString(as, pos, &str);
+    if (code != 0) {
+	return code;
+    }
+
+    if (sscanf(str, "%lu.%lu.%lu", &f1, &f2, &f3) != 3) {
+	code = EINVAL;
+	afs_com_err(pnp, code, "(invalid FID triple: %s)", str);
+	goto done;
+    }
+    spec->u.fid.Volume = (afs_uint32) f1;
+    spec->u.fid.Vnode = (afs_uint32) f2;
+    spec->u.fid.Unique = (afs_uint32) f3;
+
+ done:
+    free(str);
+    return code;
+}
 
 /*!
  *  returns difference in seconds between two times
@@ -186,13 +376,15 @@ summarizeDatarate(struct timeval *tvp, const char *xfer_type)
 /*!
  * prints final MD5 sum of all file data transferred
  *
- * \param[in]	fname	file name or FID
+ * \param[in]	spec	file path or FID
  */
 static void
-summarizeMD5(char *fname)
+summarizeMD5(struct filespec *spec)
 {
     afs_uint32 md5int[4];
-    char *p;
+    const char *p;
+    struct filespec_buf fsbuf;
+    const char *fname = FormatFileSpec(spec, &fsbuf);
 
     MD5_Final((char *) &md5int[0], &md5);
     p = fname + strlen(fname);
@@ -224,85 +416,11 @@ ConvertAFSPath(char **fnp)
 #endif /* AFS_NT40_ENV */
 
 /*!
- * parses all command-line arguments
+ * Add the options common to all commands to a command syntax. These options
+ * are processed by Initialize().
  *
- * \param[in]  as	arguments list
- * \param[out] cellp	cell name
- * \param[out] realmp	realm name
- * \param[out] fnp	filename (either fid or path)
- * \param[out] slp	"synthesized" (made up) data given
- *
- * \post returns 0 on success or -1 on error
- *
+ * \param[in]	as	command syntax
  */
-static int
-CmdProlog(struct cmd_syndesc *as, char **cellp, char **realmp,
-          char **fnp, char **slp)
-{
-    int i;
-    int code;
-    struct cmd_parmdesc *pdp;
-
-    if (as == NULL) {
-	afs_com_err(pnp, EINVAL, "(syndesc is null)");
-	return -1;
-    }
-
-    /* determine which command was requested */
-    if (strncmp(as->name, "fid", 3) == 0) /* fidread/fidwrite/fidappend */
-	useFid = 1;
-    if ( (strcmp(as->name, "append") == 0) ||
-         (strcmp(as->name, "fidappend") == 0) )
-	append = 1;		/* global */
-    if (strcmp(as->name, "readdir") == 0 ||
-        strcmp(as->name, "fidreaddir") == 0)
-        readDir = 1;
-
-    /* attempts to ensure loop is bounded: */
-    for (pdp = as->parms, i = 0; pdp && (i < as->nParms); i++, pdp++) {
-	if (pdp->items != NULL) {
-	    if (strcmp(pdp->name, "-verbose") == 0)
-	        verbose = 1;
-	    if (strcmp(pdp->name, "-clear") == 0)
-	        clear = 1;
-	    if (strcmp(pdp->name, "-crypt") == 0)
-	        clear = 0;
-            else if (strcmp(pdp->name, "-md5") == 0)
-		md5sum = 1;	/* global */
-            else if (strcmp(pdp->name, "-cell") == 0) {
-		cellGiven = 1;	/* global */
-		*cellp = pdp->items->data;
-            } else if ( strcmp(pdp->name, "-file") == 0 ||
-			strcmp(pdp->name, "-dir") == 0) {
-		*fnp = pdp->items->data;
-#ifdef AFS_NT40_ENV
-                ConvertAFSPath(fnp);
-#endif /* AFS_NT40_ENV */
-            } else if (strcmp(pdp->name, "-fid") == 0) {
-		*fnp = pdp->items->data;
-            } else if (strcmp(pdp->name, "-force") == 0)
-		force = 1;	/* global */
-            else if (strcmp(pdp->name, "-synthesize") == 0)
-		*slp = pdp->items->data;
-            else if (strcmp(pdp->name, "-realm") == 0)
-		*realmp = pdp->items->data;
-            else if (strcmp(pdp->name, "-waitseconds") == 0)
-		waittime = atoi(pdp->items->data);
-            else if (strcmp(pdp->name, "-readlock") == 0)
-		readlock = 1;
-	    else if (strcmp(pdp->name, "-as-user") == 0) {
-		code = afscp_LocalAuthAs(pdp->items->data);
-		if (code != 0) {
-		    afs_com_err(pnp, code, "error setting -as-user '%s'",
-				pdp->items->data);
-		    return -1;
-		}
-	    }
-	}
-    }
-    return 0;
-}				/* CmdProlog */
-
 static void
 common_parms(struct cmd_syndesc *as)
 {
@@ -318,6 +436,354 @@ common_parms(struct cmd_syndesc *as)
 			"REALMNAME");
     cmd_AddParmAtOffset(as, OPT_as_user, "-as-user", CMD_SINGLE, CMD_OPTIONAL,
 			"username");
+}
+
+/*!
+ * Process the options common to all commands. Called by libcmd before
+ * the command handler.
+ *
+ * \param[in]	as	parsed command syntax
+ * \param[in]	arock	unused
+ *
+ * \return 0 on success, -1 if the -cell or -as-user value cannot be set
+ */
+static int
+Initialize(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    char *cell = NULL;	/* Set if -cell option given */
+    char *realm = NULL;	/* Set if -realm option given */
+    char *user = NULL;	/* Set if -as-user option given */
+
+    cmd_OptionAsFlag(as, OPT_verbose, &verbose);
+
+    afscp_AnonymousAuth(1);
+
+    /* -crypt is the default and overrides -clear */
+    if (cmd_OptionPresent(as, OPT_clear) && !cmd_OptionPresent(as, OPT_crypt)) {
+	afscp_Insecure();
+    }
+
+    /* Set the -as-user name. This must be done before the cell is looked up. */
+    cmd_OptionAsString(as, OPT_as_user, &user);
+    if (user != NULL) {
+	code = afscp_LocalAuthAs(user);
+	if (code != 0) {
+	    afs_com_err(pnp, code, "error setting -as-user '%s'", user);
+	    code = -1;
+	    goto done;
+	}
+    }
+
+    /* Set the realm name. This must be done before the cell is looked up. */
+    cmd_OptionAsString(as, OPT_realm, &realm);
+    if (realm != NULL) {
+	afscp_SetDefaultRealm(realm);
+    }
+
+    cmd_OptionAsString(as, OPT_cell, &cell);
+    if (cell != NULL) {
+	code = afscp_SetDefaultCell(cell);
+	if (code != 0) {
+	    afs_com_err(pnp, afscp_errno, "error setting -cell '%s'", cell);
+	    code = -1;
+	    goto done;
+	}
+    }
+
+    code = 0;
+
+ done:
+    free(cell);
+    free(realm);
+    free(user);
+    return code;
+}
+
+static int
+LockCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    int locktype;
+    int waittime = 0;
+
+    code = OptionAsPath(as, OPT_file, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    cmd_OptionAsInt(as, OPT_waitseconds, &waittime);
+
+    if (cmd_OptionPresent(as, OPT_readlock)) {
+	locktype = LockRead;
+    } else {
+	locktype = LockWrite;
+    }
+
+    code = lockFile(&spec, locktype, waittime);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+FidLockCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    int locktype;
+    int waittime = 0;
+
+    code = OptionAsFid(as, OPT_fid, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    cmd_OptionAsInt(as, OPT_waitseconds, &waittime);
+
+    if (cmd_OptionPresent(as, OPT_readlock)) {
+	locktype = LockRead;
+    } else {
+	locktype = LockWrite;
+    }
+
+    code = lockFile(&spec, locktype, waittime);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+UnlockCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    int waittime = 0;
+
+    code = OptionAsPath(as, OPT_file, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    cmd_OptionAsInt(as, OPT_waitseconds, &waittime);
+
+    code = lockFile(&spec, LockRelease, waittime);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+FidUnlockCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    int waittime = 0;
+
+    code = OptionAsFid(as, OPT_fid, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    cmd_OptionAsInt(as, OPT_waitseconds, &waittime);
+
+    code = lockFile(&spec, LockRelease, waittime);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+ReadCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    int md5sum = 0;
+
+    code = OptionAsPath(as, OPT_file, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    cmd_OptionAsFlag(as, OPT_md5, &md5sum);
+
+    code = readFile(&spec, 0, md5sum);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+FidReadCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    int md5sum = 0;
+
+    code = OptionAsFid(as, OPT_fid, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    cmd_OptionAsFlag(as, OPT_md5, &md5sum);
+
+    code = readFile(&spec, 0, md5sum);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+ReadDirCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    int md5sum = 0;
+
+    code = OptionAsPath(as, OPT_dir, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    cmd_OptionAsFlag(as, OPT_md5, &md5sum);
+
+    code = readFile(&spec, 1, md5sum);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+FidReadDirCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    int md5sum = 0;
+
+    code = OptionAsFid(as, OPT_fid, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    cmd_OptionAsFlag(as, OPT_md5, &md5sum);
+
+    code = readFile(&spec, 1, md5sum);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+WriteCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    int md5sum = 0;
+    int force = 0;
+    struct synthesize synth;
+
+    code = OptionAsPath(as, OPT_file, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    cmd_OptionAsFlag(as, OPT_md5, &md5sum);
+    cmd_OptionAsFlag(as, OPT_force, &force);
+    code = OptionAsSynthesize(as, OPT_synthesize, &synth);
+    if (code != 0) {
+	goto done;
+    }
+
+    code = writeFile(&spec, 0, force, md5sum, synth);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+FidWriteCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    int md5sum = 0;
+    int force = 0;
+    struct synthesize synth;
+
+    code = OptionAsFid(as, OPT_fid, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    cmd_OptionAsFlag(as, OPT_md5, &md5sum);
+    cmd_OptionAsFlag(as, OPT_force, &force);
+    code = OptionAsSynthesize(as, OPT_synthesize, &synth);
+    if (code != 0) {
+	goto done;
+    }
+
+    code = writeFile(&spec, 0, force, md5sum, synth);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+AppendCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    struct synthesize synth;
+
+    code = OptionAsPath(as, OPT_file, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    code = OptionAsSynthesize(as, OPT_synthesize, &synth);
+    if (code != 0) {
+	goto done;
+    }
+
+    code = writeFile(&spec, 1, 0, 0, synth);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
+}
+
+static int
+FidAppendCmd(struct cmd_syndesc *as, void *arock)
+{
+    int code;
+    struct filespec spec;
+    struct synthesize synth;
+
+    code = OptionAsFid(as, OPT_fid, &spec);
+    if (code != 0) {
+	goto done;
+    }
+
+    code = OptionAsSynthesize(as, OPT_synthesize, &synth);
+    if (code != 0) {
+	goto done;
+    }
+
+    code = writeFile(&spec, 1, 0, 0, synth);
+
+ done:
+    FreeFileSpec(&spec);
+    return code;
 }
 
 int
@@ -350,8 +816,9 @@ main(int argc, char **argv)
     opr_Verify(pthread_key_create(&uclient_key, NULL) == 0);
 #endif
 
-    ts = cmd_CreateSyntax("lock", lockFile, (void *)LockWrite, 0,
-			  "lock a file in AFS");
+    cmd_SetBeforeProc(Initialize, NULL);
+
+    ts = cmd_CreateSyntax("lock", LockCmd, NULL, 0, "lock a file in AFS");
     cmd_AddParmAtOffset(ts, OPT_file, "-file", CMD_SINGLE, CMD_REQUIRED,
 			"AFS-filename");
     cmd_AddParmAtOffset(ts, OPT_waitseconds, "-waitseconds", CMD_SINGLE,
@@ -360,7 +827,7 @@ main(int argc, char **argv)
 			"read lock only");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("fidlock", lockFile, (void *)LockWrite, 0,
+    ts = cmd_CreateSyntax("fidlock", FidLockCmd, NULL, 0,
 			  "lock by FID a file from AFS");
     cmd_AddParmAtOffset(ts, OPT_fid, "-fid", CMD_SINGLE, CMD_REQUIRED,
 			"volume.vnode.uniquifier");
@@ -371,15 +838,14 @@ main(int argc, char **argv)
 			"read lock only");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("unlock", lockFile, (void *)LockRelease, 0,
-			  "unlock a file in AFS");
+    ts = cmd_CreateSyntax("unlock", UnlockCmd, NULL, 0, "unlock a file in AFS");
     cmd_AddParmAtOffset(ts, OPT_file, "-file", CMD_SINGLE, CMD_REQUIRED,
 			"AFS-filename");
     cmd_AddParmAtOffset(ts, OPT_waitseconds, "-waitseconds", CMD_SINGLE,
 			CMD_OPTIONAL, "seconds to wait before giving up");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("fidunlock", lockFile, (void *)LockRelease, 0,
+    ts = cmd_CreateSyntax("fidunlock", FidUnlockCmd, NULL, 0,
 			  "unlock by FID a file from AFS");
     cmd_AddParmAtOffset(ts, OPT_fid, "-fid", CMD_SINGLE, CMD_REQUIRED,
 			"volume.vnode.uniquifier");
@@ -388,14 +854,14 @@ main(int argc, char **argv)
 			CMD_OPTIONAL, "seconds to wait before giving up");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("read", readFile, NULL, 0, "read a file from AFS");
+    ts = cmd_CreateSyntax("read", ReadCmd, NULL, 0, "read a file from AFS");
     cmd_AddParmAtOffset(ts, OPT_file, "-file", CMD_SINGLE, CMD_REQUIRED,
 			"AFS-filename");
     cmd_AddParmAtOffset(ts, OPT_md5, "-md5", CMD_FLAG, CMD_OPTIONAL,
 			"calculate md5 checksum");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("fidread", readFile, CMD_REQUIRED, 0,
+    ts = cmd_CreateSyntax("fidread", FidReadCmd, NULL, 0,
 			  "read on a non AFS-client a file from AFS");
     cmd_AddParmAtOffset(ts, OPT_fid, "-fid", CMD_SINGLE, CMD_REQUIRED,
 			"volume.vnode.uniquifier");
@@ -404,7 +870,7 @@ main(int argc, char **argv)
 			"calculate md5 checksum");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("readdir", readFile, CMD_REQUIRED, 0,
+    ts = cmd_CreateSyntax("readdir", ReadDirCmd, NULL, 0,
 			  "read a directory from AFS");
     cmd_AddParmAtOffset(ts, OPT_dir, "-dir", CMD_SINGLE, CMD_REQUIRED,
 			"AFS-dirname");
@@ -412,7 +878,7 @@ main(int argc, char **argv)
 			"calculate md5 checksum");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("fidreaddir", readFile, CMD_REQUIRED, 0,
+    ts = cmd_CreateSyntax("fidreaddir", FidReadDirCmd, NULL, 0,
 			  "read on a non AFS-client a directory from AFS");
     cmd_AddParmAtOffset(ts, OPT_fid, "-fid", CMD_SINGLE, CMD_REQUIRED,
 			"volume.vnode.uniquifier");
@@ -421,7 +887,7 @@ main(int argc, char **argv)
 			"calculate md5 checksum");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("write", writeFile, NULL, 0,
+    ts = cmd_CreateSyntax("write", WriteCmd, NULL, 0,
 			  "write a file into AFS");
     cmd_AddParmAtOffset(ts, OPT_file, "-file", CMD_SINGLE, CMD_REQUIRED,
 			"AFS-filename");
@@ -433,7 +899,7 @@ main(int argc, char **argv)
 			CMD_OPTIONAL, "length");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("fidwrite", writeFile, CMD_REQUIRED, 0,
+    ts = cmd_CreateSyntax("fidwrite", FidWriteCmd, NULL, 0,
 			  "write a file into AFS");
     cmd_AddParmAtOffset(ts, OPT_fid, "-fid", CMD_SINGLE, CMD_REQUIRED,
 			"volume.vnode.uniquifier");
@@ -446,7 +912,7 @@ main(int argc, char **argv)
 			CMD_OPTIONAL, "length");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("append", writeFile, NULL, 0,
+    ts = cmd_CreateSyntax("append", AppendCmd, NULL, 0,
 			  "append to a file in AFS");
     cmd_AddParmAtOffset(ts, OPT_file, "-file", CMD_SINGLE, CMD_REQUIRED,
 			"AFS-filename");
@@ -454,7 +920,7 @@ main(int argc, char **argv)
 			CMD_OPTIONAL, "length");
     common_parms(ts);
 
-    ts = cmd_CreateSyntax("fidappend", writeFile, NULL, 0,
+    ts = cmd_CreateSyntax("fidappend", FidAppendCmd, NULL, 0,
 			  "append to a file in AFS");
     cmd_AddParmAtOffset(ts, OPT_fid, "-fid", CMD_SINGLE, CMD_REQUIRED,
 			"volume.vnode.uniquifier");
@@ -473,50 +939,14 @@ main(int argc, char **argv)
 } /* main */
 
 /*!
- * standardized way of parsing a File ID (FID) from command line input
- *
- * \param[in]	fidString	dot-delimited FID triple
- * \param[out]	fid		pointer to the AFSFid to fill in
- *
- * \post The FID pointed to by "fid" is filled in which the parsed Volume,
- *       Vnode, and Uniquifier data.  The string should be in the format
- *       of three numbers separated by dot (.) delimiters, representing
- *       (in order) the volume id, vnode number, and uniquifier.
- *       Example: "576821346.1.1"
- */
-static int
-ScanFid(char *fidString, struct AFSFid *fid)
-{
-    int i = 0, code = 0;
-    long unsigned int f1, f2, f3;
-
-    if (fidString) {
-	i = sscanf(fidString, "%lu.%lu.%lu", &f1, &f2, &f3);
-	fid->Volume = (afs_uint32) f1;
-	fid->Vnode = (afs_uint32) f2;
-	fid->Unique = (afs_uint32) f3;
-    }
-    if (i != 3) {
-	fid->Volume = 0;
-	fid->Vnode = 0;
-	fid->Unique = 0;
-	code = EINVAL;
-	afs_com_err(pnp, code, "(invalid FID triple: %s)", fidString);
-    }
-
-    return code;
-} /* ScanFid */
-
-/*!
  * look up cell info and verify FID info from user input
  *
- * \param[in]	fidString	string containing FID info
- * \param[in]	cellName	cell name string
+ * \param[in]	fid		FID to look up in the default cell
  * \param[in]	onlyRW		bool: 1 = RW vol only, 0 = any vol type
  * \param[out]	avfpp		pointer to venusfid info
  *
  * \post *avfpp will contain the VenusFid info found for the FID
- *       given by the used in the string fidString and zero is
+ *       given by fid and zero is
  *       returned.  If not found, an appropriate afs error code
  *       is returned and *avfpp will be NULL.
  *
@@ -524,7 +954,7 @@ ScanFid(char *fidString, struct AFSFid *fid)
  *       afscp_FreeFid() when no longer needed.
  */
 static afs_int32
-GetVenusFidByFid(char *fidString, char *cellName, int onlyRW,
+GetVenusFidByFid(struct AFSFid *fid, int onlyRW,
                  struct afscp_venusfid **avfpp)
 {
     afs_int32 code = 0;
@@ -539,11 +969,7 @@ GetVenusFidByFid(char *fidString, char *cellName, int onlyRW,
 	}
     }
 
-    if (cellName == NULL) {
-	(*avfpp)->cell = afscp_DefaultCell();
-    } else {
-	(*avfpp)->cell = afscp_CellByName(cellName, NULL);
-    }
+    (*avfpp)->cell = afscp_DefaultCell();
     if ((*avfpp)->cell == NULL) {
 	if (afscp_errno == 0)
 	    code = EINVAL;
@@ -552,11 +978,7 @@ GetVenusFidByFid(char *fidString, char *cellName, int onlyRW,
 	return code;
     }
 
-    code = ScanFid(fidString, &((*avfpp)->fid));
-    if (code != 0) {
-	code = EINVAL;
-	return code;
-    }
+    (*avfpp)->fid = *fid;
 
     avolp = afscp_VolumeById((*avfpp)->cell, (*avfpp)->fid.Volume);
     if (avolp == NULL) {
@@ -671,7 +1093,6 @@ BreakUpPath(char *fullPath, char **dirName, char **baseName)
  * get_file_cell() in the previous iteration of afsio.
  *
  * \param[in]	fullPath	the file name
- * \param[in]	cellName	the cell name to look up
  * \param[out]	avfpp		pointer to Venus FID info to be filled in
  *
  * \post If the path resolves successfully (using afscp_ResolvePath),
@@ -679,20 +1100,12 @@ BreakUpPath(char *fullPath, char **dirName, char **baseName)
  *       AFSFid) of the last path segment in fullPath.
  */
 static afs_int32
-GetVenusFidByPath(char *fullPath, char *cellName,
-                  struct afscp_venusfid **avfpp)
+GetVenusFidByPath(char *fullPath, struct afscp_venusfid **avfpp)
 {
     afs_int32 code = 0;
 
     if (fullPath == NULL) {
 	return -1;
-    }
-
-    if (cellName != NULL) {
-	code = (afs_int32) afscp_SetDefaultCell(cellName);
-	if (code != 0) {
-	    return code;
-	}
     }
 
     *avfpp = afscp_ResolvePath(fullPath);
@@ -706,18 +1119,24 @@ GetVenusFidByPath(char *fullPath, char *cellName,
     return code;
 } /* GetVenusFidByPath */
 
+/*!
+ * Lock, or release the lock on, a file in AFS.
+ *
+ * \param[in]	spec		file path or FID
+ * \param[in]	locktype	LockRead, LockWrite, or LockRelease
+ * \param[in]	waittime	seconds to wait for an existing lock to be
+ *				released; 0 waits indefinitely
+ *
+ * \return 0 on success, or an error code
+ */
 static int
-lockFile(struct cmd_syndesc *as, void *arock)
+lockFile(struct filespec *spec, int locktype, int waittime)
 {
-    char *fname = NULL;
-    char *cell = NULL;
-    char *realm = NULL;
     afs_int32 code = 0;
     struct AFSFetchStatus OutStatus;
     struct afscp_venusfid *avfp = NULL;
     char *buf = 0;
     char ipv4_addr[16];
-    int locktype = (int)(intptr_t) arock;
 
 #ifdef AFS_NT40_ENV
     /* stdout on Windows defaults to _O_TEXT mode */
@@ -726,29 +1145,14 @@ lockFile(struct cmd_syndesc *as, void *arock)
 
     gettimeofday(&starttime, &Timezone);
 
-    if (CmdProlog(as, &cell, &realm, &fname, NULL) != 0) {
-	return -1;
-    }
-
-    afscp_AnonymousAuth(1);
-    if (clear)
-	afscp_Insecure();
-
-    if ((locktype == LockWrite) && readlock)
-	locktype = LockRead;
-
-    if (realm != NULL)
-	afscp_SetDefaultRealm(realm);
-
-    if (cell != NULL)
-	afscp_SetDefaultCell(cell);
-
-    if (useFid)
-	code = GetVenusFidByFid(fname, cell, 0, &avfp);
+    if (spec->type == FILESPEC_FID)
+	code = GetVenusFidByFid(&spec->u.fid, 0, &avfp);
     else
-	code = GetVenusFidByPath(fname, cell, &avfp);
+	code = GetVenusFidByPath(spec->u.path, &avfp);
     if (code != 0) {
-	afs_com_err(pnp, code, "(file not found: %s)", fname);
+	struct filespec_buf fsbuf;
+	afs_com_err(pnp, code, "(file not found: %s)",
+		    FormatFileSpec(spec, &fsbuf));
 	afscp_FreeFid(avfp);
 	return code;
     }
@@ -756,9 +1160,11 @@ lockFile(struct cmd_syndesc *as, void *arock)
 retry:
     code = afscp_GetStatus(avfp, &OutStatus);
     if (code != 0) {
+	struct filespec_buf fsbuf;
 	afs_inet_ntoa_r(avfp->cell->fsservers[0]->addrs[0], ipv4_addr);
 	afs_com_err(pnp, afscp_errno, "(failed to get status of file %s from"
-		    "server %s, errno = %d)", fname, ipv4_addr, afscp_errno);
+		    "server %s, errno = %d)", FormatFileSpec(spec, &fsbuf),
+		    ipv4_addr, afscp_errno);
 	afscp_FreeFid(avfp);
 	return code;
     }
@@ -793,12 +1199,18 @@ retry:
     return code;
 } /* lockFile */
 
+/*!
+ * Read a file, or a directory, from AFS and write the data to stdout.
+ *
+ * \param[in]	spec	file path or FID
+ * \param[in]	readDir	1 to read a directory, 0 to read a file
+ * \param[in]	md5sum	1 to print the MD5 sum of the data to stderr
+ *
+ * \return 0 on success, or an error code
+ */
 static int
-readFile(struct cmd_syndesc *as, void *unused)
+readFile(struct filespec *spec, int readDir, int md5sum)
 {
-    char *fname = NULL;
-    char *cell = NULL;
-    char *realm = NULL;
     afs_int32 code = 0;
     struct AFSFetchStatus OutStatus;
     struct afscp_venusfid *avfp = NULL;
@@ -818,52 +1230,46 @@ readFile(struct cmd_syndesc *as, void *unused)
 
     gettimeofday(&starttime, &Timezone);
 
-    if (CmdProlog(as, &cell, &realm, &fname, NULL) != 0) {
-	return -1;
-    }
-
-    afscp_AnonymousAuth(1);
-    if (clear)
-	afscp_Insecure();
-
     if (md5sum)
 	MD5_Init(&md5);
 
-    if (realm != NULL)
-	afscp_SetDefaultRealm(realm);
-
-    if (cell != NULL)
-	afscp_SetDefaultCell(cell);
-
-    if (useFid)
-	code = GetVenusFidByFid(fname, cell, 0, &avfp);
+    if (spec->type == FILESPEC_FID)
+	code = GetVenusFidByFid(&spec->u.fid, 0, &avfp);
     else
-	code = GetVenusFidByPath(fname, cell, &avfp);
+	code = GetVenusFidByPath(spec->u.path, &avfp);
     if (code != 0) {
+	struct filespec_buf fsbuf;
 	afscp_FreeFid(avfp);
-	afs_com_err(pnp, code, "(file not found: %s)", fname);
+	afs_com_err(pnp, code, "(file not found: %s)",
+		    FormatFileSpec(spec, &fsbuf));
 	return code;
     }
 
     if (readDir) {
 	if ((avfp->fid.Vnode & 1) == 0) {
+	    struct filespec_buf fsbuf;
 	    code = ENOENT;
-	    afs_com_err(pnp, code, "(%s is a file, not a directory)", fname);
+	    afs_com_err(pnp, code, "(%s is a file, not a directory)",
+			FormatFileSpec(spec, &fsbuf));
 	    afscp_FreeFid(avfp);
 	    return code;
 	}
     } else if (avfp->fid.Vnode & 1) {
+	struct filespec_buf fsbuf;
 	code = ENOENT;
-	afs_com_err(pnp, code, "(%s is a directory, not a file)", fname);
+	afs_com_err(pnp, code, "(%s is a directory, not a file)",
+		    FormatFileSpec(spec, &fsbuf));
 	afscp_FreeFid(avfp);
 	return code;
     }
 
     code = afscp_GetStatus(avfp, &OutStatus);
     if (code != 0) {
+	struct filespec_buf fsbuf;
 	afs_inet_ntoa_r(avfp->cell->fsservers[0]->addrs[0], ipv4_addr);
 	afs_com_err(pnp, afscp_errno, "(failed to get status of file %s from"
-		    "server %s, errno = %d)", fname, ipv4_addr, afscp_errno);
+		    "server %s, errno = %d)", FormatFileSpec(spec, &fsbuf),
+		    ipv4_addr, afscp_errno);
 	afscp_FreeFid(avfp);
 	return code;
     }
@@ -910,7 +1316,7 @@ readFile(struct cmd_syndesc *as, void *unused)
 
     gettimeofday(&readtime, &Timezone);
     if (md5sum)
-	summarizeMD5(fname);
+	summarizeMD5(spec);
     if (verbose)
 	summarizeDatarate(&readtime, "read");
     if (buf != NULL)
@@ -919,22 +1325,32 @@ readFile(struct cmd_syndesc *as, void *unused)
     return worstCode;
 } /* readFile */
 
+/*!
+ * Write data from stdin, or generated data, to a file in AFS.
+ *
+ * A file given by path is created if it does not exist. A file given by FID
+ * must already exist, and is written in the RW volume.
+ *
+ * \param[in]	spec	file path or FID
+ * \param[in]	append	1 to append to an existing file
+ * \param[in]	force	1 to allow overwriting an existing file
+ * \param[in]	md5sum	1 to print the MD5 sum of the data to stderr
+ * \param[in]	synth	generate data instead of reading from stdin
+ *
+ * \return 0 on success, or an error code
+ */
 static int
-writeFile(struct cmd_syndesc *as, void *unused)
+writeFile(struct filespec *spec, int append, int force, int md5sum,
+	  struct synthesize synth)
 {
-    char *fname = NULL;
-    char *cell = NULL;
-    char *sSynthLen = NULL;
-    char *realm = NULL;
     afs_int32 code = 0;
     afs_int32 byteswritten;
     struct AFSFetchStatus OutStatus;
     struct AFSStoreStatus InStatus;
     struct afscp_venusfid *dirvfp = NULL, *newvfp = NULL;
     afs_int64 Pos;
-    afs_int64 length, Len, synthlength = 0, offset = 0;
+    afs_int64 length, Len, offset = 0;
     afs_int64 bytes;
-    int synthesize = 0;
     int overWrite = 0;
     struct wbuf *bufchain = 0;
     struct wbuf *previous, *tbuf;
@@ -948,38 +1364,14 @@ writeFile(struct cmd_syndesc *as, void *unused)
 #endif
     memset(&InStatus, 0, sizeof(InStatus));
 
-    if (CmdProlog(as, &cell, &realm, &fname, &sSynthLen) != 0) {
-	return -1;
-    }
-
-    afscp_AnonymousAuth(1);
-    if (clear)
-	afscp_Insecure();
-
-    if (realm != NULL)
-	afscp_SetDefaultRealm(realm);
-
-    if (cell != NULL)
-	afscp_SetDefaultCell(cell);
-
-    if (sSynthLen) {
-	code = util_GetInt64(sSynthLen, &synthlength);
-	if (code != 0) {
-	    afs_com_err(pnp, code, "(invalid value for synthesize length %s)",
-			sSynthLen);
-	    goto cleanup;
-	}
-	synthesize = 1;
-    }
-
-    if (useFid) {
-	code = GetVenusFidByFid(fname, cell, 1, &newvfp);
+    if (spec->type == FILESPEC_FID) {
+	code = GetVenusFidByFid(&spec->u.fid, 1, &newvfp);
 	if (code != 0) {
 	    afs_com_err(pnp, code, "(GetVenusFidByFid returned code %d)", code);
 	    goto cleanup;
 	}
     } else {
-	code = GetVenusFidByPath(fname, cell, &newvfp);
+	code = GetVenusFidByPath(spec->u.path, &newvfp);
 	if (code == 0) { /* file was found */
 	    if (force)
 		overWrite = 1;
@@ -1000,13 +1392,13 @@ writeFile(struct cmd_syndesc *as, void *unused)
 	    }
 	}
 	if (!append && !overWrite) { /* must create a new file in this case */
-	    if ( BreakUpPath(fname, &dirName, &baseName) != 2 ) {
+	    if ( BreakUpPath(spec->u.path, &dirName, &baseName) != 2 ) {
 		code = EINVAL;
 		afs_com_err(pnp, code, "(must provide full AFS path)");
 		goto cleanup;
 	    }
 
-	    code = GetVenusFidByPath(dirName, cell, &dirvfp);
+	    code = GetVenusFidByPath(dirName, &dirvfp);
 	    afscp_FreeFid(newvfp); /* release now-unneeded fid */
 	    newvfp = NULL;
 	    if (code != 0) {
@@ -1017,8 +1409,10 @@ writeFile(struct cmd_syndesc *as, void *unused)
     }
 
     if ( (newvfp != NULL) && (newvfp->fid.Vnode & 1) ) {
+	struct filespec_buf fsbuf;
 	code = EISDIR;
-	afs_com_err(pnp, code, "(%s is a directory, not a file)", fname);
+	afs_com_err(pnp, code, "(%s is a directory, not a file)",
+		    FormatFileSpec(spec, &fsbuf));
 	goto cleanup;
     }
     gettimeofday(&starttime, &Timezone);
@@ -1038,9 +1432,11 @@ writeFile(struct cmd_syndesc *as, void *unused)
     }
     code = afscp_GetStatus(newvfp, &OutStatus);
     if (code != 0) {
+	struct filespec_buf fsbuf;
 	afs_inet_ntoa_r(newvfp->cell->fsservers[0]->addrs[0], ipv4_addr);
 	afs_com_err(pnp, afscp_errno, "(failed to get status of file %s from"
-		    "server %s, errno = %d)", fname, ipv4_addr, afscp_errno);
+		    "server %s, errno = %d)", FormatFileSpec(spec, &fsbuf),
+		    ipv4_addr, afscp_errno);
 	goto cleanup;
     }
 
@@ -1086,17 +1482,17 @@ writeFile(struct cmd_syndesc *as, void *unused)
 	    break;
 	}
 	tbuf->buflen = BUFFLEN;
-	if (synthesize) {
+	if (synth.enabled) {
 	    afs_int64 ll, l = tbuf->buflen;
-	    if (l > synthlength)
-		l = synthlength;
+	    if (l > synth.length)
+		l = synth.length;
 	    for (ll = 0; ll < l; ll += 4096) {
 		sprintf(&tbuf->buf[ll], "Offset (0x%x, 0x%x)\n",
 			(unsigned int)((offset + ll) >> 32),
 			(unsigned int)((offset + ll) & 0xffffffff));
 	    }
 	    offset += l;
-	    synthlength -= l;
+	    synth.length -= l;
 	    tbuf->used = (afs_int32) l;
 	} else
 	    tbuf->used = read(0, &tbuf->buf, tbuf->buflen); /* from stdin */
@@ -1141,17 +1537,17 @@ writeFile(struct cmd_syndesc *as, void *unused)
 	if (!code) {
 	    for (tbuf = bufchain; tbuf; tbuf = tbuf->next) {
 		tbuf->offset = 0;
-		if (synthesize) {
+		if (synth.enabled) {
 		    afs_int64 ll, l = tbuf->buflen;
-		    if (l > synthlength)
-			l = synthlength;
+		    if (l > synth.length)
+			l = synth.length;
 		    for (ll = 0; ll < l; ll += 4096) {
 			sprintf(&tbuf->buf[ll], "Offset (0x%x, 0x%x)\n",
 				(unsigned int)((offset + ll) >> 32),
 				(unsigned int)((offset + ll) & 0xffffffff));
 		    }
 		    offset += l;
-		    synthlength -= l;
+		    synth.length -= l;
 		    tbuf->used = (afs_int32) l;
 		} else
 		    tbuf->used = read(0, &tbuf->buf, tbuf->buflen); /* from stdin */
@@ -1167,8 +1563,7 @@ writeFile(struct cmd_syndesc *as, void *unused)
 
     gettimeofday(&writetime, &Timezone);
     if (code) {
-	afs_com_err(pnp, code, "(%s failed with code %d)", as->name,
-		    code);
+	afs_com_err(pnp, code, "(write failed with code %d)", code);
     } else if (verbose) {
 	summarizeDatarate(&writetime, "write");
     }
@@ -1179,7 +1574,7 @@ writeFile(struct cmd_syndesc *as, void *unused)
     }
 
     if (md5sum)
-	summarizeMD5(fname);
+	summarizeMD5(spec);
 
 cleanup:
     free(baseName);
