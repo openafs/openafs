@@ -38,8 +38,11 @@
 #endif
 
 /* This is part of the Microsoft Internationalized Domain Name
-   Mitigation APIs. */
+   Mitigation APIs.  When targeting Windows Vista or later, the
+   Windows SDK declares the same names in winnls.h. */
+#if WINVER < 0x0600
 #include <normalization.h>
+#endif
 
 /* TODO: All the normalization and conversion code should NUL
    terminate destination strings. */
