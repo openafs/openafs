@@ -58,7 +58,7 @@
 #define HAVE_SOCKET
 
 /* Define if you have the <direct.h> header file.  */
-#undef HAVE_DIRECT_H
+#define HAVE_DIRECT_H 1
 
 /* Define if you have the <dirent.h> header file.  */
 #define HAVE_DIRENT_H 1

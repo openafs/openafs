@@ -254,11 +254,7 @@ main(int argc, char **argv)
 
 	    if (stat(curDir, &tstat) < 0) {
 		/* try to make the dir */
-#ifdef AFS_NT40_ENV
-		if (mkdir(curDir) < 0) {
-#else
 		if (mkdir(curDir, 0700) < 0) {
-#endif
 		    afs_com_err(whoami, errno, "can't create dir");
 		    printf("upclient: Can't update dir %s\n", curDir);
 		    return -1;

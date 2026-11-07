@@ -364,7 +364,7 @@ namei_CreateDataDirectories(namei_t * name, int *created)
     *created = 0;
     snprintf(tmp, 256, "%s" OS_DIRSEP "%s", name->n_drive, name->n_voldir);
 
-    if (mkdir(tmp) < 0) {
+    if (mkdir(tmp, 0700) < 0) {
         if (errno != EEXIST)
             return -1;
     } else
@@ -377,7 +377,7 @@ namei_CreateDataDirectories(namei_t * name, int *created)
     *(s + 1) = '\0';
     for (i = 'A'; i <= NAMEI_SPECDIRC; i++) {
         *s = (char)i;
-        if (mkdir(tmp) < 0 && errno != EEXIST)
+	if (mkdir(tmp, 0700) < 0 && errno != EEXIST)
             return -1;
     }
     return 0;

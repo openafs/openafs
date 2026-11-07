@@ -414,15 +414,9 @@ cfg_HostSetCell(void *hostHandle,	/* host config handle */
 
 	if (tst == 0) {
 	    /* create server ThisCell/CellServDB dir if it does not exist */
-#ifdef AFS_NT40_ENV
-	    (void)mkdir(AFSDIR_USR_DIRPATH);
-	    (void)mkdir(AFSDIR_SERVER_AFS_DIRPATH);
-	    (void)mkdir(AFSDIR_SERVER_ETC_DIRPATH);
-#else
 	    (void)mkdir(AFSDIR_USR_DIRPATH, 0755);
 	    (void)mkdir(AFSDIR_SERVER_AFS_DIRPATH, 0755);
 	    (void)mkdir(AFSDIR_SERVER_ETC_DIRPATH, 0755);
-#endif
 	    if (afsconf_SetCellInfo
 		(NULL, AFSDIR_SERVER_ETC_DIRPATH, &hostCell)) {
 		/* failed; most likely cause is bad host name */
