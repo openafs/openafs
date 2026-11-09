@@ -427,7 +427,7 @@ common_parms(struct cmd_syndesc *as)
     cmd_AddParmAtOffset(as, OPT_cell, "-cell", CMD_SINGLE, CMD_OPTIONAL,
 			"cellname");
     cmd_AddParmAtOffset(as, OPT_verbose, "-verbose", CMD_FLAG, CMD_OPTIONAL,
-			"verbose operation");
+			"show transfer times and data rates");
     cmd_AddParmAtOffset(as, OPT_clear, "-clear", CMD_FLAG, CMD_OPTIONAL,
 			"do not encrypt network traffic");
     cmd_AddParmAtOffset(as, OPT_crypt, "-crypt", CMD_FLAG, CMD_OPTIONAL,
