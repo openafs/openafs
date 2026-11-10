@@ -1189,11 +1189,9 @@ BOOLEAN
 AFSIsChildOfParent( IN AFSFcb *Dcb,
                     IN AFSFcb *Fcb);
 
-inline
 ULONGLONG
 AFSCreateHighIndex( IN AFSFileID *FileID);
 
-inline
 ULONGLONG
 AFSCreateLowIndex( IN AFSFileID *FileID);
 

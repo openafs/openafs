@@ -2320,7 +2320,6 @@ AFSIsChildOfParent( IN AFSFcb *Dcb,
     return bIsChild;
 }
 
-inline
 ULONGLONG
 AFSCreateHighIndex( IN AFSFileID *FileID)
 {
@@ -2332,7 +2331,6 @@ AFSCreateHighIndex( IN AFSFileID *FileID)
     return ullIndex;
 }
 
-inline
 ULONGLONG
 AFSCreateLowIndex( IN AFSFileID *FileID)
 {
