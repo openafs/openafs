@@ -63,7 +63,24 @@ OACR = oacr
 OACR = no_oacr
 !ENDIF
 
+# The Windows 10 WDK has no setenv.bat or build.exe.  Build the drivers
+# with msbuild and the .vcxproj files instead.
+!IF EXIST("$(NTDDKDIR)\bin\setenv.bat")
+DDK_MSBUILD = 0
+!ELSE
+DDK_MSBUILD = 1
+!IF ("$(AFSDEV_BUILDTYPE)" == "FREE")
+MSBUILD_CONFIG = Release
+!ELSE
+MSBUILD_CONFIG = Debug
+!ENDIF
+MSBUILD = msbuild /nologo /p:Configuration=$(MSBUILD_CONFIG) /p:Platform=x64 /p:OutDir=$(AFSROOT)\src\WINNT\afsrdr\build\$(CPU)\$(NULL)
+!ENDIF
+
 $(OUT)\ddkbuild.cmd: NTMakefile
+!IF $(DDK_MSBUILD)
+        echo cd /d $(AFSROOT)\src\WINNT\afsrdr\build\$(CPU) > $@
+!ELSE
         echo CALL "$(NTDDKDIR)\bin\setenv.bat" $(NTDDKDIR) $(DDK_ARCH) $(DDK_PLATFORM) $(DDK_BUILDTYPE) $(OACR) > $@
         echo cd /d $(AFSROOT)\src\WINNT\afsrdr >> $@
         echo cd kernel\fs >> $@
@@ -76,6 +93,7 @@ $(OUT)\ddkbuild.cmd: NTMakefile
         echo build.exe -M >> $@
         echo if errorlevel neq 0 exit 1 >> $@
         echo cd ..\build\$(CPU) >> $@
+!ENDIF
 !IFDEF CODESIGN_KERNEL
         echo $(CODESIGN_KERNEL) AFSRedir.sys >> $@
         echo $(CODESIGN_KERNEL) AFSRedirLib.sys >> $@
@@ -93,6 +111,12 @@ $(OUT)\ddkbuild.cmd: NTMakefile
         echo exit 0 >> $@
 
 $(OUT)\ddkclean.cmd: NTMakefile
+!IF $(DDK_MSBUILD)
+        echo cd /d $(AFSROOT)\src\WINNT\afsrdr > $@
+        echo $(MSBUILD) /p:IntDir=$(OUT)\kernel\fs\$(NULL) /t:Clean kernel\fs\AFSRedir.vcxproj >> $@
+        echo $(MSBUILD) /p:IntDir=$(OUT)\kernel\lib\$(NULL) /t:Clean kernel\lib\AFSRedirLib.vcxproj >> $@
+        echo $(MSBUILD) /p:IntDir=$(OUT)\npdll\$(NULL) /t:Clean npdll\AFSRDFSProvider.vcxproj >> $@
+!ELSE
         echo CALL "$(NTDDKDIR)\bin\setenv.bat" $(NTDDKDIR) $(DDK_ARCH) $(DDK_PLATFORM) $(DDK_BUILDTYPE) $(OACR) > $@
         echo cd /d $(AFSROOT)\src\WINNT\afsrdr >> $@
         echo cd kernel\fs >> $@
@@ -101,6 +125,7 @@ $(OUT)\ddkclean.cmd: NTMakefile
         echo build.exe -c -0 >> $@
         echo cd ..\..\npdll >> $@
         echo build.exe -c -0 >> $@
+!ENDIF
         echo exit 0 >> $@
 
 install: clean-build clean-kernel-fs clean-kernel-lib clean-npdll \
@@ -125,7 +150,14 @@ install: clean-build clean-kernel-fs clean-kernel-lib clean-npdll \
         -$(DEL) build\$(CPU)\AFSRedir.sys
         -$(DEL) build\$(CPU)\AFSRedirLib.sys
         -$(DEL) build\$(CPU)\AFSRDFSProvider.dll
+!IF $(DDK_MSBUILD)
+        $(MSBUILD) /p:IntDir=$(OUT)\kernel\fs\$(NULL) kernel\fs\AFSRedir.vcxproj
+        $(MSBUILD) /p:IntDir=$(OUT)\kernel\lib\$(NULL) kernel\lib\AFSRedirLib.vcxproj
+        $(MSBUILD) /p:IntDir=$(OUT)\npdll\$(NULL) npdll\AFSRDFSProvider.vcxproj
+        cmd /c $(OUT)\ddkbuild.cmd
+!ELSE
         cmd /c start /wait $(OUT)\ddkbuild.cmd
+!ENDIF
         cmd /c if not exist build\$(CPU)\AFSRedir.sys exit 1
         cmd /c if not exist build\$(CPU)\AFSRedirLib.sys exit 1
         cmd /c if not exist build\$(CPU)\AFSRDFSProvider.dll exit 1

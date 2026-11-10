@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Builds AFSRedirLib.sys with the Windows 10 WDK.  The WDK 7 build uses
+  the sources file in this directory instead.  Both are run from
+  ..\..\NTMakefile, which passes OutDir.
+-->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{818115E1-D7EF-4A57-B58A-0911FA588A84}</ProjectGuid>
+    <RootNamespace>AFSRedirLib</RootNamespace>
+    <!-- The newest installed Windows 10 SDK, as a full version number;
+         the WDK driver toolset does not accept a plain 10.0. -->
+    <WindowsTargetPlatformVersion>$([Microsoft.Build.Utilities.ToolLocationHelper]::GetLatestSDKTargetPlatformVersion('Windows', '10.0'))</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <TargetVersion>Windows10</TargetVersion>
+    <PlatformToolset>WindowsKernelModeDriver10.0</PlatformToolset>
+    <ConfigurationType>Driver</ConfigurationType>
+    <DriverType>WDM</DriverType>
+    <!-- /Qspectre, and link the Spectre-mitigated libraries. -->
+    <Driver_SpectreMitigation>Spectre</Driver_SpectreMitigation>
+    <!-- DriverEntry prints __DATE__ and __TIME__, which the WDK
+         otherwise rejects for reproducible builds. -->
+    <ALLOW_DATE_TIME>1</ALLOW_DATE_TIME>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <TargetName>AFSRedirLib</TargetName>
+    <!-- The NTMakefile signs the drivers; no test signing or catalog. -->
+    <SignMode>Off</SignMode>
+    <EnableInf2cat>false</EnableInf2cat>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>Include;..\..\Common;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- Match the WDK 7 build, which used /W3 /WX. -->
+      <WarningLevel>Level3</WarningLevel>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <!-- C4996: ExAllocatePoolWithTag is deprecated in the Windows 10 WDK. -->
+      <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>%(AdditionalDependencies);$(DDK_LIB_PATH)ntstrsafe.lib;$(DDK_LIB_PATH)wdmsec.lib</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="AFSInit.cpp" />
+    <ClCompile Include="AFSBTreeSupport.cpp" />
+    <ClCompile Include="AFSCleanup.cpp" />
+    <ClCompile Include="AFSClose.cpp" />
+    <ClCompile Include="AFSCommSupport.cpp" />
+    <ClCompile Include="AFSCreate.cpp" />
+    <ClCompile Include="AFSData.cpp" />
+    <ClCompile Include="AFSDevControl.cpp" />
+    <ClCompile Include="AFSDirControl.cpp" />
+    <ClCompile Include="AFSEa.cpp" />
+    <ClCompile Include="AFSExtentsSupport.cpp" />
+    <ClCompile Include="AFSFcbSupport.cpp" />
+    <ClCompile Include="AFSFileInfo.cpp" />
+    <ClCompile Include="AFSFlushBuffers.cpp" />
+    <ClCompile Include="AFSFSControl.cpp" />
+    <ClCompile Include="AFSGeneric.cpp" />
+    <ClCompile Include="AFSInternalDevControl.cpp" />
+    <ClCompile Include="AFSIoSupport.cpp" />
+    <ClCompile Include="AFSLockControl.cpp" />
+    <ClCompile Include="AFSMD5Support.cpp" />
+    <ClCompile Include="AFSNameArray.cpp" />
+    <ClCompile Include="AFSNameSupport.cpp" />
+    <ClCompile Include="AFSNetworkProviderSupport.cpp" />
+    <ClCompile Include="AFSQuota.cpp" />
+    <ClCompile Include="AFSRead.cpp" />
+    <ClCompile Include="AFSSecurity.cpp" />
+    <ClCompile Include="AFSShutdown.cpp" />
+    <ClCompile Include="AFSSystemControl.cpp" />
+    <ClCompile Include="AFSVolume.cpp" />
+    <ClCompile Include="AFSVolumeInfo.cpp" />
+    <ClCompile Include="AFSWorker.cpp" />
+    <ClCompile Include="AFSWrite.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="FileSystem.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
