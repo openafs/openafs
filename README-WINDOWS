@@ -241,6 +241,8 @@ The following variables must be defined to match your configuration:
              Set to 1500 if using MS Visual Studio 2008
              Set to 1600 if using MS Visual Studio 2010
              Set to 1700 if using MS Visual Studio 2012
+             Set to 1950 or later if using MS Visual Studio 2026
+             (the compiler's _MSC_VER value)
 
   MSVCDIR: Set to the short name version of the directory into which
            the visual C++ compiler was installed regardless of version

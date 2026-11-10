@@ -62,6 +62,13 @@ AFSDEV_BUILDTYPE = NONE
 !UNDEF _CRTDBG_MAP_ALLOC
 !ENDIF
 
+# AFSVER_CL is the compiler's _MSC_VER: 1310 is Visual C++ .NET 2003,
+# 1400 Visual Studio 2005, 1500 Visual Studio 2008, 1950 Visual Studio 2026.
+# https://learn.microsoft.com/en-us/cpp/overview/compiler-versions
+!IFNDEF AFSVER_CL
+!ERROR AFSVER_CL must be set to the compiler version, for example 1400 for Visual Studio 2005
+!ENDIF
+
 # Limit default include and library directories to those specified for build.
 
 !IFNDEF AFSDEV_INCLUDE
@@ -284,7 +291,8 @@ afscflags =\
 	/Gy \
 	/Os
 
-!IF ("$(AFSVER_CL)"=="1400" || "$(AFSVER_CL)"=="1500")
+# /GX is the deprecated name of /EHsc; /wd4996 disables deprecation warnings.
+!IF $(AFSVER_CL) >= 1400
 afscflags = $(afscflags) /EHsc /wd4996
 !ELSE
 afscflags = $(afscflags) /GX
@@ -293,7 +301,8 @@ afscflags = $(afscflags) /GX
 !IF ("$(AFSVER_CL)"!="1200")
 afscflags = $(afscflags) /GT /GS
 #/Wp64
-!IF ("$(AFSVER_CL)"!="1400" && "$(AFSVER_CL)"!="1500")
+# /G7 (Pentium 4 tuning) was dropped after Visual C++ .NET 2003.
+!IF $(AFSVER_CL) < 1400
 afscflags = $(afscflags) /G7
 !ENDIF
 !ENDIF
@@ -327,7 +336,8 @@ afscflags = $(afscflags) -D_DEBUG -D_CRTDBG_MAP_ALLOC
 _VC_MANIFEST_BASENAME = __OAFW.Debug
 !ENDIF
 
-!IF ("$(AFSVER_CL)"=="1500"|| "$(AFSVER_CL)"=="1400" || "$(AFSVER_CL)" == "1310")
+# Embed the manifest written by the linker (/MANIFEST) with mt.exe.
+!IF $(AFSVER_CL) >= 1310
 _VC_MANIFEST_EMBED_EXE= \
 if exist $@.manifest mt.exe -manifest $@.manifest -outputresource:$@;1
 
@@ -461,7 +471,7 @@ RC = $(rc) $(rcvars) $(rcflags) $(AFSDEV_AUXRCFLAGS) /d "AFSPRODUCT_VERSION=\"$(
 afslflags =\
 	/FIXED:NO /VERBOSE:LIB /MACHINE:I386
 
-!IF ("$(AFSVER_CL)"=="1500" || "$(AFSVER_CL)"=="1400" || "$(AFSVER_CL)"=="1310")
+!IF $(AFSVER_CL) >= 1310
 afslflags = $(afslflags) /MANIFEST
 !ENDIF
 
