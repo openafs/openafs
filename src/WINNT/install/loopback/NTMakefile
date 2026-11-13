@@ -28,20 +28,25 @@ DLLLIBFILES=\
 LINK=link
 
 # Figure out which DDK include path we require
-!IF EXIST ($(NTDDKDIR)\netcfgx.h)
+!IF EXIST ("$(NTDDKDIR)\netcfgx.h")
 DDK_INCL = $(NTDDKDIR)
-!ELSEIF EXIST ($(NTDDKDIR)\INC\WNET\netcfgx.h)
+!ELSEIF EXIST ("$(NTDDKDIR)\INC\WNET\netcfgx.h")
 DDK_INCL = $(NTDDKDIR)\INC\WNET
-!ELSEIF EXIST ($(NTDDKDIR)\INC\API\netcfgx.h)
+!ELSEIF EXIST ("$(NTDDKDIR)\INC\API\netcfgx.h")
 DDK_INCL = $(NTDDKDIR)\INC\API
 !ELSE
-!ERROR netcfgx.h header file cannot be found.  DDK improperly configured.
+DDK_INCL =
 !ENDIF
 
 # DDK version 6001 and above contain SDK header files and come with
 # its own set of runtime header files.  We want to use the Platform
 # SDK header files.
+!IF "$(DDK_INCL)" != ""
 INCLUDE=$(INCLUDE);$(DDK_INCL)
+DDK_INCL_FLAG=-I"$(DDK_INCL)"
+!ELSE
+DDK_INCL_FLAG=
+!ENDIF
 
 # afsloopback.dll
 
@@ -65,7 +70,7 @@ $(OUT)\renameconnection.obj: renameconnection.cpp
 	$(STATICC2OBJ) -c -DUNICODE -D_UNICODE /Fo$@ $**
 
 $(OUT)\wmi.obj: wmi.cpp
-	$(STATICC2OBJ) -I$(DDK_INCL) -c -DUNICODE -D_UNICODE /Fo$@ $**
+	$(STATICC2OBJ) $(DDK_INCL_FLAG) -c -DUNICODE -D_UNICODE /Fo$@ $**
 
 $(DLLFILE): $(DLLOBJFILES) $(DLLRES)
 	$(LINK) -DLL $(DLLEXPORTS) -OUT:$@ $** $(DLLLIBFILES)
