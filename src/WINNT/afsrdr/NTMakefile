@@ -96,10 +96,13 @@ $(OUT)\ddkbuild.cmd: NTMakefile
 !ENDIF
 !IFDEF CODESIGN_KERNEL
         echo $(CODESIGN_KERNEL) AFSRedir.sys >> $@
+        echo if errorlevel 1 exit 1 >> $@
         echo $(CODESIGN_KERNEL) AFSRedirLib.sys >> $@
+        echo if errorlevel 1 exit 1 >> $@
 !ENDIF
 !IFDEF CODESIGN_USERLAND
         echo $(CODESIGN_USERLAND) AFSRDFSProvider.dll >> $@
+        echo if errorlevel 1 exit 1 >> $@
 !ENDIF
 !IFDEF SYMSTORE_EXE
 !IFDEF SYMSTORE_ROOT
