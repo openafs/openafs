@@ -146,6 +146,9 @@ unsupported_amzn_release: %{amzn}
 # Define the location to the legacy workstation directory.
 %global afswsdir /usr/afsws
 
+# SELinux policy type for the openafs_server module.
+%global selinuxtype targeted
+
 #
 # rpm build settings
 #
@@ -212,6 +215,8 @@ Source39: openafs-ThisCell
 Source40: openafs-dkms.conf
 Source41: openafs-client.sysconfig
 Source42: openafs-server.sysconfig
+Source43: openafs-server-selinux.te
+Source44: openafs-server-selinux.fc
 
 %description
 %{openafs_description}
@@ -246,6 +251,7 @@ Requires: systemd-units
 Requires(post): systemd-units
 Requires(preun): systemd-units
 Requires(postun): systemd-units
+Recommends: (%{name}-server-selinux = %{version}-%{release} if selinux-policy-%{selinuxtype})
 
 %description server
 %{openafs_description}
@@ -314,6 +320,39 @@ BuildRequires: docbook-dtds
 %{openafs_description}
 This package provides HTML documentation for OpenAFS users and system
 administrators.
+
+%package server-selinux
+Summary: SELinux policy module for the OpenAFS servers
+Requires: selinux-policy-%{selinuxtype}
+Requires(post): selinux-policy-%{selinuxtype}
+BuildRequires: selinux-policy-devel
+%{?selinux_requires}
+
+%description server-selinux
+%{openafs_description}
+This package provides the SELinux policy module needed to run the
+OpenAFS servers in enforcing mode. It adds the rules that are missing
+from the afs selinux module in the %{selinuxtype} policy.
+
+Vice partitions created after this package is installed, or not mounted
+when it is installed, are not labeled for the servers. Run
+"restorecon -R /vicepX" after creating or mounting such a partition,
+before starting the servers.
+
+Installing this package relabels every mounted vice partition, which can
+take a long time on a file server with many volumes. An upgrade of
+openafs-server also installs this package, as a new weak dependency. To
+run the relabel later, upgrade with "--setopt=install_weak_deps=False"
+and install this package when convenient.
+
+The "bos install" command cannot be run in enforcing mode. Commands run
+by the bosserver cron jobs and "bos exec" run in the bosserver SELinux
+domain, and so may fail in enforcing mode. Sites that use them can add
+the rules they need in a local policy module.
+
+buserver, upserver, and upclient cannot be run in enforcing mode, since
+the afs selinux module does not label them as programs. Sites that run
+these servers must add their own policy for them.
 
 %package kernel-source
 Summary: OpenAFS Kernel Module source tree
@@ -442,6 +481,11 @@ make %{_smp_mflags} all_nolibafs
 make %{_smp_mflags} -C doc/xml/UserGuide index.html
 make %{_smp_mflags} -C doc/xml/AdminGuide index.html
 make %{_smp_mflags} -C doc/xml/QuickStartUnix index.html
+mkdir selinux
+cp -p %{SOURCE43} selinux/openafs_server.te
+cp -p %{SOURCE44} selinux/openafs_server.fc
+make -C selinux -f %{_datadir}/selinux/devel/Makefile openafs_server.pp
+bzip2 -9 selinux/openafs_server.pp
 %endif
 
 %if %{with kmod}
@@ -546,6 +590,12 @@ for guide in UserGuide AdminGuide QuickStartUnix; do
         %{buildroot}%{_docdir}/%{name}/html/$guide
 done
 cp -pr doc/pdf %{buildroot}%{_docdir}/%{name}/pdf
+
+#
+# Install the SELinux policy module
+#
+install -D -m 644 selinux/openafs_server.pp.bz2 \
+    %{buildroot}%{_datadir}/selinux/packages/%{selinuxtype}/openafs_server.pp.bz2
 
 %endif
 
@@ -660,6 +710,19 @@ fi
 
 %postun server
 %systemd_postun openafs-server.service
+
+# package openafs-server-selinux
+%pre server-selinux
+%selinux_relabel_pre -s %{selinuxtype}
+
+%post server-selinux
+%selinux_modules_install -s %{selinuxtype} %{_datadir}/selinux/packages/%{selinuxtype}/openafs_server.pp.bz2
+
+%postun server-selinux
+%selinux_modules_uninstall -s %{selinuxtype} openafs_server
+
+%posttrans server-selinux
+%selinux_relabel_post -s %{selinuxtype}
 
 # package dkms-openafs
 %post -n dkms-%{name}
@@ -987,6 +1050,10 @@ fi
 
 %files -n dkms-%{name}
 %{_prefix}/src/%{name}-%{dkms_version}
+
+%files server-selinux
+%{_datadir}/selinux/packages/%{selinuxtype}/openafs_server.pp.bz2
+%ghost %verify(not md5 size mode mtime) %{_sharedstatedir}/selinux/%{selinuxtype}/active/modules/200/openafs_server
 
 %files kernel-source
 %{_prefix}/src/openafs-kernel-%{openafs_version}

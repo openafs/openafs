@@ -1,0 +1,116 @@
+# Copyright 2026, Sine Nomine Associates
+# All Rights Reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE AUTHOR `AS IS'' AND ANY EXPRESS OR
+# IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+# OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+# IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+# INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+# NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+# THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+# The afs selinux module installed by the selinux-policy-targeted package
+# defines the types and domains for the OpenAFS servers, but is missing rules
+# the servers need to run in enforcing mode, such as rules for demand attach
+# (DAFS), the pipe and sysvmq audit interfaces, and -syslog on all the servers.
+# The openafs_server module adds the missing rules.
+#
+# No rules are provided for buserver, upserver or upclient. The afs selinux
+# module does not label them as programs, so bosserver cannot run them.
+# Sites that run these servers must add their own policy.
+#
+# No rules are provided for commands run by bosserver cron jobs and
+# "bos exec". They run in bosserver's domain, which may not run other
+# programs. Sites that use them must add their own policy.
+policy_module(openafs_server, 1.0.0)
+
+gen_require(`
+	attribute afs_domain;
+	type afs_bosserver_t, afs_fsserver_t, afs_ptserver_t, afs_vlserver_t;
+	type afs_files_t, afs_config_t, afs_logfile_t;
+	type init_t;
+')
+
+# Allow all the servers to search /usr/afs (afs_files_t). This allows the
+# database servers to access the /usr/afs/db directory.
+allow afs_domain afs_files_t:dir search_dir_perms;
+
+# Allow the file servers to create and use the fssync.sock and salvsync.sock
+# sockets in /usr/afs/local after a relabel. The afs selinux module gives the
+# files that the file servers create there the afs_files_t type, and allows the
+# sockets with that type. A relabel (such as with restorecon) changes the
+# sockets to afs_config_t.
+allow afs_fsserver_t afs_config_t:sock_file manage_sock_file_perms;
+
+# Allow the DAFS servers (dafileserver, davolserver, salvageserver) to
+# connect to each other's FSSYNC and SALVSYNC sockets.
+allow afs_fsserver_t self:unix_stream_socket connectto;
+
+# Allow dafileserver to call mmap() on the fsstate.dat file, both before and
+# after a relabel. The afs selinux module gives the files that the file servers
+# create in /usr/afs/local the afs_files_t type. A relabel (such as with
+# restorecon) changes them to afs_config_t.
+allow afs_fsserver_t afs_config_t:file map;
+allow afs_fsserver_t afs_files_t:file map;
+
+# Allow the servers started by bosserver to inherit its resource limits,
+# such as the unlimited core size bosserver sets. The servers still start in
+# glibc secure mode, which ignores environment variables such as LD_PRELOAD,
+# because this rule does not allow noatsecure.
+allow afs_bosserver_t { afs_fsserver_t afs_ptserver_t afs_vlserver_t }:process rlimitinh;
+
+# Allow the servers to use the journald sockets that bosserver passes
+# on for stdout and stderr when it runs with -syslog.
+allow { afs_fsserver_t afs_ptserver_t afs_vlserver_t } init_t:unix_stream_socket { read write getattr };
+
+# Allow the file servers to override file permissions in order to write volume
+# data.  The namei backend stores volume metadata in the owner, group, and mode
+# of the files on the vice partitions, so the owner has no read or write
+# permission.  The afs selinux module allows only reading (dac_read_search).
+allow afs_fsserver_t self:capability dac_override;
+
+# Allow the servers to use a SysV message queue for the sysvmq audit
+# interface, and to raise its size to 2 MB, above the kernel.msgmnb
+# default, which needs sys_resource.
+allow { afs_bosserver_t afs_fsserver_t afs_ptserver_t afs_vlserver_t } self:capability sys_resource;
+allow { afs_bosserver_t afs_fsserver_t afs_ptserver_t afs_vlserver_t } self:msgq create_msgq_perms;
+allow { afs_bosserver_t afs_fsserver_t afs_ptserver_t afs_vlserver_t } self:msg { send receive };
+
+# Allow the servers to create and write the named pipe of the pipe audit
+# interface, -auditlog pipe:/usr/afs/logs/<name>.
+manage_fifo_files_pattern({ afs_fsserver_t afs_ptserver_t afs_vlserver_t }, afs_logfile_t, afs_logfile_t)
+
+# Allow bosserver, ptserver and vlserver to log with -syslog. The afs selinux
+# module allows it only for the file servers.
+logging_send_syslog_msg(afs_bosserver_t)
+logging_send_syslog_msg(afs_ptserver_t)
+logging_send_syslog_msg(afs_vlserver_t)
+
+# Allow the servers to connect to the System Security Services Daemon (sssd),
+# so getservbyname() can get the server port numbers from sssd when the system
+# uses sssd to look up services. Without this rule, the lookup is denied and
+# the servers fall back to their default port numbers. The sssd module may not
+# be loaded, so this rule is optional.
+optional_policy(`
+	sssd_stream_connect(afs_domain)
+')
+
+# Allow the servers to read this host's network addresses through a netlink
+# route socket. When the hostname is not in /etc/hosts or DNS, for example at
+# boot before the network is up, nss-myhostname looks up the addresses this
+# way. Without this rule, the hostname resolves to a loopback address: ubik
+# has to fall back to another address, and bosserver cannot create a new
+# CellServDB and exits.
+allow afs_domain self:netlink_route_socket r_netlink_socket_perms;
