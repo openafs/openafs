@@ -1,0 +1,39 @@
+# Tool and flag macros for building with Visual Studio 2015 and later.
+#
+# Older compilers get these macros from Win32.Mak, which came with the
+# Windows SDK 7.1 and earlier and only supports targets up to Windows 7
+# (APPVER 6.1).  The values here are the ones Win32.Mak defines for an x64
+# build, with the changes NTMakefile.amd64_w2k makes for each build type.
+# Free builds do not define DEBUG or _DEBUG, and the Windows version
+# defines come from WINVER_DEFS.
+
+cc = cl
+link = link
+implib = lib
+rc = Rc
+
+cflags = -c -DCRTAPI1=_cdecl -DCRTAPI2=_cdecl -nologo -GS -D_AMD64_=1 \
+	-DWIN64 -D_WIN64 -DWIN32 -D_WIN32 -W4 -D_WINNT
+!IF ("$(AFSDEV_BUILDTYPE)" == "FREE")
+cdebug = -Zi
+cvarsdll = -D_MT -D_DLL -MD
+!ELSE
+cdebug = -Zi -Od -DDEBUG
+cvarsdll = -D_MT -D_DLL -MDd
+!ENDIF
+
+# 6.1 (Windows 7) is the oldest Windows version the programs start on.
+lflags = /INCREMENTAL:NO /NOLOGO
+conlflags = $(lflags) -subsystem:console,6.1
+guilflags = $(lflags) -subsystem:windows,6.1
+dlllflags = $(lflags) -entry:_DllMainCRTStartup -dll
+
+conlibsdll = kernel32.lib ws2_32.lib mswsock.lib advapi32.lib
+guilibsdll = $(conlibsdll) user32.lib gdi32.lib comdlg32.lib winspool.lib
+
+# 0x0A00 is the WINVER from WINVER_DEFS.
+rcvars = -DWIN32 -D_WIN32 -DWINVER=0x0A00
+!IF ("$(AFSDEV_BUILDTYPE)" != "FREE")
+rcvars = $(rcvars) -DDEBUG -D_DEBUG
+!ENDIF
+rcflags = /r

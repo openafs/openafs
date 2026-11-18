@@ -199,7 +199,18 @@ APPVER=5.02
 
 PATH = $(AFSDEV_BIN);$(DESTDIR)\lib;$(PATH)
 
+# Win32.Mak does not support targets after Windows 7.
+!IF $(AFSVER_CL) >= 1900
+!INCLUDE $(SRC)\config\NTMakefile.msvc
+!ELSE
 !INCLUDE <WIN32.MAK>
+!IF ("$(AFSDEV_BUILDTYPE)" == "FREE")
+cdebug = $(cdebug:-Od=) # avoid annoying override warning (D4025)
+cvarsdll = $(cvarsdll:-MDd=-MD)
+!ELSE
+cdebug = $(cdebug:-Z7=-Zi)  # avoid annoying override warning (D4025)
+!ENDIF
+!ENDIF
 
 # Extend and/or supplement definitions in WIN32.MAK.
 
@@ -318,13 +329,9 @@ afscdefs = $(afscdefs) -DAFSIFS
 
 !IF ("$(AFSDEV_BUILDTYPE)" == "FREE")
 afscflags = $(afscflags) /Ox /Zi
-cdebug = $(cdebug:-Od=) # avoid annoying override warning (D4025)
-cvarsdll = $(cvarsdll:-MDd=-MD)
 NODEBUG=1
 _VC_MANIFEST_BASENAME = __OAFW
 !ELSE		# CHECKED BUILD
-cdebug = $(cdebug:-Z7=-Zi)  # avoid annoying override warning (D4025)
-
 !IF ("$(AFSVER_CL)"=="1200")
 afscdefs = $(afscdefs) -DDEBUG /GZ
 !ELSE 
