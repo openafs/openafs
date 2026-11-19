@@ -621,7 +621,7 @@ $(DESTDIR)\bin\kpasswd.exe: $(KPASSWD_OBJS) $(KPASSWD_LIBS)
         $(SYMSTORE_IMPORT)
 
 $(OUT)\krbcompat_delayload.obj: "$(HEIMDALSDKDIR)\src\krbcompat_delayload.c"
-	$(C2OBJ) /Fo$@ "$(HEIMDALSDKDIR)\src\krbcompat_delayload.c"
+	$(C2OBJ) /Fo$@ -DDELAYIMP_INSECURE_WRITABLE_HOOKS "$(HEIMDALSDKDIR)\src\krbcompat_delayload.c"
 
 ############################################################################
 # generate versioninfo resources
