@@ -49,7 +49,7 @@ LIBFILEDIR = $(DESTDIR)\lib
 
 # Build environment
 
-kfwincflags=-I$(HEIMDALSDKDIR)\inc -I$(HEIMDALSDKDIR)\inc\krb5 -I..\kfw\inc\netidmgr
+kfwincflags=-I"$(HEIMDALSDKDIR)\inc" -I"$(HEIMDALSDKDIR)\inc\krb5" -I..\kfw\inc\netidmgr
 afsincflags=-I$(DESTDIR)\include -I$(DESTDIR)\include\afs -I$(DESTDIR)\include\rx
 
 incflags=$(kfwincflags) $(afsincflags) -I.

@@ -7,7 +7,7 @@
 
 AFSDEV_AUXCDEFINES = $(AFSDEV_AUXCDEFINES) /D"_AFXDLL" /DSMB_UNICODE \
 	-I$(DESTDIR)\include\afs -I$(DESTDIR)\include\rx \
-        -I..\afsrdr\common -I..\afsrdr\user -I$(HEIMINC)
+        -I..\afsrdr\common -I..\afsrdr\user -I"$(HEIMINC)"
 
 AFSDEV_NETGUI = 1
 RELDIR=WINNT\afsd
@@ -80,8 +80,8 @@ INCFILES =\
 #	$(INCFILEDIR)\krbcompat_delayload.h
 
 
-$(INCFILEDIR)\krbcompat_delayload.h: $(HEIMINC)\krbcompat_delayload.h
-        $(COPY) $< $@
+$(INCFILEDIR)\krbcompat_delayload.h: "$(HEIMINC)\krbcompat_delayload.h"
+        $(COPY) "$(HEIMINC)\krbcompat_delayload.h" $@
 
 IDLFILES =\
 	afsrpc.h $(OUT)\afsrpc_$(CPU)_c.obj
@@ -620,11 +620,8 @@ $(DESTDIR)\bin\kpasswd.exe: $(KPASSWD_OBJS) $(KPASSWD_LIBS)
         $(CODESIGN_USERLAND)
         $(SYMSTORE_IMPORT)
 
-{$(HEIMDALSDKDIR)\src\}.c{$(OUT)}.obj:
-	$(C2OBJ) /Fo$@ $**
-
-{$(HEIMDALSDKDIR)\inc\}.h{$(INCFILEDIR)}.h:
-	copy /y $< $@
+$(OUT)\krbcompat_delayload.obj: "$(HEIMDALSDKDIR)\src\krbcompat_delayload.c"
+	$(C2OBJ) /Fo$@ "$(HEIMDALSDKDIR)\src\krbcompat_delayload.c"
 
 ############################################################################
 # generate versioninfo resources

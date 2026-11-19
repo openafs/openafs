@@ -614,7 +614,7 @@ HEIMDALSDKDIR=$(KERBEROSCOMPATSDKROOT)\1.0
 HEIMINC=$(HEIMDALSDKDIR)\inc
 HEIMLIB=$(HEIMDALSDKDIR)\lib\$(CPU)
 
-afscdefs=$(afscdefs) -I$(HEIMINC) -I$(HEIMINC)\krb5
+afscdefs=$(afscdefs) -I"$(HEIMINC)" -I"$(HEIMINC)\krb5"
 
-HEIMDEPS=$(HEIMLIB)\heimdal.lib $(DESTDIR)\lib\krbcompat_delayload.obj
+HEIMDEPS="$(HEIMLIB)\heimdal.lib" $(DESTDIR)\lib\krbcompat_delayload.obj
 HEIMLINKOPTS=/DELAYLOAD:heimdal.dll
