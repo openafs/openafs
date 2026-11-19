@@ -546,6 +546,14 @@ DLLPREP = rebase -i $(DESTDIR)\NTDllmap.txt -q $@
 
 !ENDIF #CHECKED BUILD
 
+# rebase.exe sets fixed load addresses for the programs.  It is not in
+# the Windows 10 SDK, and the linker's default /DYNAMICBASE already lets
+# Windows choose the load addresses at run time.
+!IF $(AFSVER_CL) >= 1900
+EXEPREP =
+DLLPREP =
+!ENDIF
+
 # EXE link macro for console applications
 EXECONLINK = $(link) /OUT:$@ $(ldebug) $(conlflags) $(afslflags) $(conlibsdll) user32.lib  version.lib $** 
 
