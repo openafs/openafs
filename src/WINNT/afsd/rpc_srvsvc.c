@@ -32,7 +32,7 @@
 #define _CRT_RAND_S
 #include <stdlib.h>
 #include <strsafe.h>
-#include <svrapi.h>
+#include <lmerr.h>
 #include "ms-srvsvc.h"
 #include "msrpc.h"
 #include "afsd.h"
@@ -44,6 +44,9 @@
 #pragma warning( disable: 4027 )  /* func w/o formal parameter list */
 
 /* Do not pull in lmserver.h */
+// Share types (shi1_type and shi2_type fields).
+#define STYPE_DISKTREE 0
+
 //
 // The platform ID indicates the levels to use for platform-specific
 // information.
@@ -95,6 +98,12 @@
 //
 #define SV_HIDDEN       1
 #define SV_VISIBLE      0
+/*
+ * 0xFFFF is the svrapi.h value this file used before.  lmserver.h defines
+ * SV_NODISC as -1 for the 32-bit sv102_disc field; switch to -1 after
+ * testing what clients do with it.
+ */
+#define SV_NODISC       0xFFFF
 
 NET_API_STATUS NetrConnectionEnum(
     /* [unique][string][in] */ SRVSVC_HANDLE ServerName,
