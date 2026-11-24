@@ -137,15 +137,15 @@ AC_ARG_ENABLE([optimize],
 AC_ARG_ENABLE([warnings],
     [AS_HELP_STRING([--enable-warnings],
         [enable compilation warnings when building with gcc (defaults to
-         disabled)])],
+         enabled on Linux, disabled elsewhere)])],
     [],
-    [enable_warnings="no"])
+    [enable_warnings="maybe"])
 AC_ARG_ENABLE([checking],
     [AS_HELP_STRING([--enable-checking],
         [turn compilation warnings into errors when building with gcc (defaults
-         to disabled)])],
+         to enabled on Linux, disabled elsewhere)])],
     [enable_checking="$enableval"],
-    [enable_checking="no"])
+    [enable_checking="maybe"])
 AC_ARG_ENABLE([debug-locks],
     [AS_HELP_STRING([--enable-debug-locks],
         [turn on lock debugging assertions (defaults to disabled)])],

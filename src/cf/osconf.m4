@@ -635,6 +635,18 @@ else
   NO_STRIP_BIN=
 fi
 
+dnl --enable-warnings on by default, just on Linux
+AS_IF([test x"$enable_warnings" = xmaybe],
+ [enable_warnings=no
+  AS_CASE([$AFS_SYSNAME],
+   [*_linux* | *_umlinux*], [enable_warnings=yes])])
+
+dnl --enable-checking on by default, just on Linux
+AS_IF([test x"$enable_checking" = xmaybe],
+ [enable_checking=no
+  AS_CASE([$AFS_SYSNAME],
+   [*_linux* | *_umlinux*], [enable_checking=yes])])
+
 CFLAGS_NOERROR=
 CFLAGS_NOSTRICT=-fno-strict-aliasing
 CFLAGS_NOUNUSED=
