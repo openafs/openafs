@@ -16,6 +16,10 @@
 # appropriately; if the new directory is the last in the chain, then
 # update the 'finale' dependency to be the new directory.
 
+!IFNDEF AFSROOT
+AFSROOT=$(MAKEDIR)
+!ENDIF
+
 # These three macros define the source, object, and destination folders
 SRC=$(AFSROOT)\src
 DOC=$(AFSROOT)\doc
