@@ -60,7 +60,6 @@ config.log
 /ID
 /TAGS
 /NTLang.bat
-/golast.bat
 /.version
 
 # Destination build directories
