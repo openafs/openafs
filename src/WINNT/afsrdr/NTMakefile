@@ -74,15 +74,15 @@ MSBUILD_CONFIG = Release
 !ELSE
 MSBUILD_CONFIG = Debug
 !ENDIF
-MSBUILD = msbuild /nologo /p:Configuration=$(MSBUILD_CONFIG) /p:Platform=x64 /p:OutDir=$(AFSROOT)\src\WINNT\afsrdr\build\$(CPU)\$(NULL)
+MSBUILD = msbuild /nologo /p:Configuration=$(MSBUILD_CONFIG) /p:Platform=x64 /p:OutDir=$(SRC)\WINNT\afsrdr\build\$(CPU)\$(NULL)
 !ENDIF
 
 $(OUT)\ddkbuild.cmd: NTMakefile
 !IF $(DDK_MSBUILD)
-        echo cd /d $(AFSROOT)\src\WINNT\afsrdr\build\$(CPU) > $@
+        echo cd /d $(SRC)\WINNT\afsrdr\build\$(CPU) > $@
 !ELSE
         echo CALL "$(NTDDKDIR)\bin\setenv.bat" $(NTDDKDIR) $(DDK_ARCH) $(DDK_PLATFORM) $(DDK_BUILDTYPE) $(OACR) > $@
-        echo cd /d $(AFSROOT)\src\WINNT\afsrdr >> $@
+        echo cd /d $(SRC)\WINNT\afsrdr >> $@
         echo cd kernel\fs >> $@
         echo build.exe -M >> $@
         echo if errorlevel neq 0 exit 1 >> $@
@@ -115,13 +115,13 @@ $(OUT)\ddkbuild.cmd: NTMakefile
 
 $(OUT)\ddkclean.cmd: NTMakefile
 !IF $(DDK_MSBUILD)
-        echo cd /d $(AFSROOT)\src\WINNT\afsrdr > $@
+        echo cd /d $(SRC)\WINNT\afsrdr > $@
         echo $(MSBUILD) /p:IntDir=$(OUT)\kernel\fs\$(NULL) /t:Clean kernel\fs\AFSRedir.vcxproj >> $@
         echo $(MSBUILD) /p:IntDir=$(OUT)\kernel\lib\$(NULL) /t:Clean kernel\lib\AFSRedirLib.vcxproj >> $@
         echo $(MSBUILD) /p:IntDir=$(OUT)\npdll\$(NULL) /t:Clean npdll\AFSRDFSProvider.vcxproj >> $@
 !ELSE
         echo CALL "$(NTDDKDIR)\bin\setenv.bat" $(NTDDKDIR) $(DDK_ARCH) $(DDK_PLATFORM) $(DDK_BUILDTYPE) $(OACR) > $@
-        echo cd /d $(AFSROOT)\src\WINNT\afsrdr >> $@
+        echo cd /d $(SRC)\WINNT\afsrdr >> $@
         echo cd kernel\fs >> $@
         echo build.exe -c -0 >> $@
         echo cd ..\lib >> $@

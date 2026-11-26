@@ -99,9 +99,9 @@ LIBFILES= 				\
 	$(DESTDIR)\lib\libafsconf.lib 	\
         $(DESTDIR)\lib\afs\mtafsutil.lib\
 !if "$(CPU)" == "AMD64"
-	$(AFSROOT)\src\WINNT\kfw\lib\$(CPU)\nidmgr64.lib
+	$(SRC)\WINNT\kfw\lib\$(CPU)\nidmgr64.lib
 !else
-	$(AFSROOT)\src\WINNT\kfw\lib\$(CPU)\nidmgr32.lib
+	$(SRC)\WINNT\kfw\lib\$(CPU)\nidmgr32.lib
 !endif
 
 SDKLIBFILES= 				\

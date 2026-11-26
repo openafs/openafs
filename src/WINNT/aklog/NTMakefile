@@ -24,7 +24,7 @@ AKLOGOBJS = \
 
 PTERROBJS=$(OUT)\pterror.obj
 
-$(PTERROBJS): $(AFSROOT)\src\ptserver\pterror.c
+$(PTERROBJS): $(SRC)\ptserver\pterror.c
 	$(C2OBJ) /Fo$@ $**
 
 ASETKEY = $(DESTDIR)\root.server\usr\afs\bin\asetkey.exe
