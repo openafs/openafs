@@ -48,671 +48,671 @@ NTMAKE_OBJS = nmake /nologo /f ntmakefile install_objs
 DOCD=$(SRC)\DOLASTCMP.BAT
 
 config:
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\config
 	$(CD) $(SRC)\config
 	$(NTMAKE)
 	$(CD) ..\..
 
 procmgmt_headers: config
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\procmgmt
 	$(CD) $(SRC)\procmgmt
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 afsreg_headers:
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\afsreg
 	$(CD) $(SRC)\WINNT\afsreg
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..\..
 
 libafscp_headers:
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\libafscp
 	$(CD) $(SRC)\libafscp
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..\..
 
 lwp_headers:
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\lwp
 	$(CD) $(SRC)\lwp
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 rx_headers:
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\rx
 	$(CD) $(SRC)\rx
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 util_headers: opr_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\util
 	$(CD) $(SRC)\util
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 opr_headers: roken_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\opr
 	$(CD) $(SRC)\opr
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 roken_headers:
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\roken
 	$(CD) $(SRC)\roken
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 hcrypto_headers: util_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\crypto\hcrypto
 	$(CD) $(SRC)\crypto\hcrypto
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..\..
 
 pthread: hcrypto_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 util: procmgmt_headers afsreg_headers lwp_headers rx_headers opr
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 comerr: util
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 afs: comerr
-      @echo ***** $@
-      $(DOCD) $(SRC)\afs
-      $(CD) $(SRC)\afs
-      $(NTMAKE)
-      $(CD) ..\..
+	@echo ***** $@
+	$(DOCD) $(SRC)\afs
+	$(CD) $(SRC)\afs
+	$(NTMAKE)
+	$(CD) ..\..
 
 cmd: afs
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 afsreg: cmd
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 util_test: afsreg roken
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\util\test
 	$(CD) $(SRC)\util\test
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 eventlog: util_test
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 lwp: eventlog
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 rxgen: lwp
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 opr: rfc3961
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\opr
 	$(CD) $(SRC)\opr
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 hcrypto: roken
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\crypto\hcrypto
 	$(CD) $(SRC)\crypto\hcrypto
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 rfc3961: hcrypto
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\crypto\$@
 	$(CD) $(SRC)\crypto\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 roken: pthread
-     @echo ***** $@
-        $(DOCD) $(SRC)\roken
+	@echo ***** $@
+	$(DOCD) $(SRC)\roken
 	$(CD) $(SRC)\roken
 	$(NTMAKE)
 	$(CD) ..\..
 
 rx: rxgen
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 rxdebug: rx
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 ubik_headers: rxdebug
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\ubik
 	$(CD) $(SRC)\ubik
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 rxstat: ubik_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 rxkad: rxstat
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 procmgmt: rxkad
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 fsint: procmgmt
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 bubasics: fsint
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 vlserver_headers: bubasics
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\vlserver
 	$(CD) $(SRC)\vlserver
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 audit: vlserver_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 osi_headers: audit
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\client_osi
 	$(CD) $(SRC)\WINNT\client_osi
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..\..
 
 libacl_headers: osi_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\libacl
 	$(CD) $(SRC)\libacl
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 cm_headers: libacl_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\afsd
 	$(CD) $(SRC)\WINNT\afsd
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..\..
 
 rxgk_headers: cm_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\rxgk
 	$(CD) $(SRC)\rxgk
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 auth_headers: rxgk_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\auth
 	$(CD) $(SRC)\auth
 	$(NTMAKE_HEADERS)
 	$(CD) ..\..
 
 afsdobjs: auth_headers
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\afsd
 	$(CD) $(SRC)\WINNT\afsd
 	$(NTMAKE_OBJS)
 	$(CD) ..\..\..
 
 sys: afsdobjs
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 auth: sys
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 ubik: auth
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 ptserver: ubik
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 libacl: ptserver
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 kauth: libacl
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 vlserver: kauth
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 usd: vlserver
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 budb: usd
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 butm:  budb
-     @echo ***** $@
-     $(DOCD) $(SRC)\$@
-     $(CD) $(SRC)\$@
-     $(NTMAKE)
-     $(CD) ..\..
+	@echo ***** $@
+	$(DOCD) $(SRC)\$@
+	$(CD) $(SRC)\$@
+	$(NTMAKE)
+	$(CD) ..\..
 
 dir: butm
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 libafsrpc: dir
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 rxtests: libafsrpc
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\rx\test
 	$(CD) $(SRC)\rx\test
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 vol: rxtests
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 volser: vol
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 update: volser
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 bucoord: update
-     @echo ***** $@
-     $(DOCD) $(SRC)\$@
-     $(CD) $(SRC)\$@
-     $(NTMAKE)
-     $(CD) ..\..
+	@echo ***** $@
+	$(DOCD) $(SRC)\$@
+	$(CD) $(SRC)\$@
+	$(NTMAKE)
+	$(CD) ..\..
 
 butc:   bucoord
-     @echo ***** $@
-     $(DOCD) $(SRC)\$@
-     $(CD) $(SRC)\$@
-     $(NTMAKE)
-     $(CD) ..\..
+	@echo ***** $@
+	$(DOCD) $(SRC)\$@
+	$(CD) $(SRC)\$@
+	$(NTMAKE)
+	$(CD) ..\..
 
 bozo: butc
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 bosctlsvc: bozo
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 bu_utils: bosctlsvc
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 libafsauthent: bu_utils
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 viced: libafsauthent
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 tvolser: viced
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 dviced: tvolser
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 dvolser: dviced
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 tbutc:  dvolser
-     @echo ***** $@
-     $(DOCD) $(SRC)\$@
-     $(CD) $(SRC)\$@
-     $(NTMAKE)
-     $(CD) ..\..
+	@echo ***** $@
+	$(DOCD) $(SRC)\$@
+	$(CD) $(SRC)\$@
+	$(NTMAKE)
+	$(CD) ..\..
 
 talocale: tbutc
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 talocale_unicode: talocale
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 license: talocale_unicode
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 client_osi: license
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 afsd: client_osi libafscp
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 libadmin: afsd
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 adminutil: libadmin
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\libadmin\$@
 	$(CD) $(SRC)\libadmin\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 vos: adminutil
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\libadmin\$@
 	$(CD) $(SRC)\libadmin\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 client: vos
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\libadmin\$@
 	$(CD) $(SRC)\libadmin\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 kas: client
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\libadmin\$@
 	$(CD) $(SRC)\libadmin\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 pts: kas
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\libadmin\$@
 	$(CD) $(SRC)\libadmin\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 bos: pts
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\libadmin\$@
 	$(CD) $(SRC)\libadmin\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 cfg: bos
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\libadmin\$@
 	$(CD) $(SRC)\libadmin\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 admintest: cfg
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\libadmin\test
 	$(CD) $(SRC)\libadmin\test
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 afsadmsvr: admintest
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 afsusrmgr: afsadmsvr
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 afssvrmgr: afsusrmgr
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 afssvrcfg: afssvrmgr
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 afssvrcpa: afssvrcfg
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 client_talocale: afssvrcpa
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\talocale
 	$(CD) $(SRC)\WINNT\talocale
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 client_cpa: client_talocale
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 client_config: client_cpa
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 client_exp: client_config
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 client_creds: client_exp
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 aklog: client_creds
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 xstat: aklog
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
 	$(CD) ..\..
 
 netidmgr_plugin: xstat
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 afsrdr: config
-        echo ***** $@
-        $(DOCD) $(SRC)\WINNT\afsrdr
-        $(CD) $(SRC)\WINNT\afsrdr
-        $(NTMAKE)
-        $(CD) ..\..\..
+	echo ***** $@
+	$(DOCD) $(SRC)\WINNT\afsrdr
+	$(CD) $(SRC)\WINNT\afsrdr
+	$(NTMAKE)
+	$(CD) ..\..\..
 
 libafscp: libafscp_headers util afs volser vlserver rx auth fsint afsdobjs
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
@@ -720,24 +720,24 @@ libafscp: libafscp_headers util afs volser vlserver rx auth fsint afsdobjs
 
 extra: config
 !	IF EXIST($(SRC)\WINNT\extra) && EXIST($(SRC)\WINNT\extra\NTMakefile)
-     @echo ***** $@
-    $(DOCD) $(SRC)\WINNT\$@
+	@echo ***** $@
+	$(DOCD) $(SRC)\WINNT\$@
 	$(CD) $(SRC)\WINNT\$@
 	$(NTMAKE)
 	$(CD) ..\..\..
 !	ELSE
-     @echo ***** Skipping $@ ***** Not found.
+	@echo ***** Skipping $@ ***** Not found.
 !	ENDIF
 
 tools: config
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\tools\rxperf
 	$(CD) $(SRC)\tools\rxperf
 	$(NTMAKE)
 	$(CD) ..\..\..
 
 finale: netidmgr_plugin
-     @echo ***** $@
+	@echo ***** $@
 	$(DOCD) $(SRC)\$@
 	$(CD) $(SRC)\$@
 	$(NTMAKE)
@@ -759,74 +759,74 @@ clean:
 
 # Language-only build target
 lang:
-    nmake /nologo /f ntmakefile "NTMAKE = nmake /nologo /f ntmakefile lang" "NTMAKE_HEADERS = nmake /nologo /f ntmakefile lang" install
+	nmake /nologo /f ntmakefile "NTMAKE = nmake /nologo /f ntmakefile lang" "NTMAKE_HEADERS = nmake /nologo /f ntmakefile lang" install
 
 mkdir:
-    -mkdir $(AFS_OBJDIR)
-    -mkdir $(DESTDIR)
-    -mkdir $(AFS_OBJDIR)\checked
-    -mkdir $(AFS_OBJDIR)\free
+	-mkdir $(AFS_OBJDIR)
+	-mkdir $(DESTDIR)
+	-mkdir $(AFS_OBJDIR)\checked
+	-mkdir $(AFS_OBJDIR)\free
 	-xcopy /q /t /e $(SRC)\*.* $(AFS_OBJDIR)\checked\
 	-xcopy /q /t /e $(SRC)\*.* $(AFS_OBJDIR)\free\
-    -mkdir $(DESTDIR)\checked
+	-mkdir $(DESTDIR)\checked
 	-mkdir $(DESTDIR)\free
-    -mkdir $(DESTDIR)\checked\bin
+	-mkdir $(DESTDIR)\checked\bin
 	-mkdir $(DESTDIR)\free\bin
 	-@copy $(SRC)\config\NTLANG.BAT .
 
 loopback:
-   @echo ***** Making Loopback Adapter Utility DLL
-   $(DOCD) $(SRC)\WINNT\install\$@
-   $(CD) $(SRC)\WINNT\install\$@
-   $(NTMAKE)
-   $(CD) ..\..\..\..
+	@echo ***** Making Loopback Adapter Utility DLL
+	$(DOCD) $(SRC)\WINNT\install\$@
+	$(CD) $(SRC)\WINNT\install\$@
+	$(NTMAKE)
+	$(CD) ..\..\..\..
 
 man-pages: config
-   @echo ***** $@
-   $(DOCD) $(DOC)\man-pages
-   $(CD) $(DOC)\man-pages
-   $(NTMAKE)
-   $(CD) ..\..
+	@echo ***** $@
+	$(DOCD) $(DOC)\man-pages
+	$(CD) $(DOC)\man-pages
+	$(NTMAKE)
+	$(CD) ..\..
 
 documentation: config
-   @echo ***** $@
-   $(DOCD) $(DOC)\xml\ReleaseNotesWindows
-   $(CD) $(DOC)\xml\ReleaseNotesWindows
-   $(NTMAKE)
-   $(DOCD) ..\UserGuide
-   $(CD) ..\UserGuide
-   $(NTMAKE)
-   $(DOCD) ..\AdminGuide
-   $(CD) ..\AdminGuide
-   $(NTMAKE)
-   $(DOCD) ..\..\..
-   $(CD) ..\..\..
+	@echo ***** $@
+	$(DOCD) $(DOC)\xml\ReleaseNotesWindows
+	$(CD) $(DOC)\xml\ReleaseNotesWindows
+	$(NTMAKE)
+	$(DOCD) ..\UserGuide
+	$(CD) ..\UserGuide
+	$(NTMAKE)
+	$(DOCD) ..\AdminGuide
+	$(CD) ..\AdminGuide
+	$(NTMAKE)
+	$(DOCD) ..\..\..
+	$(CD) ..\..\..
 
 NSIS.i386: loopback man-pages documentation
-   @echo ***** Making NSIS Installer
-   $(DOCD) $(SRC)\WINNT\install\NSIS
-   $(CD) $(SRC)\WINNT\install\NSIS
-   $(NTMAKE)
-   $(CD) ..\..\..\..
+	@echo ***** Making NSIS Installer
+	$(DOCD) $(SRC)\WINNT\install\NSIS
+	$(CD) $(SRC)\WINNT\install\NSIS
+	$(NTMAKE)
+	$(CD) ..\..\..\..
 
 NSIS.AMD64:
-   @echo Skipping NSIS Installer on non-x86 platforms; not implemented
+	@echo Skipping NSIS Installer on non-x86 platforms; not implemented
 
 NSIS: NSIS.$(CPU)
 
 wix: loopback man-pages documentation
-   @echo ***** Making Wix MSI Installer
-   $(DOCD) $(SRC)\WINNT\install\$@
-   $(CD) $(SRC)\WINNT\install\$@
-   $(NTMAKE)
-   $(CD) ..\..\..\..
+	@echo ***** Making Wix MSI Installer
+	$(DOCD) $(SRC)\WINNT\install\$@
+	$(CD) $(SRC)\WINNT\install\$@
+	$(NTMAKE)
+	$(CD) ..\..\..\..
 
 wix-lite: loopback man-pages documentation
-   @echo ***** Making Wix MSI Installer (Lite)
-   $(DOCD) $(SRC)\WINNT\install\wix
-   $(CD) $(SRC)\WINNT\install\wix
-   $(NTMAKE) LITECLIENT=1
-   $(CD) ..\..\..\..
+	@echo ***** Making Wix MSI Installer (Lite)
+	$(DOCD) $(SRC)\WINNT\install\wix
+	$(CD) $(SRC)\WINNT\install\wix
+	$(NTMAKE) LITECLIENT=1
+	$(CD) ..\..\..\..
 
 install-nsis: install NSIS
 
