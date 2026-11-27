@@ -21,4 +21,5 @@
 /shlib-build
 /shlib-install
 /stamp-h1
+/NTMakefile.config
 /NTMakefile.version

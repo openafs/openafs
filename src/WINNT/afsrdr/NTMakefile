@@ -78,7 +78,13 @@ MSBUILD_CONFIG = Release
 !ELSE
 MSBUILD_CONFIG = Debug
 !ENDIF
-MSBUILD = msbuild /nologo /p:Configuration=$(MSBUILD_CONFIG) /p:Platform=x64 /p:OutDir=$(SRC)\WINNT\afsrdr\build\$(CPU)\$(NULL)
+!IFNDEF MSBUILD_EXE
+MSBUILD_EXE = msbuild
+!ENDIF
+MSBUILD = $(MSBUILD_EXE) /nologo /p:Configuration=$(MSBUILD_CONFIG) /p:Platform=x64 /p:OutDir=$(SRC)\WINNT\afsrdr\build\$(CPU)\$(NULL)
+!IFDEF WINSDKVER
+MSBUILD = $(MSBUILD) /p:WindowsTargetPlatformVersion=$(WINSDKVER)
+!ENDIF
 !ENDIF
 
 $(OUT)\ddkbuild.cmd: NTMakefile

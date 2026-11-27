@@ -1,0 +1,48 @@
+# Copyright 2000, International Business Machines Corporation and others.
+# All Rights Reserved.
+# 
+# This software has been released under the terms of the IBM Public
+# License.  For details, see the LICENSE file in the top-level source
+# directory or online at http://www.openafs.org/dl/license10.html
+
+# Build settings for the NTMakefiles.
+
+# Top of the source tree.
+AFSROOT = @AFSROOT@
+
+# FREE (release) or CHECKED (debug) build.
+AFSDEV_BUILDTYPE = @AFSDEV_BUILDTYPE@
+
+# The compiler version (see _MSC_VER).
+AFSVER_CL = @AFSVER_CL@
+
+# Target sysname.
+SYS_NAME = @SYS_NAME@
+
+# Target CPU name.
+CPU = @CPU@
+
+# Kerberos Compatibility SDK.
+HEIMDALSDKDIR = @HEIMDALSDKDIR@
+
+# The Windows SDK version.
+WINSDKVER = @WINSDKVER@
+
+# The MSBuild path.
+MSBUILD_EXE = "@MSBUILD_EXE@"
+
+# Visual Studio and Windows SDK tool paths.
+AFSDEV_BIN = @AFSDEV_BIN@
+
+# Visual Studio and Windows SDK include paths.
+AFSDEV_INCLUDE = @AFSDEV_INCLUDE@
+
+# Visual Studio and Windows SDK library paths.
+AFSDEV_LIB = @AFSDEV_LIB@
+
+# Command to sign userspace binaries.
+# (Must end with $@, which expands to the file to be signed.)
+@IF_CODESIGN_USERLAND@CODESIGN_USERLAND = @CODESIGN_USERLAND@
+
+# Command to sign the redirector drivers.
+@IF_CODESIGN_KERNEL@CODESIGN_KERNEL = @CODESIGN_KERNEL@
