@@ -1,7 +1,11 @@
 # Microsoft Developer Studio Generated NMAKE File, Based on GetWebDll.dsp
 RELDIR=WINNT\afs_setup_utils\GetWebDll
-!INCLUDE ..\..\..\config\NTMakefile.$(SYS_NAME)
-!INCLUDE ..\..\..\config\NTMakefile.version
+CONFIG=..\..\..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
+!INCLUDE $(CONFIG)\NTMakefile.version
 
 !IF "$(OS)" == "Windows_NT"
 NULL=

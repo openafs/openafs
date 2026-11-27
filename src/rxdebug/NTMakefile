@@ -6,9 +6,13 @@
 # directory or online at http://www.openafs.org/dl/license10.html
 
 RELDIR=rxdebug
-!include ..\config\NTMakefile.$(SYS_NAME)
+CONFIG=..\config
+!if (EXIST($(CONFIG)\NTMakefile.config))
+!include $(CONFIG)\NTMakefile.config
+!endif
+!include $(CONFIG)\NTMakefile.$(SYS_NAME)
 
-!include ..\config\NTMakefile.version
+!include $(CONFIG)\NTMakefile.version
 
 # Additional debugging flag for RX.
 AFSDEV_AUXCDEFINES = -DRXDEBUG

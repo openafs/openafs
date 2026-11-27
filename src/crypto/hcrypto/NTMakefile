@@ -5,8 +5,12 @@
 # For details, see the LICENSE file in the top level source directory
 
 RELDIR=crypto\hcrypto
-!include ..\..\config\NTMakefile.$(SYS_NAME)
-!include ..\..\config\NTMakefile.version
+CONFIG=..\..\config
+!if (EXIST($(CONFIG)\NTMakefile.config))
+!include $(CONFIG)\NTMakefile.config
+!endif
+!include $(CONFIG)\NTMakefile.$(SYS_NAME)
+!include $(CONFIG)\NTMakefile.version
 AFSDEV_AUXCDEFINES = $(AFSDEV_AUXCDEFINES) -I$(SRC)\external\heimdal\hcrypto -DHAVE_CONFIG_H=1 -DKRB5
 
 HCRYPTO = $(SRC)\external\heimdal\hcrypto

@@ -38,8 +38,12 @@ CPU = i386
 !ENDIF
 
 RELDIR=WINNT\afsrdr
-!INCLUDE ..\..\config\NTMakefile.$(SYS_NAME)
-!INCLUDE ..\..\config\NTMakefile.version
+CONFIG=..\..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
+!INCLUDE $(CONFIG)\NTMakefile.version
 
 TARGETPATH = $(DESTDIR)\root.client\usr\vice\etc
 

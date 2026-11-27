@@ -7,8 +7,12 @@
 
 RELDIR=auth
 AFSDEV_AUXCDEFINES = $(AFSDEV_AUXCDEFINES) -I$(DESTDIR)\include\afs
-!INCLUDE ..\config\NTMakefile.$(SYS_NAME)
-!INCLUDE ..\config\NTMakefile.version
+CONFIG=..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
+!INCLUDE $(CONFIG)\NTMakefile.version
 
 INCFILEDIR = $(DESTDIR)\include\afs  # header file install directory
 

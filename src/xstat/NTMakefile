@@ -9,8 +9,12 @@
 # and Cache Manager extended statistics gathering.
 
 RELDIR=xstat
-!INCLUDE ..\config\NTMakefile.$(SYS_NAME)
-!INCLUDE ..\config\NTMakefile.version
+CONFIG=..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
+!INCLUDE $(CONFIG)\NTMakefile.version
 
 LIBDIR = $(DESTDIR)\lib
 INCDIR = $(DESTDIR)\include

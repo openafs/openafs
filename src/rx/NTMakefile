@@ -6,13 +6,17 @@
 # directory or online at http://www.openafs.org/dl/license10.html
 
 RELDIR=rx
-!include ..\config\NTMakefile.$(SYS_NAME)
+CONFIG=..\config
+!if (EXIST($(CONFIG)\NTMakefile.config))
+!include $(CONFIG)\NTMakefile.config
+!endif
+!include $(CONFIG)\NTMakefile.$(SYS_NAME)
 
 # RX has different strings for it's version number.
 VERSFILE=RX_component_version_number
 CML_PREFIX=rx_
 
-!include ..\config\NTMakefile.version
+!include $(CONFIG)\NTMakefile.version
 
 {.}.c{$(OUT)}.obj:
     $(C2OBJ) $<

@@ -11,7 +11,11 @@ AFSDEV_AUXCDEFINES = $(AFSDEV_AUXCDEFINES) -WX
 
 # include the primary makefile
 RELDIR=WINNT\talocale
-!INCLUDE ..\..\config\NTMakefile.$(SYS_NAME)
+CONFIG=..\..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
 
 ############################################################################
 

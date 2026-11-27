@@ -6,7 +6,11 @@
 # directory or online at http://www.openafs.org/dl/license10.html
 
 RELDIR=config
-!INCLUDE NTMakefile.$(SYS_NAME)
+CONFIG=.
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
 
 # Relative path to src directory depends on how we got to current directory.
 

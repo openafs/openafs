@@ -12,8 +12,12 @@ AFSDEV_AUXCDEFINES = $(AFSDEV_AUXCDEFINES) -DAFS_PTHREAD_ENV -I$(DESTDIR)\includ
 	-I$(DESTDIR)\include\rx
 
 RELDIR=libafsauthent
-!include ..\config\NTMakefile.$(SYS_NAME)
-!include ..\config\NTMakefile.version
+CONFIG=..\config
+!if (EXIST($(CONFIG)\NTMakefile.config))
+!include $(CONFIG)\NTMakefile.config
+!endif
+!include $(CONFIG)\NTMakefile.$(SYS_NAME)
+!include $(CONFIG)\NTMakefile.version
 
 AUDIT = ..\audit
 AUTH = ..\auth

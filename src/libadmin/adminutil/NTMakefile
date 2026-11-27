@@ -8,8 +8,12 @@
 AFSDEV_AUXCDEFINES = -DAFS_PTHREAD_ENV
 
 RELDIR=libadmin\adminutil
-!include ..\..\config\NTMakefile.$(SYS_NAME)
-!include ..\..\config\NTMakefile.version
+CONFIG=..\..\config
+!if (EXIST($(CONFIG)\NTMakefile.config))
+!include $(CONFIG)\NTMakefile.config
+!endif
+!include $(CONFIG)\NTMakefile.$(SYS_NAME)
+!include $(CONFIG)\NTMakefile.version
 
 RXKAD = ..\..\rxkad
 AFS = ..\..\afs

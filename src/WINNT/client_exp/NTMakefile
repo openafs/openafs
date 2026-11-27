@@ -10,8 +10,12 @@ AFSDEV_AUXCDEFINES = $(AFSDEV_AUXCDEFINES) -I$(DESTDIR)\include\afs -I$(DESTDIR)
 
 NO_CRTDBG=1			#define this to disable any CRT_DBG flag
 RELDIR=WINNT\client_exp
-!INCLUDE ..\..\config\NTMakefile.$(SYS_NAME)
-!include ..\..\config\NTMakefile.version
+CONFIG=..\..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
+!include $(CONFIG)\NTMakefile.version
 
 ETC = $(DESTDIR)\root.client\usr\vice\etc
 

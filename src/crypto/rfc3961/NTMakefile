@@ -1,6 +1,10 @@
 RELDIR=crypto\rfc3961
-!include ..\..\config\NTMakefile.$(SYS_NAME)
-!include ..\..\config\NTMakefile.version
+CONFIG=..\..\config
+!if (EXIST($(CONFIG)\NTMakefile.config))
+!include $(CONFIG)\NTMakefile.config
+!endif
+!include $(CONFIG)\NTMakefile.$(SYS_NAME)
+!include $(CONFIG)\NTMakefile.version
 
 UPSTREAM = $(SRC)\external\heimdal
 HKRB5 = $(UPSTREAM)\krb5

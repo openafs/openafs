@@ -1,7 +1,11 @@
 # include the primary makefile
 
 RELDIR=WINNT\afs_setup_utils\_isuser
-!INCLUDE ..\..\..\config\NTMakefile.$(SYS_NAME)
+CONFIG=..\..\..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
 
 # Microsoft Developer Studio Generated NMAKE File, Based on _IsUser.dsp
 !IF "$(OS)" == "Windows_NT"

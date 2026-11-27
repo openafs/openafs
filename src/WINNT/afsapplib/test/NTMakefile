@@ -17,7 +17,11 @@ AFSDEV_AUXRCDEFINES = $(AFSDEV_AUXRCDEFINES) -I$(DESTDIR)\include\winnt
 # include the primary makefile
 
 RELDIR=WINNT\afsapplib\test
-!INCLUDE ..\..\..\config\NTMakefile.$(SYS_NAME)
+CONFIG=..\..\..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
 
 ############################################################################
 #

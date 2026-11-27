@@ -7,8 +7,12 @@
 
 RELDIR=libafsrpc
 AFSDEV_AUXCDEFINES = $(AFSDEV_AUXCDEFINES) -DNOGDI -DWIN32_LEAN_AND_MEAN -DAFS_PTHREAD_ENV -DMAKEDEBUGCALL
-!include ..\config\NTMakefile.$(SYS_NAME)
-!include ..\config\NTMakefile.version
+CONFIG=..\config
+!if (EXIST($(CONFIG)\NTMakefile.config))
+!include $(CONFIG)\NTMakefile.config
+!endif
+!include $(CONFIG)\NTMakefile.$(SYS_NAME)
+!include $(CONFIG)\NTMakefile.version
 
 RX = ..\rx
 RXSTAT = ..\rxstat

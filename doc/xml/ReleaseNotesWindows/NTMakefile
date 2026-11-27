@@ -26,8 +26,12 @@
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 VERSFILE = version
-!INCLUDE ..\..\..\src\config\NTMakefile.$(SYS_NAME)
-!INCLUDE ..\..\..\src\config\NTMakefile.version
+CONFIG=..\..\..\src\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
+!INCLUDE $(CONFIG)\NTMakefile.version
 
 !IFNDEF CYGWINDIR
 CYGWINDIR     = c:/cygwin

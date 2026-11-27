@@ -8,7 +8,11 @@
 AFSDEV_AUXCDEFINES = -DAFS_PTHREAD_ENV
 
 RELDIR=libadmin\test
-!INCLUDE ..\..\config\NTMakefile.$(SYS_NAME)
+CONFIG=..\..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
 
 install tests: $(OUT)\afscp.exe
 

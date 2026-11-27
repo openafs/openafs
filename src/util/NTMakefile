@@ -8,7 +8,11 @@
 # General AFS utilities.
 
 RELDIR=util
-!INCLUDE ..\config\NTMakefile.$(SYS_NAME)
+CONFIG=..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
 
 INCFILEDIR = $(DESTDIR)\include\afs  # header file install directory
 

@@ -5,8 +5,12 @@
 # For details, see the LICENSE file in the top level source directory
 
 RELDIR=opr
-!include ..\config\NTMakefile.$(SYS_NAME)
-!include ..\config\NTMakefile.version
+CONFIG=..\config
+!if (EXIST($(CONFIG)\NTMakefile.config))
+!include $(CONFIG)\NTMakefile.config
+!endif
+!include $(CONFIG)\NTMakefile.$(SYS_NAME)
+!include $(CONFIG)\NTMakefile.version
 
 INCFILEDIR = $(DESTDIR)\include\afs
 

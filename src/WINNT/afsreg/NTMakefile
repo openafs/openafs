@@ -6,7 +6,11 @@
 # directory or online at http://www.openafs.org/dl/license10.html
 
 RELDIR=WINNT\afsreg
-!INCLUDE ..\..\config\NTMakefile.$(SYS_NAME)
+CONFIG=..\..\config
+!IF (EXIST($(CONFIG)\NTMakefile.config))
+!INCLUDE $(CONFIG)\NTMakefile.config
+!ENDIF
+!INCLUDE $(CONFIG)\NTMakefile.$(SYS_NAME)
 
 INCFILES = \
 	$(DESTDIR)\include\WINNT\afsreg.h \

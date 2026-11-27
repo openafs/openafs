@@ -6,7 +6,11 @@
 # directory or online at http://www.openafs.org/dl/license10.html
 
 RELDIR=rxgk
-!include ..\config\NTMakefile.$(SYS_NAME)
+CONFIG=..\config
+!if (EXIST($(CONFIG)\NTMakefile.config))
+!include $(CONFIG)\NTMakefile.config
+!endif
+!include $(CONFIG)\NTMakefile.$(SYS_NAME)
 
 INCFILEDIR = $(DESTDIR)\include\rx
 

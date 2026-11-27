@@ -90,7 +90,11 @@ static char *unix_symbols[] = {
 
 static char *nt_symbols[] = {
     "nmake /f",
-    "!INCLUDE ../../../config/NTMakefile.$(SYS_NAME)\n",
+    "CONFIG=..\\..\\..\\config\n"
+    "!IF (EXIST($(CONFIG)\\NTMakefile.config))\n"
+    "!INCLUDE $(CONFIG)\\NTMakefile.config\n"
+    "!ENDIF\n"
+    "!INCLUDE $(CONFIG)\\NTMakefile.$(SYS_NAME)\n",
     "obj",
     "$(C2OBJ)",
     "#include <windows.h>\n",

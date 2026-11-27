@@ -16,6 +16,10 @@
 # appropriately; if the new directory is the last in the chain, then
 # update the 'finale' dependency to be the new directory.
 
+!IF (EXIST($(MAKEDIR)\src\config\NTMakefile.config))
+!INCLUDE $(MAKEDIR)\src\config\NTMakefile.config
+!ENDIF
+
 !IFNDEF AFSROOT
 AFSROOT=$(MAKEDIR)
 !ENDIF
