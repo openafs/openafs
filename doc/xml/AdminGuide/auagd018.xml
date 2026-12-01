@@ -34,9 +34,9 @@
           </row>
 
           <row>
-            <entry>Create Authentication Database entry</entry>
+            <entry>Create Kerberos principal</entry>
 
-            <entry><emphasis role="bold">kas create</emphasis></entry>
+            <entry><emphasis role="bold">kadmin add_principal</emphasis></entry>
           </row>
 
           <row>
@@ -70,37 +70,6 @@
           </row>
 
           <row>
-            <entry>Limit failed authentication attempts</entry>
-
-            <entry><emphasis role="bold">kas setfields</emphasis> with <emphasis role="bold">-attempts</emphasis> and <emphasis
-            role="bold">-locktime</emphasis></entry>
-          </row>
-
-          <row>
-            <entry>Unlock Authentication Database entry</entry>
-
-            <entry><emphasis role="bold">kas unlock</emphasis></entry>
-          </row>
-
-          <row>
-            <entry>Set password lifetime</entry>
-
-            <entry><emphasis role="bold">kas setfields</emphasis> with <emphasis role="bold">-pwexpires</emphasis></entry>
-          </row>
-
-          <row>
-            <entry>Prohibit password reuse</entry>
-
-            <entry><emphasis role="bold">kas setfields</emphasis> with <emphasis role="bold">-reuse</emphasis></entry>
-          </row>
-
-          <row>
-            <entry>Change AFS password</entry>
-
-            <entry><emphasis role="bold">kas setpassword</emphasis></entry>
-          </row>
-
-          <row>
             <entry>List groups owned by user</entry>
 
             <entry><emphasis role="bold">pts listowned</emphasis></entry>
@@ -113,9 +82,9 @@
           </row>
 
           <row>
-            <entry>Delete Authentication Database entry</entry>
+            <entry>Delete Kerberos principal</entry>
 
-            <entry><emphasis role="bold">kas delete</emphasis></entry>
+            <entry><emphasis role="bold">kadmin delete_principal</emphasis></entry>
           </row>
 
           <row>
@@ -175,7 +144,7 @@
         </listitem>
 
         <listitem>
-          <para>An <emphasis>Authentication Database entry</emphasis> records the user's AFS password in a scrambled form suitable
+          <para>A <emphasis>Kerberos principal</emphasis> in the Kerberos database records the user's password in a form suitable
           for use as an encryption key.</para>
         </listitem>
 
@@ -320,8 +289,8 @@
 
       <para>If you do not use an AFS-modified login utility, you must place a standard UNIX password in the local password file of
       every client machine the user will use. The user logs into the local file system only, and then must issue the <emphasis
-      role="bold">klog</emphasis> command to authenticate with AFS. It is simplest if the passwords in the local password file and
-      the Authentication Database are the same, but this is not required. <indexterm>
+      role="bold">kinit</emphasis> and <emphasis role="bold">aklog</emphasis> commands to authenticate with AFS. It is simplest if
+      the passwords in the local password file and the Kerberos database are the same, but this is not required. <indexterm>
           <primary>converting</primary>
 
           <secondary>existing UNIX accounts to AFS accounts</secondary>
@@ -434,14 +403,14 @@
     functionality. For a description of the types, see <link linkend="HDRWQ57">Configuring AFS User Accounts</link>. <itemizedlist>
         <listitem>
           <para>To create an authentication-only account, perform Step <link linkend="LIWQ504">1</link> through Step <link
-          linkend="LIWQ507">4</link> and also Step <link linkend="LIWQ514">14</link>. This type of account consists only of entries
-          in the Authentication Database and Protection Database.</para>
+          linkend="LIWQ507">4</link> and also Step <link linkend="LIWQ514">14</link>. This type of account consists only of a Kerberos
+          principal and an entry in the Protection Database.</para>
         </listitem>
 
         <listitem>
           <para>To create a basic account, perform Step <link linkend="LIWQ504">1</link> through Step <link
           linkend="LIWQ510">8</link> and Step <link linkend="LIWQ512">11</link> through Step <link linkend="LIWQ514">14</link>. In
-          addition to Authentication Database and Protection Database entries, this type of account includes a volume mounted at the
+          addition to a Kerberos principal and a Protection Database entry, this type of account includes a volume mounted at the
           home directory with owner and ACL set appropriately.</para>
         </listitem>
 
@@ -478,27 +447,11 @@
     </indexterm>
 
     <indexterm>
-      <primary>creating</primary>
-
-      <secondary>Authentication Database entry</secondary>
-
-      <tertiary>with kas create command</tertiary>
-    </indexterm>
-
-    <indexterm>
       <primary>Protection Database</primary>
 
       <secondary>user entry</secondary>
 
       <tertiary>creating with pts createuser command</tertiary>
-    </indexterm>
-
-    <indexterm>
-      <primary>Authentication Database</primary>
-
-      <secondary>entry</secondary>
-
-      <tertiary>creating with kas create command</tertiary>
     </indexterm>
 
     <indexterm>
@@ -595,9 +548,11 @@
           configuration, the <emphasis role="bold">admin</emphasis> user account has them, or you possibly have a personal
           administrative account. (To increase cell security, it is best to create special privileged accounts for use only while
           performing administrative procedures; for further discussion, see <link linkend="HDRWQ584">An Overview of Administrative
-          Privilege</link>.) If necessary, issue the <emphasis role="bold">klog</emphasis> command to authenticate. <programlisting>
-   % <emphasis role="bold">klog</emphasis> admin_user
-   Password: &lt;<replaceable>admin_password</replaceable>&gt;
+          Privilege</link>.) If necessary, issue the <emphasis role="bold">kinit</emphasis> and <emphasis
+          role="bold">aklog</emphasis> commands to authenticate. <programlisting>
+   % <emphasis role="bold">kinit</emphasis> admin_user
+   Password for admin_user@<replaceable>REALM</replaceable>: &lt;<replaceable>admin_password</replaceable>&gt;
+   % <emphasis role="bold">aklog</emphasis>
 </programlisting></para>
 
           <para>The following list specifies the necessary privileges and indicates how to check that you have them.</para>
@@ -620,9 +575,8 @@
             </listitem>
 
             <listitem>
-              <para>The <computeroutput>ADMIN</computeroutput> flag on your Authentication Database entry. However, the
-              Authentication Server performs its own authentication, so in Step <link linkend="LIWQ507">4</link> you specify an
-              administrative identity on the <emphasis role="bold">kas</emphasis> command line itself.</para>
+              <para>Privilege to create principals with the Kerberos administration tools, which you use in Step <link
+              linkend="LIWQ507">4</link>.</para>
             </listitem>
 
             <listitem>
@@ -705,81 +659,22 @@
               </listitem>
             </varlistentry>
           </variablelist>
-
-          <indexterm>
-            <primary>kas commands</primary>
-
-            <secondary>create</secondary>
-          </indexterm>
-
-          <indexterm>
-            <primary>commands</primary>
-
-            <secondary>kas create</secondary>
-          </indexterm>
         </listitem>
 
         <listitem id="LIWQ507">
-          <para>Issue the <emphasis role="bold">kas create</emphasis> command to create an entry in the
-          Authentication Database. To avoid having the user's temporary initial password echo visibly on the screen, omit the
-          <emphasis role="bold">-initial_password</emphasis> argument; instead enter the password at the prompts that appear when
-          you omit the argument, as shown in the following syntax specification.</para>
+          <para>Use the Kerberos administration tools to create a principal for the user in the Kerberos database. The following
+          example uses the MIT Kerberos <emphasis role="bold">kadmin</emphasis> command; see the documentation for your Kerberos
+          implementation. <programlisting>
+   % <emphasis role="bold">kadmin</emphasis>
+   kadmin:  <emphasis role="bold">add_principal</emphasis> &lt;<replaceable>user name</replaceable>&gt;
+   Enter password for principal "<replaceable>user name</replaceable>@<replaceable>REALM</replaceable>": <emphasis role="bold"><replaceable>initial_password</replaceable></emphasis>
+   Re-enter password for principal "<replaceable>user name</replaceable>@<replaceable>REALM</replaceable>": <emphasis role="bold"><replaceable>initial_password</replaceable></emphasis>
+   Principal "<replaceable>user name</replaceable>@<replaceable>REALM</replaceable>" created.
+   kadmin:  <emphasis role="bold">quit</emphasis>
+</programlisting></para>
 
-          <para>The Authentication Server performs its own authentication rather than accepting your existing AFS token. By default,
-          it authenticates your local (UNIX) identity, which possibly does not correspond to an AFS-privileged administrator.
-          Include the <emphasis role="bold">-admin</emphasis> argument to name an identity that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry. To verify that an entry has the flag,
-          issue the <emphasis role="bold">kas examine</emphasis> command as described in <link linkend="HDRWQ590">To check if the
-          ADMIN flag is set</link>.</para>
-
-          <programlisting>
-   % <emphasis role="bold">kas create</emphasis> &lt;<replaceable>name of user</replaceable>&gt; \
-                <emphasis role="bold">-admin</emphasis>  &lt;<replaceable>admin principal to use for authentication</replaceable>&gt;  
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-   initial_password: &lt;<replaceable>initial_password</replaceable>&gt;
-   Verifying, please re-enter initial_password: &lt;<replaceable>initial_password</replaceable>&gt;
-</programlisting>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">cr</emphasis></term>
-
-                <listitem>
-                  <para>Is the shortest acceptable abbreviation for <emphasis role="bold">create</emphasis>.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">name of user</emphasis></term>
-
-                <listitem>
-                  <para>Specifies the same username as in Step <link linkend="LIWQ506">3</link>.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-admin</emphasis></term>
-
-                <listitem>
-                  <para>Names an administrative account that has the <computeroutput>ADMIN</computeroutput> flag on its
-                  Authentication Database entry, such as <emphasis role="bold">admin</emphasis>. The password prompt echoes it as
-                  admin_user. Enter the appropriate password as admin_password.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">initial_password</emphasis></term>
-
-                <listitem>
-                  <para>Specifies the initial password as a string of eight characters or less, to comply with the length
-                  restriction that some applications impose. Possible choices for an initial password include the username, a string
-                  of digits from a personal identification number such as the Social Security number, or a standard string such as
-                  <emphasis role="bold">changeme</emphasis>. Instruct the user to change the string to a truly secret password as
-                  soon as possible by using the <emphasis role="bold">kpasswd</emphasis> command as described in the <emphasis>IBM
-                  AFS User Guide</emphasis>.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
+          <para>Instruct the user to change the initial password as soon as possible, as described in the <emphasis>OpenAFS User
+          Guide</emphasis>.</para>
 
           <indexterm>
             <primary>vos commands</primary>
@@ -1090,609 +985,6 @@
           (for instructions, see <link linkend="HDRWQ497">Specifying Passwords in the Local Password File</link>).</para>
         </listitem>
       </orderedlist>
-
-      <indexterm>
-        <primary>password</primary>
-
-        <secondary>improving security</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>authentication</primary>
-
-        <secondary>improving security</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>login</primary>
-
-        <secondary>limiting failed attempts</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>klog command</primary>
-
-        <secondary>limiting failed attempts</secondary>
-      </indexterm>
-    </sect2>
-  </sect1>
-
-  <sect1 id="HDRWQ515">
-    <title>Improving Password and Authentication Security</title>
-
-    <para>AFS provides several optional features than can help to protect your cell's filespace against unauthorized access. The
-    following list summarizes them, and instructions follow. <itemizedlist>
-        <listitem>
-          <para>Limit the number of consecutive failed login attempts.</para>
-
-          <para>One of the most common ways for an unauthorized user to access your filespace is to guess an authorized user's
-          password. This method of attack is most dangerous if the attacker can use many login processes in parallel or use the RPC
-          interfaces directly.</para>
-
-          <para>To protect against this type of attack, use the <emphasis role="bold">-attempts</emphasis> argument to the <emphasis
-          role="bold">kas setfields</emphasis> command to limit the number of times that a user can consecutively fail to enter the
-          correct password when using either an AFS-modified login utility or the <emphasis role="bold">klog</emphasis> command.
-          When the limit is exceeded, the Authentication Server locks the user's Authentication Database entry (disallows
-          authentication attempts) for a period of time that you define with the <emphasis role="bold">-locktime</emphasis> argument
-          to the <emphasis role="bold">kas setfields</emphasis> command. If desired, system administrators can use the <emphasis
-          role="bold">kas unlock</emphasis> command to unlock the entry before the complete lockout time passes.</para>
-
-          <para>In certain circumstances, the mechanism used to enforce the number of failed authentication attempts can cause a
-          lockout even though the number of failed attempts is less than the limit set by the <emphasis
-          role="bold">-attempts</emphasis> argument. Client-side authentication programs such as <emphasis
-          role="bold">klog</emphasis> and an AFS-modified login utility normally choose an Authentication Server at random for each
-          authentication attempt, and in case of a failure are likely to choose a different Authentication Server for the next
-          attempt. The Authentication Servers running on the various database server machines do not communicate with each other
-          about how many times a user has failed to provide the correct password to them. Instead, each Authentication Server
-          maintains its own separate copy of the auxiliary database file <emphasis role="bold">kaserverauxdb</emphasis> (located in
-          the <emphasis role="bold">/usr/afs/local</emphasis> directory by default), which records the number of consecutive
-          authentication failures for each user account and the time of the most recent failure. This implementation means that on
-          average each Authentication Server knows about only a fraction of the total number of failed attempts. The only way to
-          avoid allowing more than the number of attempts set by the <emphasis role="bold">-attempts</emphasis> argument is to have
-          each Authentication Server allow only some fraction of the total. More specifically, if the limit on failed attempts is
-          <emphasis>f</emphasis>, and the number of Authentication Servers is <emphasis>S</emphasis>, then each Authentication
-          Server can only permit a number of attempts equal to <emphasis>f</emphasis> divided by <emphasis>S</emphasis> (the Ubik
-          synchronization site for the Authentication Server tracks any remainder, <emphasis>f mod S</emphasis>).</para>
-
-          <para>Normally, this implementation does not reduce the number of allowed attempts to less than the configured limit
-          (<emphasis>f</emphasis>). If one Authentication Server refuses an attempt, the client contacts another instance of the
-          server, continuing until either it successfully authenticates or has contacted all of the servers. However, if one or more
-          of the Authentication Server processes is unavailable, the limit is effectively reduced by a percentage equal to the
-          quantity <emphasis>U</emphasis> divided by <emphasis>S</emphasis>, where <emphasis>U</emphasis> is the number of
-          unavailable servers and <emphasis>S</emphasis> is the number normally available.</para>
-
-          <para>To avoid the undesirable consequences of setting a limit on failed authentication attempts, note the following
-          recommendations: <itemizedlist>
-              <listitem>
-                <para>Do not set the <emphasis role="bold">-attempts</emphasis> argument (the limit on failed authentication
-                attempts) too low. A limit of nine failed attempts is recommended for regular user accounts, to allow three failed
-                attempts per Authentication Server in a cell with three database server machines.</para>
-              </listitem>
-
-              <listitem>
-                <para>Set fairly short lockout times when including the <emphasis role="bold">-locktime</emphasis> argument.
-                Although guessing passwords is a common method of attack, it is not a very sophisticated one. Setting a lockout time
-                can help discourage attackers, but excessively long times are likely to be more of a burden to authorized users than
-                to potential attackers. A lockout time of 25 minutes is recommended for regular user accounts.</para>
-              </listitem>
-
-              <listitem>
-                <para>Do not assign an infinite lockout time on an account (by setting the <emphasis
-                role="bold">-locktime</emphasis> argument to <emphasis role="bold">0</emphasis> [zero]) unless there is a highly
-                compelling reason. Such accounts almost inevitably become locked at some point, because each Authentication Server
-                never resets the account's failure counter in its copy of the <emphasis role="bold">kaauxdb</emphasis> file (in
-                contrast, when the lockout time is not infinite, the counter resets after the specified amount of time has passed
-                since the last failed attempt to that Authentication Server). Furthermore, the only way to unlock an account with an
-                infinite lockout time is for an administrator to issue the <emphasis role="bold">kas unlock</emphasis> command. It
-                is especially dangerous to set an infinite lockout time on an administrative account; if all administrative accounts
-                become locked, the only way to unlock them is to shut down all instances of the Authentication Server and remove the
-                <emphasis role="bold">kaauxdb</emphasis> file on each.</para>
-              </listitem>
-            </itemizedlist></para>
-
-          <para>In summary, the recommended limit on authentication attempts is nine and lockout time 25 minutes.</para>
-        </listitem>
-
-        <listitem>
-          <para>Limit password lifetime.</para>
-
-          <para>The longer a password is in use, the more time an attacker has to try to learn it. To protect against this type of
-          attack, use the <emphasis role="bold">-pwexpires</emphasis> argument to the <emphasis role="bold">kas setfields</emphasis>
-          command to limit how many days a user's password is valid. The user becomes unable to authenticate with AFS after the
-          password expires, but has up to 30 days to use the <emphasis role="bold">kpasswd</emphasis> command to set a new password.
-          After the 30 days pass, only an administrator who has the <computeroutput>ADMIN</computeroutput> flag on the
-          Authentication Database entry can change the password.</para>
-
-          <para>If you set a password lifetime, many AFS-modified login utilities (but not the <emphasis role="bold">klog</emphasis>
-          command) set the PASSWORD_EXPIRES environment variable to the number of days remaining until the password expires. A
-          setting of zero means that the password expires today. If desired, you can customize your users' login scripts to display
-          the number of days remaining before expiration and even prompt for a password change when a small number of days remain
-          before expiration.</para>
-        </listitem>
-
-        <listitem>
-          <para>Prohibit reuse of passwords.</para>
-
-          <para>Forcing users to select new passwords periodically is not effective if they simply set the new password to the
-          current value. To prevent a user from setting a new password to a string similar to any of the last 20 passwords, use the
-          <emphasis role="bold">-reuse</emphasis> argument to the <emphasis role="bold">kas setfields</emphasis> command.</para>
-
-          <para>If you prohibit password reuse and the user specifies an excessively similar password, the Authentication Server
-          generates the following message to reject it:</para>
-
-          <programlisting>
-   Password was not changed because it seems like a reused password
-</programlisting>
-
-          <para>A persistent user can try to bypass this restriction by changing the password 20 times in quick succession (or
-          running a script to do so). If you believe this is likely to be a problem, you can include the <emphasis
-          role="bold">-minhours</emphasis> argument to the <emphasis role="bold">kaserver</emphasis> initialization command (for
-          details, see the command's reference page in the <emphasis>OpenAFS Administration Reference</emphasis>. If the user
-          attempts to change passwords too frequently, the following message appears.</para>
-
-          <programlisting>
-   Password was not changed because you changed it too recently; see 
-   your systems administrator
-</programlisting>
-        </listitem>
-
-        <listitem>
-          <para>Check the quality of new passwords.</para>
-
-          <para>You can impose a minimum quality standard on passwords by writing a script or program called <emphasis
-          role="bold">kpwvalid</emphasis>. If the <emphasis role="bold">kpwvalid</emphasis> file exists, the <emphasis
-          role="bold">kpasswd</emphasis> and <emphasis role="bold">kas setpassword</emphasis> command interpreters invoke it to
-          check a new password. If the password does not comply with the quality standard, the <emphasis
-          role="bold">kpwvalid</emphasis> program returns an appropriate code and the command interpreter rejects the
-          password.</para>
-
-          <para>The <emphasis role="bold">kpwvalid</emphasis> file must be executable, must reside in the same AFS directory as the
-          <emphasis role="bold">kpasswd</emphasis> and <emphasis role="bold">kas</emphasis> binaries, and its directory's ACL must
-          grant the <emphasis role="bold">w</emphasis> (<emphasis role="bold">write</emphasis>) permission only to the <emphasis
-          role="bold">system:administrators</emphasis> group.</para>
-
-          <para>If you choose to write a <emphasis role="bold">kpwvalid</emphasis> program, consider imposing standards such as the
-          following. <itemizedlist>
-              <listitem>
-                <para>A minimum length</para>
-              </listitem>
-
-              <listitem>
-                <para>Words found in the dictionary are prohibited</para>
-              </listitem>
-
-              <listitem>
-                <para>Numbers, punctuation, or both must appear along with letters</para>
-              </listitem>
-            </itemizedlist></para>
-
-          <para>The AFS distribution includes an example <emphasis role="bold">kpwvalid</emphasis> program. See the <emphasis
-          role="bold">kpwvalid</emphasis> reference page in the <emphasis>OpenAFS Administration Reference</emphasis>.</para>
-        </listitem>
-      </itemizedlist></para>
-
-    <indexterm>
-      <primary>kas commands</primary>
-
-      <secondary>setfields</secondary>
-
-      <tertiary>limiting failed authentication attempts</tertiary>
-    </indexterm>
-
-    <indexterm>
-      <primary>commands</primary>
-
-      <secondary>kas setfields</secondary>
-
-      <tertiary>limiting failed authentication attempts</tertiary>
-    </indexterm>
-
-    <sect2 id="Header_585">
-      <title>To limit the number of consecutive failed authentication attempts</title>
-
-      <orderedlist>
-        <listitem>
-          <para>Issue the <emphasis role="bold">kas setfields</emphasis> command with the <emphasis role="bold">-attempts</emphasis>
-          and <emphasis role="bold">-locktime</emphasis> arguments.</para>
-
-          <para>The Authentication Server performs its own authentication rather than accepting your existing AFS token. By default,
-          it authenticates your local (UNIX) identity, which possibly does not correspond to an AFS-privileged administrator.
-          Include the <emphasis role="bold">-admin</emphasis> argument to name an identity that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry. To verify that an entry has the flag,
-          issue the <emphasis role="bold">kas examine</emphasis> command as described in <link linkend="HDRWQ590">To check if the
-          ADMIN flag is set</link>.</para>
-
-          <programlisting>
-   % <emphasis role="bold">kas setfields</emphasis> &lt;<replaceable>name of user</replaceable>&gt;  \
-                   <emphasis role="bold">-admin</emphasis> &lt;<replaceable>admin principal to use for authentication</replaceable>&gt;  \
-                   <emphasis role="bold">-attempts</emphasis> &lt;<replaceable>maximum successive failed login tries ([0..254])</replaceable>&gt;  \
-                   <emphasis role="bold">-locktime</emphasis> &lt;<replaceable>failure penalty [hh:mm or minutes]</replaceable>&gt;
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-</programlisting>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">name of user</emphasis></term>
-
-                <listitem>
-                  <para>Names the Authentication Database entry to edit.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-admin</emphasis></term>
-
-                <listitem>
-                  <para>Names an administrative account that has the <computeroutput>ADMIN</computeroutput> flag on its
-                  Authentication Database entry, such as the <emphasis role="bold">admin</emphasis> account. The password prompt
-                  echoes it as admin_user. Enter the appropriate password as admin_password.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-attempts</emphasis></term>
-
-                <listitem>
-                  <para>Specifies the maximum consecutive number of times that a user can fail to provide the correct password
-                  during authentication (via the <emphasis role="bold">klog</emphasis> command or an AFS-modified login utility)
-                  before the Authentication Server refuses further attempts for the amount of time specified by the <emphasis
-                  role="bold">-locktime</emphasis> argument. The range of valid values is <emphasis role="bold">0</emphasis> (zero)
-                  through <emphasis role="bold">254</emphasis>. If you omit this argument or specify <emphasis
-                  role="bold">0</emphasis>, the Authentication Server allows an unlimited number of failures.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-locktime</emphasis></term>
-
-                <listitem>
-                  <para>Specifies how long the Authentication Server refuses authentication attempts after the user exceeds the
-                  failure limit specified by the <emphasis role="bold">-attempts</emphasis> argument.</para>
-
-                  <para>Specify a time in either hours and minutes (hh:mm) or minutes only (mm), from the range <emphasis
-                  role="bold">01</emphasis> (one minute) through <emphasis role="bold">36:00</emphasis> (36 hours). The <emphasis
-                  role="bold">kas</emphasis> command interpreter automatically reduces any larger value to 36:00 and also rounds up
-                  each nonzero value to the next-higher multiple of 8.5 minutes.</para>
-
-                  <para>It is best not to provide a value of <emphasis role="bold">0</emphasis> (zero), especially on administrative
-                  accounts, because it sets an infinite lockout time. An administrator must always issue the <emphasis
-                  role="bold">kas unlock</emphasis> command to unlock such an account.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
-        </listitem>
-      </orderedlist>
-    </sect2>
-
-    <sect2 id="Header_586">
-      <title>To unlock a locked user account</title>
-
-      <orderedlist>
-        <listitem>
-          <para>Issue the <emphasis role="bold">kas</emphasis> command to enter interactive mode.</para>
-
-          <para>The Authentication Server performs its own authentication rather than accepting your existing AFS token. By default,
-          it authenticates your local (UNIX) identity, which possibly does not correspond to an AFS-privileged administrator.
-          Include the <emphasis role="bold">-admin</emphasis> argument to name an identity that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry. To verify that an entry has the flag,
-          issue the <emphasis role="bold">kas examine</emphasis> command as described in <link linkend="HDRWQ590">To check if the
-          ADMIN flag is set</link>.</para>
-
-          <programlisting>
-   % <emphasis role="bold">kas -admin</emphasis> &lt;<replaceable>admin principal to use for authentication</replaceable>&gt;  
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-   ka&gt;
-</programlisting>
-
-          <para>where <emphasis role="bold">-admin</emphasis> names an administrative account that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry, such as <emphasis
-          role="bold">admin</emphasis>. The password prompt echoes it as admin_user. Enter the appropriate password as
-          admin_password.</para>
-        </listitem>
-
-        <listitem>
-          <para>Issue the <emphasis role="bold">(kas) examine</emphasis> command to verify that the user's account is in fact
-          locked, as indicated by the message shown: <programlisting>
-   ka&gt; <emphasis role="bold">examine</emphasis> &lt;<replaceable>name of user</replaceable>&gt;
-   User is locked until time
-</programlisting> <indexterm>
-              <primary>kas commands</primary>
-
-              <secondary>unlock</secondary>
-            </indexterm> <indexterm>
-              <primary>commands</primary>
-
-              <secondary>kas unlock</secondary>
-            </indexterm></para>
-        </listitem>
-
-        <listitem>
-          <para>Issue the <emphasis role="bold">(kas) unlock</emphasis> command to unlock the account. <programlisting>
-   ka&gt; <emphasis role="bold">unlock</emphasis> &lt;<replaceable>authentication ID</replaceable>&gt; 
-</programlisting></para>
-
-          <para>where</para>
-
-          <variablelist>
-            <varlistentry>
-              <term><emphasis role="bold">u</emphasis></term>
-
-              <listitem>
-                <para>Is the shortest acceptable abbreviation of <emphasis role="bold">unlock</emphasis>.</para>
-              </listitem>
-            </varlistentry>
-
-            <varlistentry>
-              <term><emphasis role="bold">authentication ID</emphasis></term>
-
-              <listitem>
-                <para>Names the Authentication Database entry to unlock.</para>
-              </listitem>
-            </varlistentry>
-          </variablelist>
-        </listitem>
-      </orderedlist>
-
-      <indexterm>
-        <primary>kas commands</primary>
-
-        <secondary>setfields</secondary>
-
-        <tertiary>setting password lifetime</tertiary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>kas setfields</secondary>
-
-        <tertiary>setting password lifetime</tertiary>
-      </indexterm>
-
-      <indexterm>
-        <primary>Authentication Database</primary>
-
-        <secondary>password lifetime, setting</secondary>
-      </indexterm>
-    </sect2>
-
-    <sect2 id="Header_587">
-      <title>To set password lifetime</title>
-
-      <orderedlist>
-        <listitem>
-          <para>Issue the <emphasis role="bold">kas setfields</emphasis> command with the <emphasis
-          role="bold">-pwexpires</emphasis> argument.</para>
-
-          <para>The Authentication Server performs its own authentication rather than accepting your existing AFS token. By default,
-          it authenticates your local (UNIX) identity, which possibly does not correspond to an AFS-privileged administrator.
-          Include the <emphasis role="bold">-admin</emphasis> argument to name an identity that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry. To verify that an entry has the flag,
-          issue the <emphasis role="bold">kas examine</emphasis> command as described in <link linkend="HDRWQ590">To check if the
-          ADMIN flag is set</link>.</para>
-
-          <programlisting>
-   % <emphasis role="bold">kas setfields</emphasis> &lt;<replaceable>name of user</replaceable>&gt;  \
-                   <emphasis role="bold">-pwexpires</emphasis> &lt;<replaceable>number days password is valid  [0..254])</replaceable>&gt;  \
-                   <emphasis role="bold">-admin</emphasis> &lt;<replaceable>admin principal to use for authentication</replaceable>&gt; 
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-</programlisting>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">name of user</emphasis></term>
-
-                <listitem>
-                  <para>Specifies the Authentication Database entry on which to impose a password expiration.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-pwexpires</emphasis></term>
-
-                <listitem>
-                  <para>Sets the number of days after the user's password was last changed that it remains valid. Provide an integer
-                  from the range <emphasis role="bold">1</emphasis> through <emphasis role="bold">254</emphasis> to specify the
-                  number of days until expiration.</para>
-
-                  <para>When the password becomes invalid (expires), the user is unable to authenticate, but has 30 more days in
-                  which to issue the <emphasis role="bold">kpasswd</emphasis> or <emphasis role="bold">kas setpassword</emphasis>
-                  command to change the password (after that, only an administrator can change it). Note that the clock starts at
-                  the time the password was last changed, not when the <emphasis role="bold">kas setfields</emphasis> command is
-                  issued. To avoid retroactive expiration, have the user change the password just before issuing the command.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-admin</emphasis></term>
-
-                <listitem>
-                  <para>Names an administrative account that has the <computeroutput>ADMIN</computeroutput> flag on its
-                  Authentication Database entry, such as <emphasis role="bold">admin</emphasis>. The password prompt echoes it as
-                  admin_user. Enter the appropriate password as admin_password.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
-        </listitem>
-      </orderedlist>
-
-      <indexterm>
-        <primary>kas commands</primary>
-
-        <secondary>setfields</secondary>
-
-        <tertiary>prohibiting password reuse</tertiary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>kas setfields</secondary>
-
-        <tertiary>prohibiting password reuse</tertiary>
-      </indexterm>
-    </sect2>
-
-    <sect2 id="Header_588">
-      <title>To prohibit reuse of passwords</title>
-
-      <orderedlist>
-        <listitem>
-          <para>Issue the <emphasis role="bold">kas setfields</emphasis> command with the <emphasis role="bold">-reuse</emphasis>
-          argument.</para>
-
-          <para>The Authentication Server performs its own authentication rather than accepting your existing AFS token. By default,
-          it authenticates your local (UNIX) identity, which possibly does not correspond to an AFS-privileged administrator.
-          Include the <emphasis role="bold">-admin</emphasis> argument to name an identity that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry. To verify that an entry has the flag,
-          issue the <emphasis role="bold">kas examine</emphasis> command as described in <link linkend="HDRWQ590">To check if the
-          ADMIN flag is set</link>.</para>
-
-          <programlisting>
-   % <emphasis role="bold">kas setfields</emphasis> &lt;<replaceable>name of user</replaceable>&gt; <emphasis role="bold">-reuse</emphasis> &lt;<replaceable> permit password reuse (yes/no)</replaceable>&gt;  \
-                   <emphasis role="bold">-admin</emphasis> &lt;<replaceable>admin principal to use for authentication</replaceable>&gt; 
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-</programlisting>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">name of user</emphasis></term>
-
-                <listitem>
-                  <para>Names the Authentication Database entry for which to set the password reuse policy.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-reuse</emphasis></term>
-
-                <listitem>
-                  <para>Specifies whether the Authentication Server allows reuse of passwords similar to any of the user's last 20
-                  passwords. Specify the value <emphasis role="bold">no</emphasis> to prohibit reuse, or the value <emphasis
-                  role="bold">yes</emphasis> to reinstate the default of allowing password reuse.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-admin</emphasis></term>
-
-                <listitem>
-                  <para>Names an administrative account that has the <computeroutput>ADMIN</computeroutput> flag on its
-                  Authentication Database entry, such as <emphasis role="bold">admin</emphasis>. The password prompt echoes it as
-                  admin_user. Enter the appropriate password as admin_password.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
-        </listitem>
-      </orderedlist>
-
-      <indexterm>
-        <primary>password</primary>
-
-        <secondary>setting in Authentication Database</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>setting</primary>
-
-        <secondary>password</secondary>
-
-        <tertiary>in Authentication Database</tertiary>
-      </indexterm>
-
-      <indexterm>
-        <primary>Authentication Database</primary>
-
-        <secondary>password</secondary>
-
-        <tertiary>setting</tertiary>
-      </indexterm>
-    </sect2>
-  </sect1>
-
-  <sect1 id="HDRWQ516">
-    <title>Changing AFS Passwords</title>
-
-    <para>After setting an initial password during account creation, you normally do not need to change user passwords, since they
-    can use the <emphasis role="bold">kpasswd</emphasis> command themselves by following the instructions in the <emphasis>OpenAFS
-    User Guide</emphasis>. In the rare event that a user forgets the password or otherwise cannot log in, you can use the <emphasis
-    role="bold">kas setpassword</emphasis> command to set a new password.</para>
-
-    <para>If entries in the local password file (<emphasis role="bold">/etc/passwd</emphasis> or equivalent) have actual scrambled
-    passwords in their password field, remember to change the password there also. For further discussion, see <link
-    linkend="HDRWQ497">Specifying Passwords in the Local Password File</link>. <indexterm>
-        <primary>kas commands</primary>
-
-        <secondary>setpassword</secondary>
-      </indexterm> <indexterm>
-        <primary>commands</primary>
-
-        <secondary>kas setpassword</secondary>
-      </indexterm></para>
-
-    <sect2 id="Header_590">
-      <title>To change an AFS password</title>
-
-      <orderedlist>
-        <listitem>
-          <para>Issue the <emphasis role="bold">kas setpassword</emphasis> command to change the password. To avoid having the new
-          password echo visibly on the screen, omit the <emphasis role="bold">-new_password</emphasis> argument; instead enter the
-          password at the prompts that appear when you omit the argument, as shown.</para>
-
-          <para>The Authentication Server performs its own authentication rather than accepting your existing AFS token. By default,
-          it authenticates your local (UNIX) identity, which possibly does not correspond to an AFS-privileged administrator.
-          Include the <emphasis role="bold">-admin</emphasis> argument to name an identity that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry. To verify that an entry has the flag,
-          issue the <emphasis role="bold">kas examine</emphasis> command as described in <link linkend="HDRWQ590">To check if the
-          ADMIN flag is set</link>.</para>
-
-          <programlisting>
-   % <emphasis role="bold">kas setpassword</emphasis> &lt;<replaceable>name of user</replaceable>&gt;  \
-                     <emphasis role="bold">-admin</emphasis> &lt;<replaceable>admin principal to use for authentication</replaceable>&gt; 
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-   new_password: &lt;<replaceable>new_password</replaceable>&gt;
-   Verifying, please re-enter new_password: &lt;<replaceable>new_password</replaceable>&gt;
-</programlisting>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">sp</emphasis></term>
-
-                <listitem>
-                  <para>Is an acceptable alias for <emphasis role="bold">setpassword</emphasis> (<emphasis
-                  role="bold">setp</emphasis> is the shortest acceptable abbreviation).</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">name of user</emphasis></term>
-
-                <listitem>
-                  <para>Names the Authentication Database entry for which to set the password.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-admin</emphasis></term>
-
-                <listitem>
-                  <para>Names an administrative account that has the <computeroutput>ADMIN</computeroutput> flag on its
-                  Authentication Database entry, such as <emphasis role="bold">admin</emphasis>. The password prompt echoes it as
-                  admin_user. Enter the appropriate password as admin_password.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">new_password</emphasis></term>
-
-                <listitem>
-                  <para>Specifies the user's new password. It is subject to the restrictions imposed by the <emphasis
-                  role="bold">kpwvalid</emphasis> program, if you use it.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
-        </listitem>
-      </orderedlist>
     </sect2>
   </sect1>
 
@@ -1741,18 +1033,14 @@
         <primary>Protection Database</primary>
 
         <secondary>changing username</secondary>
-      </indexterm> <indexterm>
-        <primary>Authentication Database</primary>
-
-        <secondary>changing username</secondary>
       </indexterm></para>
   </sect1>
 
   <sect1 id="HDRWQ518">
     <title>Changing Usernames</title>
 
-    <para>By convention, many components of a user account incorporate the username, including the Protection and Authentication
-    Database entries, the volume name and the home directory name. When changing a username, it is best to maintain consistency by
+    <para>By convention, many components of a user account incorporate the username, including the Kerberos principal, the
+    Protection Database entry, the volume name and the home directory name. When changing a username, it is best to maintain consistency by
     changing the names of all components, so the procedure for changing a username has almost as many steps as the procedure for
     creating a new user account.</para>
 
@@ -1781,9 +1069,11 @@
           <emphasis role="bold">admin</emphasis> user account has them, or you possibly have a personal administrative account. (To
           increase cell security, it is best to create special privileged accounts for use only while performing administrative
           procedures; for further discussion, see <link linkend="HDRWQ584">An Overview of Administrative Privilege</link>.) If
-          necessary, issue the <emphasis role="bold">klog</emphasis> command to authenticate. <programlisting>
-   % <emphasis role="bold">klog</emphasis> admin_user
-   Password: &lt;<replaceable>admin_password</replaceable>&gt;
+          necessary, issue the <emphasis role="bold">kinit</emphasis> and <emphasis role="bold">aklog</emphasis> commands to
+          authenticate. <programlisting>
+   % <emphasis role="bold">kinit</emphasis> admin_user
+   Password for admin_user@<replaceable>REALM</replaceable>: &lt;<replaceable>admin_password</replaceable>&gt;
+   % <emphasis role="bold">aklog</emphasis>
 </programlisting></para>
 
           <para>The following list specifies the necessary privileges and indicates how to check that you have them.</para>
@@ -1806,9 +1096,7 @@
             </listitem>
 
             <listitem>
-              <para>The <computeroutput>ADMIN</computeroutput> flag on the Authentication Database entry. However, the
-              Authentication Server performs its own authentication, so the following instructions direct you to specify an
-              administrative identity on the <emphasis role="bold">kas</emphasis> command line itself.</para>
+              <para>Privilege to create and delete principals with the Kerberos administration tools.</para>
             </listitem>
 
             <listitem>
@@ -1859,131 +1147,20 @@
         </listitem>
 
         <listitem>
-          <para>Issue the <emphasis role="bold">kas</emphasis> command to enter interactive mode.</para>
-
-          <para>The Authentication Server performs its own authentication rather than accepting your existing AFS token. By default,
-          it authenticates your local (UNIX) identity, which possibly does not correspond to an AFS-privileged administrator.
-          Include the <emphasis role="bold">-admin</emphasis> argument to name an identity that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry. To verify that an entry has the flag,
-          issue the <emphasis role="bold">kas examine</emphasis> command as described in <link linkend="HDRWQ590">To check if the
-          ADMIN flag is set</link>.</para>
-
-          <programlisting>
-   % <emphasis role="bold">kas -admin</emphasis> &lt;<replaceable>admin principal to use for authentication</replaceable>&gt;  
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-   ka&gt;
-</programlisting>
-
-          <para>where <emphasis role="bold">-admin</emphasis> names an administrative account that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry, such as <emphasis
-          role="bold">admin</emphasis>. The password prompt echoes it as admin_user. Enter the appropriate password as
-          admin_password. <indexterm>
-              <primary>kas commands</primary>
-
-              <secondary>delete</secondary>
-
-              <tertiary>when changing username</tertiary>
-            </indexterm> <indexterm>
-              <primary>commands</primary>
-
-              <secondary>kas delete</secondary>
-
-              <tertiary>when changing username</tertiary>
-            </indexterm></para>
-        </listitem>
-
-        <listitem>
-          <para>Issue the <emphasis role="bold">(kas) delete</emphasis> command to delete the user's existing Authentication
-          Database entry. <programlisting>
-   ka&gt; <emphasis role="bold">delete</emphasis> &lt;<replaceable>name of user</replaceable>&gt;
-</programlisting></para>
-
-          <para>where</para>
-
-          <variablelist>
-            <varlistentry>
-              <term><emphasis role="bold">del</emphasis></term>
-
-              <listitem>
-                <para>Is the shortest acceptable abbreviation for <emphasis role="bold">delete</emphasis>, or you can use the alias
-                <emphasis role="bold">rm</emphasis>.</para>
-              </listitem>
-            </varlistentry>
-
-            <varlistentry>
-              <term><emphasis role="bold">name of user</emphasis></term>
-
-              <listitem>
-                <para>Names the Authentication Database entry to delete.</para>
-              </listitem>
-            </varlistentry>
-          </variablelist>
-
-          <indexterm>
-            <primary>kas commands</primary>
-
-            <secondary>create</secondary>
-
-            <tertiary>when changing username</tertiary>
-          </indexterm>
-
-          <indexterm>
-            <primary>commands</primary>
-
-            <secondary>kas create</secondary>
-
-            <tertiary>when changing username</tertiary>
-          </indexterm>
-        </listitem>
-
-        <listitem>
-          <para>Issue the <emphasis role="bold">(kas) create</emphasis> command to create an Authentication Database entry for the
-          new username. To avoid having the user's password echo visibly on the screen, do not include the <emphasis
-          role="bold">-initial_password</emphasis> argument; instead enter the password at the prompts that appear in that case, as
-          shown in the following syntax specification. <programlisting>
-   ka&gt; <emphasis role="bold">create</emphasis>  &lt;<replaceable>name of user</replaceable>&gt;
-   initial_password: &lt;<replaceable>password</replaceable>&gt;
-   Verifying, please re-enter initial_password: &lt;<replaceable>password</replaceable>&gt;
-</programlisting></para>
-
-          <para>where</para>
-
-          <variablelist>
-            <varlistentry>
-              <term><emphasis role="bold">cr</emphasis></term>
-
-              <listitem>
-                <para>Is the shortest acceptable abbreviation for <emphasis role="bold">create</emphasis>.</para>
-              </listitem>
-            </varlistentry>
-
-            <varlistentry>
-              <term><emphasis role="bold">name of user</emphasis></term>
-
-              <listitem>
-                <para>Specifies the new username.</para>
-              </listitem>
-            </varlistentry>
-
-            <varlistentry>
-              <term><emphasis role="bold">password</emphasis></term>
-
-              <listitem>
-                <para>Specifies the password for the new user account. If the user is willing to tell you his or her current
-                password, you can retain it. Otherwise, provide a string of eight characters or less to comply with the length
-                restriction that some applications impose. Possible choices for an initial password include the username, a string
-                of digits from a personal identification number such as the Social Security number, or a standard string such as
-                <emphasis role="bold">changeme</emphasis>. Instruct the user to change the string to a truly secret password as soon
-                as possible by using the <emphasis role="bold">kpasswd</emphasis> command as instructed in the <emphasis>OpenAFS
-                User Guide</emphasis>.</para>
-              </listitem>
-            </varlistentry>
-          </variablelist>
-        </listitem>
-
-        <listitem>
-          <para>Issue the <emphasis role="bold">quit</emphasis> command to leave interactive mode. <programlisting>
-   ka&gt; <emphasis role="bold">quit</emphasis>
+          <para>Use the Kerberos administration tools to create a principal for the new username and to delete the user's existing
+          principal. The following example uses the MIT Kerberos <emphasis role="bold">kadmin</emphasis> command; see the
+          documentation for your Kerberos implementation. If the user is willing to tell you his or her current password, you can
+          retain it. Otherwise, instruct the user to change the new password as soon as possible, as described in the
+          <emphasis>OpenAFS User Guide</emphasis>. <programlisting>
+   % <emphasis role="bold">kadmin</emphasis>
+   kadmin:  <emphasis role="bold">add_principal</emphasis> &lt;<replaceable>new name</replaceable>&gt;
+   Enter password for principal "<replaceable>new name</replaceable>@<replaceable>REALM</replaceable>": <emphasis role="bold"><replaceable>password</replaceable></emphasis>
+   Re-enter password for principal "<replaceable>new name</replaceable>@<replaceable>REALM</replaceable>": <emphasis role="bold"><replaceable>password</replaceable></emphasis>
+   Principal "<replaceable>new name</replaceable>@<replaceable>REALM</replaceable>" created.
+   kadmin:  <emphasis role="bold">delete_principal</emphasis> &lt;<replaceable>old name</replaceable>&gt;
+   Are you sure you want to delete the principal "<replaceable>old name</replaceable>@<replaceable>REALM</replaceable>"? (yes/no): <emphasis role="bold">yes</emphasis>
+   Principal "<replaceable>old name</replaceable>@<replaceable>REALM</replaceable>" deleted.
+   kadmin:  <emphasis role="bold">quit</emphasis>
 </programlisting> <indexterm>
               <primary>vos commands</primary>
 
@@ -2078,7 +1255,7 @@
         </listitem>
 
         <listitem>
-          <para>If the changes you made in Step <link linkend="LIWQ522">10</link> and Step <link linkend="LIWQ523">11</link> are to
+          <para>If the changes you made in Step <link linkend="LIWQ522">7</link> and Step <link linkend="LIWQ523">8</link> are to
           a mount point that resides in a replicated volume, use the <emphasis role="bold">vos release</emphasis> command to release
           the volume, as described in <link linkend="HDRWQ194">To replicate a read/write volume (create a read-only volume)</link>.
           <programlisting>
@@ -2127,9 +1304,11 @@
           <emphasis role="bold">admin</emphasis> user account has them, or you possibly have a personal administrative account. (To
           increase cell security, it is best to create special privileged accounts for use only while performing administrative
           procedures; for further discussion, see <link linkend="HDRWQ584">An Overview of Administrative Privilege</link>.) If
-          necessary, issue the <emphasis role="bold">klog</emphasis> command to authenticate. <programlisting>
-   % <emphasis role="bold">klog</emphasis> admin_user
-   Password: &lt;<replaceable>admin_password</replaceable>&gt;
+          necessary, issue the <emphasis role="bold">kinit</emphasis> and <emphasis role="bold">aklog</emphasis> commands to
+          authenticate. <programlisting>
+   % <emphasis role="bold">kinit</emphasis> admin_user
+   Password for admin_user@<replaceable>REALM</replaceable>: &lt;<replaceable>admin_password</replaceable>&gt;
+   % <emphasis role="bold">aklog</emphasis>
 </programlisting></para>
 
           <para>The following list specifies the necessary privileges and indicates how to check that you have them.</para>
@@ -2152,9 +1331,7 @@
             </listitem>
 
             <listitem>
-              <para>The <computeroutput>ADMIN</computeroutput> flag on the Authentication Database entry. However, the
-              Authentication Server performs its own authentication, so the following instructions direct you to specify an
-              administrative identity on the <emphasis role="bold">kas</emphasis> command line itself.</para>
+              <para>Privilege to delete principals with the Kerberos administration tools.</para>
             </listitem>
 
             <listitem>
@@ -2221,74 +1398,17 @@
               </listitem>
             </varlistentry>
           </variablelist>
-
-          <indexterm>
-            <primary>kas commands</primary>
-
-            <secondary>delete</secondary>
-
-            <tertiary>when removing user account</tertiary>
-          </indexterm>
-
-          <indexterm>
-            <primary>commands</primary>
-
-            <secondary>kas delete</secondary>
-          </indexterm>
-
-          <indexterm>
-            <primary>Authentication Database</primary>
-
-            <secondary>entry</secondary>
-
-            <tertiary>removing</tertiary>
-          </indexterm>
         </listitem>
 
         <listitem>
-          <para>Issue the <emphasis role="bold">kas delete</emphasis> command to remove the user's Authentication Database
-          entry.</para>
-
-          <para>The Authentication Server performs its own authentication rather than accepting your existing AFS token. By default,
-          it authenticates your local (UNIX) identity, which possibly does not correspond to an AFS-privileged administrator.
-          Include the <emphasis role="bold">-admin</emphasis> argument to name an identity that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry. To verify that an entry has the flag,
-          issue the <emphasis role="bold">kas examine</emphasis> command as described in <link linkend="HDRWQ590">To check if the
-          ADMIN flag is set</link>.</para>
-
-          <programlisting>
-   % <emphasis role="bold">kas delete</emphasis> &lt;<replaceable>name of user</replaceable>&gt;  \
-                <emphasis role="bold">-admin</emphasis>  &lt;<replaceable>admin principal to use for authentication</replaceable>&gt;  
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-</programlisting>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">d</emphasis></term>
-
-                <listitem>
-                  <para>Is the shortest acceptable abbreviation for <emphasis role="bold">delete</emphasis>.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">name of user</emphasis></term>
-
-                <listitem>
-                  <para>Names the Authentication Database entry to delete.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-admin</emphasis></term>
-
-                <listitem>
-                  <para>Names an administrative account that has the <computeroutput>ADMIN</computeroutput> flag on its
-                  Authentication Database entry, such as <emphasis role="bold">admin</emphasis>. The password prompt echoes it as
-                  admin_user. Enter the appropriate password as admin_password.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
+          <para>Use the Kerberos administration tools to delete the user's principal. The following example uses the MIT Kerberos
+          <emphasis role="bold">kadmin</emphasis> command; see the documentation for your Kerberos implementation. <programlisting>
+   % <emphasis role="bold">kadmin</emphasis>
+   kadmin:  <emphasis role="bold">delete_principal</emphasis> &lt;<replaceable>user name</replaceable>&gt;
+   Are you sure you want to delete the principal "<replaceable>user name</replaceable>@<replaceable>REALM</replaceable>"? (yes/no): <emphasis role="bold">yes</emphasis>
+   Principal "<replaceable>user name</replaceable>@<replaceable>REALM</replaceable>" deleted.
+   kadmin:  <emphasis role="bold">quit</emphasis>
+</programlisting></para>
         </listitem>
 
         <listitem id="LIWQ527">
