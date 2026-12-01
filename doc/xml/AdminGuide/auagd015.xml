@@ -1698,8 +1698,8 @@
         </listitem>
 
         <listitem>
-          <para>Authenticating. The <emphasis role="bold">klog</emphasis> program and AFS-modified login utilities contact the
-          Authentication Server to obtain tokens, which the AFS server processes accept as proof that the user is
+          <para>Authenticating. The <emphasis role="bold">aklog</emphasis> program and AFS-modified login utilities use the
+          user's Kerberos credentials to obtain tokens, which the AFS server processes accept as proof that the user is
           authenticated.</para>
         </listitem>
 
@@ -2476,21 +2476,7 @@
     on its local disk. The machine's cell membership determines three defaults important to users of the machine: <itemizedlist>
         <listitem>
           <para>The cell for which users of the machine obtain tokens (authenticate) when they use the <emphasis
-          role="bold">login</emphasis> program or issue the <emphasis role="bold">klog</emphasis> command. There are two effects:
-          <itemizedlist>
-              <listitem>
-                <para>The <emphasis role="bold">klog</emphasis> program and AFS-modified login utilities contact an Authentication
-                Server in the cell named in the <emphasis role="bold">ThisCell</emphasis> file.</para>
-              </listitem>
-
-              <listitem>
-                <para>The <emphasis role="bold">klog</emphasis> program and AFS-modified login utilities combine the contents of the
-                <emphasis role="bold">ThisCell</emphasis> file with the password that the user provides, generating an encryption
-                key from the combination. The user's entry in the Authentication Database includes an encryption key also generated
-                from the combination of password and cell name. If the cell name in the <emphasis role="bold">ThisCell</emphasis>
-                file is incorrect, users cannot authenticate even if they provide the correct password.</para>
-              </listitem>
-            </itemizedlist></para>
+          role="bold">login</emphasis> program or issue the <emphasis role="bold">aklog</emphasis> command.</para>
         </listitem>
 
         <listitem>
@@ -2537,7 +2523,7 @@
 
         <listitem>
           <para><emphasis role="bold">(Optional.)</emphasis> Reboot the machine to enable the Cache Manager to use the new cell name
-          immediately; the appropriate command depends on the machine's system type. The <emphasis role="bold">klog</emphasis>
+          immediately; the appropriate command depends on the machine's system type. The <emphasis role="bold">aklog</emphasis>
           program, AFS-modified login utilities, and the AFS command interpreters use the new cell name the next time they are
           invoked; no reboot is necessary. <programlisting>
    # <emphasis role="bold">sync</emphasis>

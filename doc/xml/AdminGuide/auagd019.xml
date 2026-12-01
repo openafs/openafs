@@ -1338,7 +1338,7 @@
     <title>Creating User and Machine Entries</title>
 
     <para>An entry in the Protection Database is one of the two required components of every AFS user account, along with an entry
-    in the Authentication Database. It is best to create a Protection Database user entry only in the context of creating a complete
+    in the Kerberos database. It is best to create a Protection Database user entry only in the context of creating a complete
     user account, by using the <emphasis role="bold">uss add</emphasis> or <emphasis role="bold">uss bulk</emphasis> command as
     described in <link linkend="HDRWQ449">Creating and Deleting User Accounts with the uss Command Suite</link>, or the <emphasis
     role="bold">pts createuser</emphasis> command as described in <link linkend="HDRWQ502">Creating AFS User Accounts</link>.</para>
@@ -2410,7 +2410,7 @@
 
     <para>To change the name of a Protection Database entry, use the <emphasis role="bold">pts rename</emphasis> command. It is best
     to change a user entry's name only when renaming the entire user account, since so many components of the account
-    (Authentication Database entry, volume name, home directory mount point, and so on) share the name. For instructions, see <link
+    (Kerberos principal, volume name, home directory mount point, and so on) share the name. For instructions, see <link
     linkend="HDRWQ518">Changing Usernames</link>. A machine entry's name maps to the actual IP address of one or more machine, so
     changing the entry's name is appropriate only if the IP addresses have changed.</para>
 

@@ -30,7 +30,7 @@
 
       <para>The <emphasis role="bold">command_suite</emphasis> specifies the group of related commands to which the command belongs,
       and indicates which command interpreter and server process perform the command. AFS has several command suites, including
-      <emphasis role="bold">bos</emphasis>, <emphasis role="bold">fs</emphasis>, <emphasis role="bold">kas</emphasis>,
+      <emphasis role="bold">bos</emphasis>, <emphasis role="bold">fs</emphasis>,
       <emphasis role="bold">pts</emphasis>, <emphasis role="bold">scout</emphasis>, <emphasis
       role="bold">uss</emphasis> and <emphasis role="bold">vos</emphasis>. Some of these suites have an interactive mode in which
       the issuer omits the <emphasis role="bold">command_suite</emphasis> portion of the command name.</para>
@@ -100,7 +100,7 @@
       <para>The following example illustrates the different parts of a command that belongs to an AFS command suite.</para>
 
       <programlisting>
-   % <emphasis role="bold">bos getdate -server fs1.example.com -file ptserver kaserver</emphasis>
+   % <emphasis role="bold">bos getdate -server fs1.example.com -file ptserver vlserver</emphasis>
 </programlisting>
 
       <para>where <itemizedlist>
@@ -122,10 +122,10 @@
           </listitem>
 
           <listitem>
-            <para><emphasis role="bold">-file ptserver kaserver</emphasis> is an argument that takes multiple values. The switch is
+            <para><emphasis role="bold">-file ptserver vlserver</emphasis> is an argument that takes multiple values. The switch is
             <emphasis role="bold">-file</emphasis> and the values are <emphasis role="bold">ptserver</emphasis> and <emphasis
-            role="bold">kaserver</emphasis>. This argument tells the BOS Server to report the modification dates on the files
-            <emphasis role="bold">/usr/afs/bin/kaserver</emphasis> and <emphasis
+            role="bold">vlserver</emphasis>. This argument tells the BOS Server to report the modification dates on the files
+            <emphasis role="bold">/usr/afs/bin/vlserver</emphasis> and <emphasis
             role="bold">/usr/afs/bin/ptserver</emphasis>.</para>
           </listitem>
         </itemizedlist></para>
@@ -209,7 +209,7 @@
         <para>Consider again the example command from <link linkend="HDRCOMMAND-EX">An Example Command</link>.</para>
 
         <programlisting>
-   % <emphasis role="bold">bos getdate -server fs1.example.com -file ptserver kaserver</emphasis>
+   % <emphasis role="bold">bos getdate -server fs1.example.com -file ptserver vlserver</emphasis>
 </programlisting>
 
         <para>This command has two required arguments: the server machine name (identified by the <emphasis
@@ -218,14 +218,14 @@
         switches:</para>
 
         <programlisting>
-   % <emphasis role="bold">bos getdate fs1.example.com ptserver kaserver</emphasis>
+   % <emphasis role="bold">bos getdate fs1.example.com ptserver vlserver</emphasis>
 </programlisting>
 
         <para>Because there are no switches, the <emphasis role="bold">bos</emphasis> command interpreter relies on the order of
         arguments. It assumes that the first element following the operation code, <emphasis role="bold">fs1.example.com</emphasis>, is
         the server machine name, and that the next argument, <emphasis role="bold">ptserver</emphasis>, is a binary file name. Then,
         because the command's second (and last) argument accepts multiple values, the command interpreter correctly interprets
-        <emphasis role="bold">kaserver</emphasis> as an additional value for it.</para>
+        <emphasis role="bold">vlserver</emphasis> as an additional value for it.</para>
 
         <para>On the other hand, the following is not acceptable because it violates the first two conditions in <link
         linkend="HDRNOSWITCH">Conditions for Omitting Switches</link>: even though there is only one value per argument, the

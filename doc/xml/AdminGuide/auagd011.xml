@@ -1052,8 +1052,8 @@
           role="bold">root</emphasis>. If the Tape Coordinator is also a server machine, the <emphasis
           role="bold">-localauth</emphasis> flag is used on the <emphasis role="bold">butc</emphasis> command to construct a server
           ticket from the local <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis> file. On non-server machine, the issuer must
-          issue the <emphasis role="bold">klog</emphasis> command to authenticate as an AFS administrator while logged in as
-          <emphasis role="bold">root</emphasis>.</para>
+          issue the <emphasis role="bold">kinit</emphasis> and <emphasis role="bold">aklog</emphasis> commands to authenticate as
+          an AFS administrator while logged in as <emphasis role="bold">root</emphasis>.</para>
         </listitem>
 
         <listitem>
