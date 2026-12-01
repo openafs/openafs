@@ -56,10 +56,12 @@
     <orderedlist>
       <listitem><para>Log into the NFS client machine using your NFS username.</para></listitem>
       <listitem><para>
-        Issue the <emphasis role="bold">klog</emphasis> command. For complete instructions, see
+        Issue the <emphasis role="bold">kinit</emphasis> and <emphasis role="bold">aklog</emphasis> commands. For
+        complete instructions, see
         <link linkend="HDRWQ29">To Authenticate with AFS</link>.
 <programlisting>
-   % <emphasis role="bold">klog -setpag</emphasis>
+   % <emphasis role="bold">kinit</emphasis>
+   % <emphasis role="bold">aklog</emphasis>
 </programlisting>
       </para></listitem>
     </orderedlist>
@@ -76,10 +78,12 @@
 <programlisting>
    % <emphasis role="bold">tokens</emphasis>
 </programlisting>
-        If you do not have tokens, issue the <emphasis role="bold">klog</emphasis> command, which is described fully in
+        If you do not have tokens, issue the <emphasis role="bold">kinit</emphasis> and
+        <emphasis role="bold">aklog</emphasis> commands, which are described fully in
         <link linkend="HDRWQ29">To Authenticate with AFS</link>.
 <programlisting>
-   % <emphasis role="bold">klog -setpag</emphasis>
+   % <emphasis role="bold">kinit</emphasis>
+   % <emphasis role="bold">aklog</emphasis>
 </programlisting>
       </para></listitem>
       <listitem id="LINFS-KNFS"><para>
@@ -159,7 +163,8 @@
     </itemizedlist>
     </sect2><sect2 id="Header_165"><title>NFS/AFS Translator Reboots</title>
     <para>If you have authenticated to AFS and your translator machine reboots, you must issue the
-    <emphasis role="bold">klog</emphasis> command (and <emphasis role="bold">knfs</emphasis> command, if appropriate)
+    <emphasis role="bold">kinit</emphasis> and <emphasis role="bold">aklog</emphasis> commands (and
+    <emphasis role="bold">knfs</emphasis> command, if appropriate)
     to reauthenticate. If you used the <emphasis role="bold">knfs</emphasis> command's
     <emphasis role="bold">-sysname</emphasis> argument to define your NFS client machine's system name, use it
     again.</para>
