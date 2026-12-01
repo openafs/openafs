@@ -99,14 +99,16 @@
             is a supported system type (one for which AFS binaries are available): <itemizedlist>
                 <listitem>
                   <para>If AFS binaries are available for the NFS client machine, NFS users can issue the <emphasis
-                  role="bold">klog</emphasis> command on the NFS client machine. They can access the filespace and issue AFS
+                  role="bold">kinit</emphasis> and <emphasis role="bold">aklog</emphasis> commands on the NFS client machine. They
+                  can access the filespace and issue AFS
                   commands to the same extent as authenticated users working on AFS client machines.</para>
                 </listitem>
 
                 <listitem>
                   <para>If AFS binaries are not available for the NFS client machine, NFS users must establish a connection with the
                   translator machine (using the <emphasis role="bold">telnet</emphasis> utility, for example) and then issue the
-                  <emphasis role="bold">klog</emphasis> and <emphasis role="bold">knfs</emphasis> commands on the translator machine
+                  <emphasis role="bold">kinit</emphasis>, <emphasis role="bold">aklog</emphasis>, and <emphasis
+                  role="bold">knfs</emphasis> commands on the translator machine
                   to make its Cache Manager use the tokens correctly while users work on the NFS client. They can access the AFS
                   filespace as authenticated users, but cannot issue AFS commands. For instructions, see <link
                   linkend="HDRWQ612">Authenticating on Unsupported NFS Client Machines</link>.</para>
@@ -137,7 +139,7 @@
         <para>The AFSSERVER variable designates the AFS client machine that performs two functions for NFS clients: <itemizedlist>
             <listitem>
               <para>It acts as the NFS client's <emphasis>remote executor</emphasis> by executing AFS-specific system calls on its
-              behalf, such as those invoked by the <emphasis role="bold">klog</emphasis> and <emphasis role="bold">tokens</emphasis>
+              behalf, such as those invoked by the <emphasis role="bold">aklog</emphasis> and <emphasis role="bold">tokens</emphasis>
               commands and by many commands in the AFS suites.</para>
             </listitem>
 
@@ -409,17 +411,17 @@
 
             <note>
               <para>Turning on UID checking also prevents users on supported NFS clients from using the <emphasis
-              role="bold">klog</emphasis> command to authenticate on the NFS client directly. They must authenticated and use the
+              role="bold">aklog</emphasis> command to authenticate on the NFS client directly. They must authenticated and use the
               <emphasis role="bold">knfs</emphasis> command on the translator machine instead. This is because after the <emphasis
-              role="bold">klog</emphasis> command interpreter obtains the token on the NFS client, it passes it to the Cache
+              role="bold">aklog</emphasis> command interpreter obtains the token on the NFS client, it passes it to the Cache
               Manager's remote executor daemon, which makes the system call that stores the token in a credential structure on the
               translator machine. The remote executor generally runs as the local superuser <emphasis role="bold">root</emphasis>,
               so in most cases its local UID (normally zero) does not match the local UID of the user who issued the <emphasis
-              role="bold">klog</emphasis> command on the NFS client machine.</para>
+              role="bold">aklog</emphasis> command on the NFS client machine.</para>
 
               <para>On the other hand, although using the <emphasis role="bold">knfs</emphasis> command instead of the <emphasis
-              role="bold">klog</emphasis> command is possibly less convenient for users, it eliminates a security exposure: the
-              <emphasis role="bold">klog</emphasis> command interpreter passes the token across the network to the remote executor
+              role="bold">aklog</emphasis> command is possibly less convenient for users, it eliminates a security exposure: the
+              <emphasis role="bold">aklog</emphasis> command interpreter passes the token across the network to the remote executor
               daemon in clear text mode.</para>
             </note>
 
@@ -844,7 +846,7 @@
     functionality, however, they must meet the indicated requirements. <itemizedlist>
         <listitem>
           <para>To access AFS as authenticated users, they must of course authenticate with AFS, which requires an entry in the
-          Protection and Authentication Databases.</para>
+          Protection Database and a Kerberos principal.</para>
         </listitem>
 
         <listitem>
@@ -871,7 +873,8 @@
               </listitem>
 
               <listitem>
-                <para>They must have an entry in the AFS Protection and Authentication Databases, so that they can authenticate if
+                <para>They must have an entry in the AFS Protection Database and a Kerberos principal, so that they can
+                authenticate if
                 the command requires AFS privilege. Other commands instead require assuming the local <emphasis
                 role="bold">root</emphasis> identity on the translator machine; for further discussion, see <link
                 linkend="HDRWQ601">The AFSSERVER Variable</link>.</para>
@@ -891,7 +894,8 @@
 
       <orderedlist>
         <listitem>
-          <para>Create entries for the user in the Protection and Authentication Databases, or create a complete AFS account. See
+          <para>Create an entry for the user in the Protection Database and a Kerberos principal, or create a complete AFS
+          account. See
           the instructions for account creation in <link linkend="HDRWQ449">Creating and Deleting User Accounts with the uss Command
           Suite</link> or <link linkend="HDRWQ491">Administering User Accounts</link>.</para>
         </listitem>
@@ -941,7 +945,8 @@
     client machines of supported system types.</para>
 
     <para>To authenticate on an unsupported system type, establish a connection to the translator machine (using a facility such as
-    <emphasis role="bold">telnet</emphasis>), and issue the <emphasis role="bold">klog</emphasis> command to obtain tokens for all
+    <emphasis role="bold">telnet</emphasis>), and issue the <emphasis role="bold">kinit</emphasis> and <emphasis
+    role="bold">aklog</emphasis> commands to obtain tokens for all
     the cells you wish to contact during the upcoming NFS session. Then issue the <emphasis role="bold">knfs</emphasis> command,
     which stores the tokens in a credential structure associated with your NFS session. The Cache Manager uses the tokens when
     performing AFS access requests that originate from your NFS session.</para>
@@ -955,7 +960,7 @@
     <emphasis role="bold">-id</emphasis> argument). Enforcing matching UIDs prevents someone else from placing their tokens in your
     credential structure, either accidentally or on purpose. However, it means that your cell's administrators must set your local
     UID on the NFS client to match your local UID on the translator machine. It also makes it impossible to authenticate by issuing
-    the <emphasis role="bold">klog</emphasis> command on supported NFS clients, meaning that all NFS users must use the <emphasis
+    the <emphasis role="bold">aklog</emphasis> command on supported NFS clients, meaning that all NFS users must use the <emphasis
     role="bold">knfs</emphasis> command. See <link linkend="HDRWQ604">Controlling Optional Translator Features</link>.</para>
 
     <para>After issuing the <emphasis role="bold">knfs</emphasis> command, you can begin working on the NFS client with
@@ -972,7 +977,7 @@
     this argument enables the remote executor daemon to access the AFS binaries appropriate for your NFS client machine even if its
     system type differs from the translator machine's.</para>
 
-    <para>If you do not issue the <emphasis role="bold">knfs</emphasis> command (or the <emphasis role="bold">klog</emphasis>
+    <para>If you do not issue the <emphasis role="bold">knfs</emphasis> command (or the <emphasis role="bold">aklog</emphasis>
     command on the NFS client machine itself, if it is a supported system type), then you are not authenticated with AFS. For a
     description of unauthenticated access, see <link linkend="HDRWQ599">Enabling Unauthenticated or Authenticated AFS Access</link>.
     <indexterm>
@@ -994,7 +999,8 @@
 
         <listitem>
           <para>Obtain tokens for every cell you wish to access while working on the NFS client. AFS-modified login utilities
-          acquire a token for the translator machine's local cell by default; use <emphasis role="bold">klog</emphasis> command to
+          acquire a token for the translator machine's local cell by default; use the <emphasis role="bold">aklog</emphasis>
+          command to
           obtain tokens for other cells if desired.</para>
         </listitem>
 
