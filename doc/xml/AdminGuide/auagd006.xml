@@ -988,11 +988,7 @@
           <para>Helps system administrators to manage system configuration
           information. The BOS Server provides a simple interface for
           modifying two files that contain information about privileged
-          users and certain special file server machines. It also
-          automates the process of adding and changing <emphasis>server
-          encryption keys</emphasis>, which are important in mutual
-          authentication, if the Authentication Server is still in use,
-          but this function of the BOS Server is deprecated. For more
+          users and certain special file server machines. For more
           details about these configuration files, see <link
           linkend="HDRWQ85">Common Configuration Files in the /usr/afs/etc
           Directory</link>.</para>
@@ -1347,11 +1343,6 @@
         <secondary>description</secondary>
       </indexterm>
       <indexterm>
-        <primary>Authentication Server</primary>
-        <secondary>description</secondary>
-        <seealso>Kerberos KDC</seealso>
-      </indexterm>
-      <indexterm>
         <primary>Active Directory</primary>
         <secondary>Kerberos KDC</secondary>
       </indexterm>
@@ -1389,10 +1380,8 @@
       <para>The Kerberos KDC is a required service, but does not come with
       OpenAFS. One Kerberos KDC may provide authentication services for
       multiple AFS cells. Each AFS cell must be associated with a Kerberos
-      realm with one or more Kerberos KDCs supporting version 4 or 5 of
-      the Kerberos protocol. Kerberos version 4 is not secure and is
-      supported only for backwards compatibility; Kerberos 5 should be
-      used for any new installation.</para>
+      realm with one or more Kerberos KDCs supporting version 5 of
+      the Kerberos protocol.</para>
 
       <para>A Kerberos KDC maintains a database in which it stores
       encryption keys for users and for services, including the AFS server

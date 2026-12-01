@@ -137,19 +137,19 @@
           role="bold">/usr/afs/local/BosConfig</emphasis> file. The name can differ from machine to machine, but it is easiest to
           maintain the cell if you assign the same name on all machines. The <emphasis>OpenAFS Quick Beginnings</emphasis> and the
           reference page for the <emphasis role="bold">bos create</emphasis> command list the conventional names. Examples are
-          <emphasis role="bold">bosserver</emphasis>, <emphasis role="bold">kaserver</emphasis>, and <emphasis
+          <emphasis role="bold">bosserver</emphasis>, <emphasis role="bold">ptserver</emphasis>, and <emphasis
           role="bold">vlserver</emphasis>.</para>
         </listitem>
 
         <listitem>
           <para>The process listing produced by the standard <emphasis role="bold">ps</emphasis> command generally matches the
           process's binary file. Examples of process binary files are <emphasis role="bold">/usr/afs/bin/bosserver</emphasis>,
-          <emphasis role="bold">/usr/afs/bin/kaserver</emphasis>, and <emphasis role="bold">/usr/afs/bin/vlserver</emphasis>.</para>
+          <emphasis role="bold">/usr/afs/bin/ptserver</emphasis>, and <emphasis role="bold">/usr/afs/bin/vlserver</emphasis>.</para>
         </listitem>
 
         <listitem>
           <para>In most contexts, including most references in the documentation, a process is referred to as (for example) the
-          <emphasis role="bold">Basic OverSeer (BOS) Server</emphasis>, the <emphasis role="bold">Authentication Server</emphasis>,
+          <emphasis role="bold">Basic OverSeer (BOS) Server</emphasis>, the <emphasis role="bold">Protection Server</emphasis>,
           or the <emphasis role="bold">Volume Location Server</emphasis>.</para>
         </listitem>
       </itemizedlist></para>
@@ -439,67 +439,6 @@
 
         <secondary>Salvager</secondary>
       </indexterm>
-    </sect2>
-
-    <sect2 id="HDRWQ149">
-      <title>The kaserver Process: the Authentication Server</title>
-
-      <indexterm>
-        <primary>Authentication Server</primary>
-
-        <secondary>as kaserver process</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>server process</primary>
-
-        <secondary>kaserver</secondary>
-      </indexterm>
-
-      <para>The <emphasis role="bold">kaserver</emphasis> process, which runs on database server machines, is the Authentication
-      Server responsible for several aspects of AFS security. It verifies AFS user identity by requiring a password. It maintains
-      all AFS server encryption keys and user passwords in the Authentication Database. The Authentication Server's Ticket Granting
-      Service (TGS) module creates the shared secrets that AFS client and server processes use when establishing secure
-      connections.</para>
-
-      <para>The process appears as <computeroutput>kaserver</computeroutput> in the <emphasis role="bold">bos status</emphasis>
-      command's output, if the conventional name is assigned. The <emphasis role="bold">ka</emphasis> string stands for
-      <emphasis>Kerberos Authentication</emphasis>, reflecting the fact that AFS's authentication protocols are based on Kerberos,
-      which was originally developed at the Massachusetts Institute of Technology's Project Athena.</para>
-
-      <para>It appears in the <emphasis role="bold">ps</emphasis> command's output as
-      <computeroutput>/usr/afs/bin/kaserver</computeroutput>.</para>
-
-      <indexterm>
-        <primary>Authentication Server</primary>
-
-        <secondary>when to contact</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>contacting processes</primary>
-
-        <secondary>Authentication Server</secondary>
-      </indexterm>
-
-      <para>As a system administrator, you contact the Authentication Server when you issue <emphasis role="bold">kas</emphasis>
-      commands to perform the following kinds of tasks. <itemizedlist>
-          <listitem>
-            <para>Setting a user's password. Users normally change their own passwords, so you probably perform this task only
-            creating a new user account as described in <link linkend="HDRWQ502">Creating AFS User Accounts</link> and <link
-            linkend="HDRWQ516">Changing AFS Passwords</link>.</para>
-          </listitem>
-
-          <listitem>
-            <para>Setting the AFS server encryption key in the Authentication Database, which the TGS uses to seal server tickets;
-            see <link linkend="HDRWQ355">Managing Server Encryption Keys</link>.</para>
-          </listitem>
-
-          <listitem>
-            <para>Granting or revoking system administrator privileges with respect to the Authentication Server as described in
-            <link linkend="HDRWQ589">Granting Privilege for kas Commands: the ADMIN Flag</link>.</para>
-          </listitem>
-        </itemizedlist></para>
     </sect2>
 
     <sect2 id="HDRWQ150">
@@ -920,12 +859,6 @@
       </indexterm>
 
       <indexterm>
-        <primary>Authentication Server</primary>
-
-        <secondary>about starting and stopping</secondary>
-      </indexterm>
-
-      <indexterm>
         <primary>Protection Server</primary>
 
         <secondary>about starting and stopping</secondary>
@@ -955,13 +888,13 @@
         <secondary>database server process, about</secondary>
       </indexterm>
 
-      <para>When you start or stop a database server process (Authentication Server, Backup Server, Protection Server, or Volume
+      <para>When you start or stop a database server process (Backup Server, Protection Server, or Volume
       Location Server) for more than a short time, you must follow the instructions in the <emphasis>OpenAFS Quick
       Beginnings</emphasis> for installing or removing a database server machine. Here is a summary of the tasks you must perform to
       preserve correct AFS functioning. <itemizedlist>
           <listitem>
-            <para>Start or stop all four database server processes on that machine. All AFS server processes and the Cache Manager
-            processes expect all four database server processes to be running on each machine listed in the <emphasis
+            <para>Start or stop all three database server processes on that machine. All AFS server processes and the Cache Manager
+            processes expect all three database server processes to be running on each machine listed in the <emphasis
             role="bold">CellServDB</emphasis> file. There is no way to indicate in the file that a machine is running only some of
             the database server processes.</para>
           </listitem>
@@ -1179,7 +1112,6 @@
 
       <programlisting>
    % <emphasis role="bold">bos status fs3.example.com</emphasis>
-   Instance kaserver, currently running normally.
    Instance ptserver, currently running normally.
    Instance vlserver, has core file, currently running normally.
    Instance buserver, currently running normally.
@@ -1508,10 +1440,6 @@
                       <listitem>
                         <para><emphasis role="bold">fs</emphasis> for the process that combines the File Server, Volume Server, and
                         Salvager</para>
-                      </listitem>
-
-                      <listitem>
-                        <para><emphasis role="bold">kaserver</emphasis> for the Authentication Server</para>
                       </listitem>
 
                       <listitem>
@@ -2831,18 +2759,6 @@
     </indexterm>
 
     <indexterm>
-      <primary>AuthLog file</primary>
-
-      <secondary>displaying</secondary>
-    </indexterm>
-
-    <indexterm>
-      <primary>Authentication Server</primary>
-
-      <secondary>displaying log file</secondary>
-    </indexterm>
-
-    <indexterm>
       <primary>Backup Server</primary>
 
       <secondary>displaying log file</secondary>
@@ -2937,10 +2853,6 @@
                 <listitem>
                   <para>Names the log file to be displayed. Provide one of the following file names to display the indicated log
                   file from the <emphasis role="bold">/usr/afs/logs</emphasis> directory. <itemizedlist>
-                      <listitem>
-                        <para><emphasis role="bold">AuthLog</emphasis> for the Authentication Server log file</para>
-                      </listitem>
-
                       <listitem>
                         <para><emphasis role="bold">BackupLog</emphasis> for the Backup Server log file</para>
                       </listitem>
