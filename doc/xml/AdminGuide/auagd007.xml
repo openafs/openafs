@@ -2167,9 +2167,9 @@
 
         <listitem>
           <para>A <emphasis>database server machine</emphasis> runs the
-          four database server processes that maintain AFS's replicated
-          administrative databases: the Authentication, Backup,
-          Protection, and Volume Location (VL) Server processes.</para>
+          three database server processes that maintain AFS's replicated
+          administrative databases: the Backup, Protection, and Volume
+          Location (VL) Server processes.</para>
         </listitem>
 
         <listitem>
@@ -2226,12 +2226,6 @@
             directory that it has not previously accessed, it must look up
             the file's location in the Volume Location Database
             (VLDB).</para>
-          </listitem>
-
-          <listitem>
-            <para>Every time a user obtains an AFS token from the
-            Authentication Server, the server looks up the user's password
-            in the Authentication Database.</para>
           </listitem>
 
           <listitem>
@@ -2736,7 +2730,7 @@
         </listitem>
 
         <listitem>
-          <para>An Authentication Database entry</para>
+          <para>A Kerberos principal</para>
         </listitem>
 
         <listitem>
@@ -2875,9 +2869,9 @@
         usernames. It is best to keep usernames short, both because many
         utilities and applications can handle usernames of no more than
         eight characters and because by convention many components of and
-        AFS account incorporate the name. These include the entries in the
-        Protection and Authentication Databases, the volume, and the mount
-        point. Depending on your electronic mail delivery system, the
+        AFS account incorporate the name. These include the Kerberos
+        principal, the entry in the Protection Database, the volume, and
+        the mount point. Depending on your electronic mail delivery system, the
         username can become part of the user's mailing address. The
         username is also the string that the user types when logging in to
         a client machine.</para>
@@ -3211,8 +3205,7 @@
             <para>The <emphasis role="bold">/usr/afsws/bin</emphasis>
             path, which conventionally includes programs like <emphasis
             role="bold">fs</emphasis>, <emphasis
-            role="bold">klog</emphasis>, <emphasis
-            role="bold">kpasswd</emphasis>, <emphasis
+            role="bold">aklog</emphasis>, <emphasis
             role="bold">pts</emphasis>, <emphasis
             role="bold">tokens</emphasis>, and <emphasis
             role="bold">unlog</emphasis></para>
@@ -3224,41 +3217,11 @@
             AFS command suites that require privilege (the <emphasis
             role="bold">backup</emphasis>, <emphasis
             role="bold">butc</emphasis>, <emphasis
-            role="bold">kas</emphasis>, <emphasis
             role="bold">uss</emphasis>, <emphasis
             role="bold">vos</emphasis> commands), and others.</para>
           </listitem>
       </itemizedlist>
       </para>
-
-      <para>If you are not using an AFS-modified login utility, it can be
-      helpful to users to invoke the <emphasis role="bold">klog</emphasis>
-      command in their <emphasis role="bold">.login</emphasis> file so
-      that they obtain AFS tokens as part of logging in. In the following
-      example command sequence, the first line echoes the string
-      <computeroutput>klog</computeroutput> to the standard output stream,
-      so that the user understands the purpose of the
-      <computeroutput>Password:</computeroutput> prompt that appears when
-      the second line is executed. The <emphasis
-      role="bold">-setpag</emphasis> flag associates the new tokens with a
-      process authentication group (PAG), which is discussed further in
-      <link linkend="HDRWQ64">Identifying AFS Tokens by PAG</link>.</para>
-
-<programlisting>
-    echo -n "klog " klog -setpag
-</programlisting>
-
-      <para>The following sequence of commands has a similar effect,
-      except that the <emphasis role="bold">pagsh</emphasis> command forks
-      a new shell with which the PAG and tokens are associated.</para>
-
-<programlisting>
-    pagsh echo -n "klog " klog
-</programlisting>
-
-      <para>If you use an AFS-modified login utility, this sequence is not
-      necessary, because such utilities both log a user in locally and
-      obtain AFS tokens.</para>
 
       <indexterm>
         <primary>group</primary>
@@ -3506,8 +3469,9 @@
     system type's login utility to authenticate users with AFS and log
     them into the local file system in one step. If you do not configure
     an AFS-modified login utility on a client machine, its users must
-    issue the <emphasis role="bold">klog</emphasis> command to
-    authenticate with AFS after logging in.</para>
+    issue the <emphasis role="bold">kinit</emphasis> and <emphasis
+    role="bold">aklog</emphasis> commands to authenticate with AFS after
+    logging in.</para>
 
     <note>
       <para>The AFS-modified libraries do not necessarily support all
@@ -3528,27 +3492,15 @@
     </indexterm>
 
     <indexterm>
-      <primary>commands</primary>
-
-      <secondary>klog with -setpag flag</secondary>
-    </indexterm>
-
-    <indexterm>
-      <primary>klog command</primary>
-
-      <secondary>with -setpag flag</secondary>
-    </indexterm>
-
-    <indexterm>
       <primary>PAG</primary>
 
-      <secondary>creating with klog or pagsh command</secondary>
+      <secondary>creating with pagsh command</secondary>
     </indexterm>
 
     <indexterm>
       <primary>creating</primary>
 
-      <secondary>PAG with klog or pagsh command</secondary>
+      <secondary>PAG with pagsh command</secondary>
     </indexterm>
 
     <indexterm>
@@ -3607,7 +3559,7 @@
       <para>Once a user has a PAG, any new tokens the user obtains are
       associated with the PAG. The PAG expires two hours after any
       associated tokens expire or are discarded. If the user issues the
-      <emphasis role="bold">klog</emphasis> command before the PAG
+      <emphasis role="bold">aklog</emphasis> command before the PAG
       expires, the new token is associated with the existing PAG (the PAG
       is said to be recycled in this case).</para>
 
@@ -3615,15 +3567,13 @@
       described in the following section. If you use a standard login
       utility, your users must issue the <emphasis
       role="bold">pagsh</emphasis> command before the <emphasis
-      role="bold">klog</emphasis> command, or include the latter command's
-      <emphasis role="bold">-setpag</emphasis> flag. For instructions, see
+      role="bold">kinit</emphasis> and <emphasis
+      role="bold">aklog</emphasis> commands. For instructions, see
       <link linkend="HDRWQ69">Using Two-Step Login and
       Authentication</link>.</para>
 
-      <para>Users can also use either command at any time to create a new
-      PAG. The difference between the two commands is that the <emphasis
-      role="bold">klog</emphasis> command replaces the PAG associated with
-      the current command shell and tokens. The <emphasis
+      <para>Users can also use the <emphasis role="bold">pagsh</emphasis>
+      command at any time to create a new PAG. The <emphasis
       role="bold">pagsh</emphasis> command initializes a new command shell
       before creating a new PAG. If the user already had a PAG, any
       running processes or jobs continue to use the tokens associated with
@@ -3678,8 +3628,7 @@
             <para>The utility converts the password
             provided by the user into an encryption key and encrypts a
             packet of data with the key. It sends the packet to the AFS
-            authentication service (the AFS Authentication Server in the
-            conventional configuration).</para>
+            authentication service (the Kerberos KDC).</para>
           </listitem>
 
           <listitem>
@@ -3822,24 +3771,14 @@
 
           <listitem>
             <para>They must issue the <emphasis
-            role="bold">klog</emphasis> command to authenticate with the
-            AFS authentication service, including its <emphasis
-            role="bold">-setpag</emphasis> flag to associate the new
-            tokens with a process authentication group (PAG).</para>
+            role="bold">pagsh</emphasis> command to create a process
+            authentication group (PAG), and then issue the <emphasis
+            role="bold">kinit</emphasis> and <emphasis
+            role="bold">aklog</emphasis> commands to authenticate with the
+            Kerberos KDC and obtain an AFS token.</para>
           </listitem>
       </orderedlist>
       </para>
-
-      <para>As mentioned in <link linkend="HDRWQ60">Creating Standard
-      Files in New AFS Accounts</link>, you can invoke the <emphasis
-      role="bold">klog -setpag</emphasis> command in a user's <emphasis
-      role="bold">.login</emphasis> file (or equivalent) so that the user
-      does not have to remember to issue the command after logging in. The
-      user still must type a password twice, once at the prompt generated
-      by the login utility and once at the <emphasis
-      role="bold">klog</emphasis> command's prompt. This implies that the
-      two passwords can differ, but it is less confusing if they do
-      not.</para>
 
       <para>Another effect of not using an AFS-modified login utility is
       that the AFS servers recognize the standard <emphasis
@@ -3888,11 +3827,11 @@
       <indexterm>
         <primary>commands</primary>
 
-        <secondary>klog</secondary>
+        <secondary>aklog</secondary>
       </indexterm>
 
       <indexterm>
-        <primary>klog command</primary>
+        <primary>aklog command</primary>
       </indexterm>
 
       <indexterm>
@@ -3918,7 +3857,7 @@
       <indexterm>
         <primary>authenticated identity</primary>
 
-        <secondary>acquiring with klog command</secondary>
+        <secondary>acquiring with aklog command</secondary>
       </indexterm>
 
       <indexterm>
@@ -3948,20 +3887,14 @@
       <title>Obtaining, Displaying, and Discarding Tokens</title>
 
       <para>Once logged in, a user can obtain a token at any time with the
-      <emphasis role="bold">klog</emphasis> command. If a valid token
+      <emphasis role="bold">aklog</emphasis> command. If a valid token
       already exists, the new one overwrites it. If a PAG already exists,
       the new token is associated with it.</para>
 
-      <para>By default, the <emphasis role="bold">klog</emphasis> command
-      authenticates the issuer using the identity currently logged in to
-      the local file system. To authenticate as a different identity, use
-      the <emphasis role="bold">-principal</emphasis> argument. To obtain
-      a token for a foreign cell, use the <emphasis
-      role="bold">-cell</emphasis> argument (it can be combined with the
-      <emphasis role="bold">-principal</emphasis> argument). See the
-      OpenAFS User Guide and the entry for the <emphasis
-      role="bold">klog</emphasis> command in the OpenAFS Administration
-      Reference.</para>
+      <para>To obtain a token for a foreign cell, use the <emphasis
+      role="bold">-cell</emphasis> argument. See the OpenAFS User Guide
+      and the entry for the <emphasis role="bold">aklog</emphasis> command
+      in the OpenAFS Administration Reference.</para>
 
       <para>To discard either all tokens or the token for a particular
       cell, issue the <emphasis role="bold">unlog</emphasis> command. The
@@ -4006,22 +3939,6 @@
    User's (AFS ID 22) tokens for afs@example.net  [&gt;&gt;Expired&lt;&lt;]
        --End of list--
 </programlisting>
-
-      <para>The Kerberos version of the <emphasis
-      role="bold">tokens</emphasis> command (the <emphasis
-      role="bold">tokens.krb</emphasis> command), also reports information
-      on the ticket-granting ticket, including the ticket's owner, the
-      ticket-granting service, and the expiration date, as in the
-      following example. Also see <link linkend="HDRWQ70">Support for
-      Kerberos Authentication</link>.</para>
-
-<programlisting>
-   % <emphasis role="bold">tokens.krb</emphasis>
-   Tokens held by the Cache Manager:
-   User's (AFS ID 1000) tokens for afs@example.com [Expires Jun  2 10:00]
-   User smith's tokens for krbtgt.EXAMPLE.COM@example.com [Expires Jun  2 10:00]
-     --End of list--
-</programlisting>
     </sect2>
 
     <sect2 id="Header_82">
@@ -4033,53 +3950,13 @@
         <secondary>setting default lifetimes for users</secondary>
       </indexterm>
 
-      <para>The maximum lifetime of a user token is the smallest of the
-      ticket lifetimes recorded in the following three Authentication
-      Database entries. The <emphasis role="bold">kas examine</emphasis>
-      command reports the lifetime as <computeroutput>Max ticket
-      lifetime</computeroutput>. Administrators who have the
-      <computeroutput>ADMIN</computeroutput> flag on their Authentication
-      Database entry can use the <emphasis
-      role="bold">-lifetime</emphasis> argument to the <emphasis
-      role="bold">kas setfields</emphasis> command to set an entry's
-      ticket lifetime.
-      <itemizedlist>
-          <listitem>
-            <para>The <emphasis role="bold">afs</emphasis> entry, which
-            corresponds to the AFS server processes. The default is 100
-            hours.</para>
-          </listitem>
-
-          <listitem>
-            <para>The <emphasis role="bold">krbtgt</emphasis>.cellname
-            entry, which corresponds to the ticket-granting ticket used
-            internally in generating the token. The default is 720 hours
-            (30 days).</para>
-          </listitem>
-
-          <listitem>
-            <para>The entry for the user of the AFS-modified login utility
-            or issuer of the <emphasis role="bold">klog</emphasis>
-            command. The default is 25 hours for user entries created
-            using the AFS 3.1 or later version of the Authentication
-            Server, and 100 hours for user entries created using the AFS
-            3.0 version of the Authentication Server. A user can use the
-            <emphasis role="bold">kas examine</emphasis> command to
-            display his or her own Authentication Database entry.</para>
-          </listitem>
-      </itemizedlist>
-      </para>
-
-      <note>
-        <para>An AFS-modified login utility always grants a token with a
-        lifetime calculated from the previously described three
-        values. When issuing the <emphasis role="bold">klog</emphasis>
-        command, a user can request a lifetime shorter than the default by
-        using the <emphasis role="bold">-lifetime</emphasis> argument. For
-        further information, see the OpenAFS User Guide and the <emphasis
-        role="bold">klog</emphasis> reference page in the OpenAFS
-        Administration Reference.</para>
-      </note>
+      <para>The lifetime of a user token is the lifetime of the Kerberos
+      service ticket for the AFS service principal. The Kerberos KDC
+      limits the ticket lifetime according to the maximum ticket lifetimes
+      of the user's principal, the AFS service principal, and the
+      ticket-granting ticket. To change the default token lifetime, change
+      these settings in the Kerberos KDC. See the documentation for your
+      Kerberos implementation.</para>
     </sect2>
 
     <sect2 id="Header_83">
@@ -4101,36 +3978,15 @@
         <secondary>kpasswd</secondary>
       </indexterm>
 
-      <indexterm>
-        <primary>kas commands</primary>
-
-        <secondary>setpassword</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>kas setpassword</secondary>
-      </indexterm>
-
-      <para>Regular AFS users can change their own passwords by using
-      either the <emphasis role="bold">kpasswd</emphasis> or <emphasis
-      role="bold">kas setpassword</emphasis> command. The commands prompt
-      for the current password and then twice for the new password, to
-      screen out typing errors.</para>
-
-      <para>Administrators who have the
-      <computeroutput>ADMIN</computeroutput> flag on their Authentication
-      Database entries can change any user's password, either by using the
-      <emphasis role="bold">kpasswd</emphasis> command (which requires
-      knowing the current password) or the <emphasis role="bold">kas
-      setpassword</emphasis> command.</para>
+      <para>Users change their passwords with the Kerberos password
+      changing tools, such as the <emphasis role="bold">kpasswd</emphasis>
+      command. Administrators can change any user's password with the
+      Kerberos administration tools. See the documentation for your
+      Kerberos implementation.</para>
 
       <para>If your cell does not use an AFS-modified login utility,
       remember also to change the local password, using the operating
-      system's password-changing command. For more instructions on
-      changing passwords, see <link linkend="HDRWQ516">Changing AFS
-      Passwords</link>.</para>
+      system's password-changing command.</para>
     </sect2>
 
     <sect2 id="Header_84">
@@ -4138,208 +3994,13 @@
       Attempts</title>
 
       <para>You can help to make your cell more secure by imposing
-      restrictions on user passwords and authentication attempts. To
-      impose the restrictions as you create an account, use the <emphasis
-      role="bold">A</emphasis> instruction in the <emphasis
-      role="bold">uss</emphasis> template file as described in <link
-      linkend="HDRWQ478">Increasing Account Security with the A
-      Instruction</link>. To set or change the values on an existing
-      account, use the <emphasis role="bold">kas setfields</emphasis>
-      command as described in <link linkend="HDRWQ515">Improving Password
-      and Authentication Security</link>.</para>
-
-      <indexterm>
-        <primary>password</primary>
-
-        <secondary>expiration</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>password</primary>
-
-        <secondary>lifetime</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>kas commands</primary>
-
-        <secondary>setfields</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>kas setfields</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>Authentication Database</primary>
-
-        <secondary>password lifetime, setting</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>password</primary>
-
-        <secondary>restricting reuse</secondary>
-      </indexterm>
-
-      <para>By default, AFS passwords never expire. Limiting password
-      lifetime can help improve security by decreasing the time the
-      password is subject to cracking attempts. You can choose an lifetime
-      from 1 to 254 days after the password was last changed.  It
-      automatically applies to each new password as it is set. When the
-      user changes passwords, you can also insist that the new password is
-      not similar to any of the 20 passwords previously used.</para>
-
-      <indexterm>
-        <primary>password</primary>
-
-        <secondary>consequences of multiple failed authentication
-        attempts</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>kas commands</primary>
-
-        <secondary>setfields</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>kas setfields</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>authentication</primary>
-
-        <secondary>consequences of multiple failures</secondary>
-      </indexterm>
-
-      <para>Unscrupulous users can try to gain access to your AFS cell by
-      guessing an authorized user's password. To protect against this type
-      of attack, you can limit the number of times that a user can
-      consecutively fail to provide the correct password.  When the limit
-      is exceeded, the authentication service refuses further
-      authentication attempts for a specified period of time (the lockout
-      time). To reenable authentication attempts before the lockout time
-      expires, an administrator must issue the <emphasis role="bold">kas
-      unlock</emphasis> command.</para>
-
-      <indexterm>
-        <primary>password</primary>
-
-        <secondary>checking quality of</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>kpasswd command</primary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>kpasswd</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>kas commands</primary>
-
-        <secondary>setpassword</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>kpwvalid program</primary>
-      </indexterm>
-
-      <para>In addition to settings on user's authentication accounts, you
-      can improve security by automatically checking the quality of new
-      user passwords. The <emphasis role="bold">kpasswd</emphasis> and
-      <emphasis role="bold">kas setpassword</emphasis> commands pass the
-      proposed password to a program or script called <emphasis
-      role="bold">kpwvalid</emphasis>, if it exists. The <emphasis
-      role="bold">kpwvalid</emphasis> performs quality checks and returns
-      a code to indicate whether the password is acceptable. You can
-      create your own program or modified the sample program included in
-      the AFS distribution. See the <emphasis
-      role="bold">kpwvalid</emphasis> reference page in the OpenAFS
-      Administration Reference.</para>
-
-      <para>There are several types of quality checks that can improve
-      password quality.
-      <itemizedlist>
-          <listitem>
-            <para>The password is a minimum length</para>
-          </listitem>
-
-          <listitem>
-            <para>The password is not a word</para>
-          </listitem>
-
-          <listitem>
-            <para>The password contains both numbers and letters</para>
-          </listitem>
-      </itemizedlist>
-      </para>
+      restrictions on user passwords and authentication attempts, such as
+      password lifetimes, password quality checks, and limits on the number
+      of failed authentication attempts. These restrictions are features
+      of the Kerberos KDC. See the documentation for your Kerberos
+      implementation.</para>
     </sect2>
-
-    <sect2 id="HDRWQ70">
-      <title>Support for Kerberos Authentication</title>
-
-      <indexterm>
-        <primary>Kerberos</primary>
-
-        <secondary>support for in AFS</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>klog.krb</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>pagsh.krb</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>tokens.krb</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>klog.krb command</primary>
-      </indexterm>
-
-      <indexterm>
-        <primary>pagsh.krb command</primary>
-      </indexterm>
-
-      <indexterm>
-        <primary>tokens.krb command</primary>
-      </indexterm>
-
-      <para>If your site is using standard Kerberos authentication rather
-      than the AFS Authentication Server, use the modified versions of the
-      <emphasis role="bold">klog</emphasis>, <emphasis
-      role="bold">pagsh</emphasis>, and <emphasis
-      role="bold">tokens</emphasis> commands that support Kerberos
-      authentication. The binaries for the modified version of these
-      commands have the same name as the standard binaries with the
-      addition of a <emphasis role="bold">.krb</emphasis>
-      extension.</para>
-
-      <para>Use either the Kerberos version or the standard command
-      throughout the cell; do not mix the two versions. AFS Product
-      Support can provide instructions on installing the Kerberos version
-      of these four commands. For information on the differences between
-      the two versions of these commands, see the OpenAFS Administration
-      Reference.</para>
-    </sect2> </sect1>
+  </sect1>
 
   <sect1 id="HDRWQ71">
     <title>Security and Authorization in AFS</title>
@@ -4450,7 +4111,7 @@
       </formalpara>
 
       <para>The following AFS commands encrypt data because they involve
-      server encryption keys and passwords:
+      server encryption keys:
       <itemizedlist>
           <listitem>
             <para>The <emphasis role="bold">bos addkey</emphasis> command,
@@ -4463,16 +4124,6 @@
             command, which lists the server encryption keys from the
             <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis>
             file</para>
-          </listitem>
-
-          <listitem>
-            <para>The <emphasis role="bold">kpasswd</emphasis> command,
-            which changes a password in the Authentication Database</para>
-          </listitem>
-
-          <listitem>
-            <para>Most commands in the <emphasis
-            role="bold">kas</emphasis> command suite</para>
           </listitem>
       </itemizedlist>
       </para>
@@ -4574,9 +4225,9 @@
         <para>
           <itemizedlist>
             <listitem>
-              <para>Use an AFS-modified login utility, or include the
-              <emphasis role="bold">-setpag</emphasis> flag to the
-              <emphasis role="bold">klog</emphasis> command, to associate
+              <para>Use an AFS-modified login utility, or issue the
+              <emphasis role="bold">pagsh</emphasis> command before
+              obtaining tokens, to associate
               the credential structure that houses tokens with a PAG
               rather than a UNIX UID. This prevents users from inheriting
               someone else's tokens by assuming their UNIX identity. For
