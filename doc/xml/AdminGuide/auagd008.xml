@@ -175,13 +175,6 @@
           </row>
 
           <row>
-            <entry>Prevent authentication for kas commands</entry>
-
-            <entry>Include <emphasis role="bold">-noauth</emphasis> flag on some commands or issue <emphasis
-            role="bold">noauthentication</emphasis> while in interactive mode</entry>
-          </row>
-
-          <row>
             <entry>Display all VLDB server entries</entry>
 
             <entry><emphasis role="bold">vos listaddrs</emphasis></entry>
@@ -251,9 +244,8 @@
       issue commands during recovery from server and machine outages.</para>
 
       <para>The following lists the binary files in the <emphasis role="bold">/usr/afs/bin</emphasis> directory that are directly
-      related to the AFS server processes or command suites. Other binaries (for example, for the <emphasis
-      role="bold">klog</emphasis> command) sometimes appear in this directory on a particular file server machine's disk or in an
-      AFS distribution. <variablelist>
+      related to the AFS server processes or command suites. Other binaries sometimes appear in this directory on a particular
+      file server machine's disk or in an AFS distribution. <variablelist>
           <indexterm>
             <primary>files</primary>
 
@@ -431,73 +423,6 @@
 
             <listitem>
               <para>The binary for the File Server component of the <emphasis role="bold">fs</emphasis> process.</para>
-
-              <indexterm>
-                <primary>files</primary>
-
-                <secondary>kas command binary</secondary>
-              </indexterm>
-
-              <indexterm>
-                <primary>kas commands</primary>
-
-                <secondary>binary in /usr/afs/bin</secondary>
-              </indexterm>
-            </listitem>
-          </varlistentry>
-
-          <varlistentry>
-            <term><emphasis role="bold">kas</emphasis></term>
-
-            <listitem>
-              <para>The command suite for communicating with the Authentication Server (the binary for the Authentication Server is
-              <emphasis role="bold">kaserver</emphasis>).</para>
-
-              <indexterm>
-                <primary>kaserver process</primary>
-
-                <secondary>binary in /usr/afs/bin</secondary>
-              </indexterm>
-
-              <indexterm>
-                <primary>kaserver process</primary>
-
-                <secondary></secondary>
-
-                <see>Authentication Server</see>
-              </indexterm>
-
-              <indexterm>
-                <primary>files</primary>
-
-                <secondary>kaserver binary file</secondary>
-              </indexterm>
-
-              <indexterm>
-                <primary>programs</primary>
-
-                <secondary>kaserver</secondary>
-              </indexterm>
-
-              <indexterm>
-                <primary>processes</primary>
-
-                <secondary>Authentication Server, binary in /usr/afs/bin</secondary>
-              </indexterm>
-
-              <indexterm>
-                <primary>Authentication Server</primary>
-
-                <secondary>binary in /usr/afs/bin</secondary>
-              </indexterm>
-            </listitem>
-          </varlistentry>
-
-          <varlistentry>
-            <term><emphasis role="bold">kaserver</emphasis></term>
-
-            <listitem>
-              <para>The binary for the Authentication Server process.</para>
 
               <indexterm>
                 <primary>files</primary>
@@ -1259,8 +1184,8 @@ procedure, but is no longer needed.  It should not be used.</para>
     <sect2 id="HDRWQ87">
       <title>Replicated Database Files in the /usr/afs/db Directory</title>
 
-      <para>The directory <emphasis role="bold">/usr/afs/db</emphasis> contains two types of files pertaining to the four replicated
-      databases in the cell--the Authentication Database, Backup Database, Protection Database, and Volume Location Database (VLDB):
+      <para>The directory <emphasis role="bold">/usr/afs/db</emphasis> contains two types of files pertaining to the three replicated
+      databases in the cell--the Backup Database, Protection Database, and Volume Location Database (VLDB):
       <itemizedlist>
           <listitem>
             <para>A file that contains each database, with a <emphasis role="bold">.DB0</emphasis> extension.</para>
@@ -1273,9 +1198,9 @@ procedure, but is no longer needed.  It should not be used.</para>
           </listitem>
         </itemizedlist></para>
 
-      <para>Each database server process (Authentication, Backup, Protection, or VL Server) maintains its own database and log
+      <para>Each database server process (Backup, Protection, or VL Server) maintains its own database and log
       files. The database files are in binary format, so you must always access or alter them using commands from the <emphasis
-      role="bold">kas</emphasis> suite (for the Authentication Database), <emphasis role="bold">backup</emphasis> suite (for the
+      role="bold">backup</emphasis> suite (for the
       Backup Database), <emphasis role="bold">pts</emphasis> suite (for the Protection Database), or <emphasis
       role="bold">vos</emphasis> suite (for the VLDB).</para>
 
@@ -1319,42 +1244,6 @@ procedure, but is no longer needed.  It should not be used.</para>
 
             <listitem>
               <para>The Backup Database log file.</para>
-
-              <indexterm>
-                <primary>files</primary>
-
-                <secondary>kaserver.DB0</secondary>
-              </indexterm>
-
-              <indexterm>
-                <primary>kaserver.DB0 file</primary>
-              </indexterm>
-            </listitem>
-          </varlistentry>
-
-          <varlistentry>
-            <term><emphasis role="bold">kaserver.DB0</emphasis></term>
-
-            <listitem>
-              <para>The Authentication Database file.</para>
-
-              <indexterm>
-                <primary>files</primary>
-
-                <secondary>kaserver.DBSYS1</secondary>
-              </indexterm>
-
-              <indexterm>
-                <primary>kaserver.DBSYS1 file</primary>
-              </indexterm>
-            </listitem>
-          </varlistentry>
-
-          <varlistentry>
-            <term><emphasis role="bold">kaserver.DBSYS1</emphasis></term>
-
-            <listitem>
-              <para>The Authentication Database log file.</para>
 
               <indexterm>
                 <primary>files</primary>
@@ -1490,32 +1379,14 @@ procedure, but is no longer needed.  It should not be used.</para>
 
       <para>The directory contains the following files: <variablelist>
           <indexterm>
-            <primary>AuthLog file</primary>
+            <primary>BackupLog file</primary>
           </indexterm>
 
           <indexterm>
             <primary>files</primary>
 
-            <secondary>AuthLog</secondary>
+            <secondary>BackupLog</secondary>
           </indexterm>
-
-          <varlistentry>
-            <term><emphasis role="bold">AuthLog</emphasis></term>
-
-            <listitem>
-              <para>The Authentication Server's log file.</para>
-
-              <indexterm>
-                <primary>BackupLog file</primary>
-              </indexterm>
-
-              <indexterm>
-                <primary>files</primary>
-
-                <secondary>BackupLog</secondary>
-              </indexterm>
-            </listitem>
-          </varlistentry>
 
           <varlistentry>
             <term><emphasis role="bold">BackupLog</emphasis></term>
@@ -1750,8 +1621,8 @@ procedure, but is no longer needed.  It should not be used.</para>
         </listitem>
 
         <listitem>
-          <para>A <emphasis>database server machine</emphasis> runs the four database server processes that maintain AFS's
-          replicated administrative databases: the Authentication, Backup, Protection, and Volume Location (VL) Server
+          <para>A <emphasis>database server machine</emphasis> runs the three database server processes that maintain AFS's
+          replicated administrative databases: the Backup, Protection, and Volume Location (VL) Server
           processes.</para>
         </listitem>
 
@@ -1837,12 +1708,6 @@ procedure, but is no longer needed.  It should not be used.</para>
       </indexterm>
 
       <indexterm>
-        <primary>Authentication Server</primary>
-
-        <secondary>runs on database server machine</secondary>
-      </indexterm>
-
-      <indexterm>
         <primary>Protection Server</primary>
 
         <secondary>runs on database server machine</secondary>
@@ -1858,9 +1723,9 @@ procedure, but is no longer needed.  It should not be used.</para>
     <sect2 id="HDRWQ92">
       <title>Database Server Machines</title>
 
-      <para>A <emphasis>database server machine</emphasis> runs the four processes that maintain the AFS replicated administrative
-      databases: the Authentication Server, Backup Server, Protection Server, and Volume Location (VL) Server, which maintain the
-      Authentication Database, Backup Database, Protection Database, and Volume Location Database (VLDB), respectively. To review
+      <para>A <emphasis>database server machine</emphasis> runs the three processes that maintain the AFS replicated administrative
+      databases: the Backup Server, Protection Server, and Volume Location (VL) Server, which maintain the
+      Backup Database, Protection Database, and Volume Location Database (VLDB), respectively. To review
       the functions of these server processes and their databases, see <link linkend="HDRWQ17">AFS Server Processes and the Cache
       Manager</link>.</para>
 
@@ -1883,10 +1748,6 @@ procedure, but is no longer needed.  It should not be used.</para>
       machine to distribute this file (see <link linkend="HDRWQ94">The System Control Machine</link>).</para>
 
       <para>The following processes define a database server machine: <itemizedlist>
-          <listitem>
-            <para>The Authentication Server (<emphasis role="bold">kaserver</emphasis> process)</para>
-          </listitem>
-
           <listitem>
             <para>The Backup Server (<emphasis role="bold">buserver</emphasis> process)</para>
           </listitem>
@@ -2081,7 +1942,7 @@ procedure, but is no longer needed.  It should not be used.</para>
           that a machine listed in the output of the <emphasis role="bold">bos listhosts</emphasis> command is actually running the
           processes that define it as a database server machine. For complete instructions, see <link linkend="HDRWQ158">Displaying
           Process Status and Information from the BosConfig File</link>. <programlisting>
-   % <emphasis role="bold">bos status</emphasis> &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">buserver kaserver ptserver vlserver</emphasis>
+   % <emphasis role="bold">bos status</emphasis> &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">buserver ptserver vlserver</emphasis>
 </programlisting></para>
 
           <para>If the specified machine is a database server machine, the output from the <emphasis role="bold">bos
@@ -2089,7 +1950,6 @@ procedure, but is no longer needed.  It should not be used.</para>
 
           <programlisting>
    Instance buserver, currently running normally.
-   Instance kaserver, currently running normally.
    Instance ptserver, currently running normally.
    Instance vlserver, currently running normally.
 </programlisting>
@@ -2376,7 +2236,7 @@ procedure, but is no longer needed.  It should not be used.</para>
       <para>Ubik is designed to distribute changes made in an AFS administrative database to all copies as quickly as possible. Only
       one copy of the database, the <emphasis>synchronization site</emphasis>, accepts change requests from clients; the lightweight
       Ubik process running there is the <emphasis>Ubik coordinator</emphasis>. To maintain maximum availability, there is a separate
-      Ubik coordinator for each database, and the synchronization site for each of the four databases can be on a different machine.
+      Ubik coordinator for each database, and the synchronization site for each of the three databases can be on a different machine.
       The synchronization site for a database can also move from machine to machine in response to process, machine, or network
       outages.</para>
 
@@ -2418,7 +2278,7 @@ procedure, but is no longer needed.  It should not be used.</para>
 
         <para>This section describes how to configure your cell to maintain proper Ubik operation. <itemizedlist>
             <listitem>
-              <para>Run all four database server processes--Authentication Server, Backup Server, Protection Server, and VL
+              <para>Run all three database server processes--Backup Server, Protection Server, and VL
               Server--on all database server machines.</para>
 
               <para>Both the client and server portions of Ubik expect that all the database server machines listed in the <emphasis
@@ -2506,8 +2366,8 @@ procedure, but is no longer needed.  It should not be used.</para>
               common to refer to this lightweight process itself as Ubik. Because it is lightweight, the Ubik process does not
               appear in process listings such as those generated by the UNIX <emphasis role="bold">ps</emphasis> command.
               Client-side programs that need to read and change the databases directly call the subroutines in the Ubik library's
-              client portion, rather than running a separate lightweight process. Examples of such programs are the <emphasis
-              role="bold">klog</emphasis> command and the commands in the <emphasis role="bold">pts</emphasis> suite.</para>
+              client portion, rather than running a separate lightweight process. Examples of such programs are the commands in the
+              <emphasis role="bold">pts</emphasis> and <emphasis role="bold">vos</emphasis> suites.</para>
             </listitem>
 
             <listitem>
@@ -2667,10 +2527,10 @@ procedure, but is no longer needed.  It should not be used.</para>
           from the database, but cannot make any changes.</para>
 
           <para>Ubik's election procedure makes it possible for each database server process's coordinator to be on a different
-          machine. For example, if the Ubik coordinators for all four processes start out on machine A and the Protection Server on
+          machine. For example, if the Ubik coordinators for all three processes start out on machine A and the Protection Server on
           machine A fails for some reason, then a different site (say machine B) must be elected as the new Protection Database Ubik
           coordinator. Machine B remains the coordinator for the Protection Database even after the Protection Server on machine A
-          is working again. The failure of the Protection Server has no effect on the Authentication, Backup, or VL Servers, so
+          is working again. The failure of the Protection Server has no effect on the Backup or VL Servers, so
           their coordinators remain on machine A.</para>
         </sect4>
       </sect3>
@@ -2687,14 +2547,13 @@ procedure, but is no longer needed.  It should not be used.</para>
 
       <para>When deciding how often to back up a database, consider the amount of data that you are willing to recreate by hand if
       it becomes necessary to restore the database from a backup copy. In most cells, the databases differ quite a bit in how often
-      and how much they change. Changes to the Authentication Database are probably the least frequent, and consist mostly of
-      changed user passwords. Protection Database and VLDB changes are probably more frequent, as users add or delete groups and
+      and how much they change. Protection Database and VLDB changes are probably more frequent, as users add or delete groups and
       change group memberships, and as you and other administrators create or move volumes. The number and frequency of changes is
       probably greatest in the Backup Database, particularly if you perform backups every day.</para>
 
       <para>The ease with which you can recapture lost changes also differs for the different databases: <itemizedlist>
           <listitem>
-            <para>If regular users make a large proportion of the changes to the Authentication Database and Protection Database in
+            <para>If regular users make a large proportion of the changes to the Protection Database in
             your cell, then recovering them possibly requires a large amount of detective work and interviewing of users, assuming
             that they can even remember what changes they made at what time.</para>
           </listitem>
@@ -2721,7 +2580,7 @@ procedure, but is no longer needed.  It should not be used.</para>
         </itemizedlist></para>
 
       <para>These differences between the databases possibly suggest backing up the database at different frequencies, ranging from
-      every few days or weekly for the Backup Database to every few weeks for the Authentication Database. On the other hand, it is
+      every few days or weekly for the Backup Database to less often for the other databases. On the other hand, it is
       probably simpler from a logistical standpoint to back them all up at the same time (and frequently), particularly if tape
       consumption is not a major concern. Also, it is not generally necessary to keep backup copies of the databases for a long
       time, so you can recycle the tapes fairly frequently.</para>
@@ -2755,8 +2614,8 @@ procedure, but is no longer needed.  It should not be used.</para>
           stop processes temporarily</link>.</para>
 
           <para>For the <emphasis role="bold">-instance</emphasis> argument, specify one or more database server process names
-          (<emphasis role="bold">buserver</emphasis> for the Backup Server, <emphasis role="bold">kaserver</emphasis> for the
-          Authentication Server, <emphasis role="bold">ptserver</emphasis> for the Protection Server, or <emphasis
+          (<emphasis role="bold">buserver</emphasis> for the Backup Server, <emphasis role="bold">ptserver</emphasis> for the
+          Protection Server, or <emphasis
           role="bold">vlserver</emphasis> for the Volume Location Server. Include the <emphasis role="bold">-localauth</emphasis>
           flag because you are logged in as the local superuser <emphasis role="bold">root</emphasis> but do not necessarily have
           administrative tokens.</para>
@@ -2785,10 +2644,6 @@ procedure, but is no longer needed.  It should not be used.</para>
           role="bold">tar</emphasis> command: <itemizedlist>
               <listitem>
                 <para><emphasis role="bold">bdb.DB0</emphasis> for the Backup Database</para>
-              </listitem>
-
-              <listitem>
-                <para><emphasis role="bold">kaserver.DB0</emphasis> for the Authentication Database</para>
               </listitem>
 
               <listitem>
@@ -2841,8 +2696,8 @@ procedure, but is no longer needed.  It should not be used.</para>
           them. For a complete description of the command, see <link linkend="HDRWQ168">To stop processes temporarily</link>.</para>
 
           <para>For the <emphasis role="bold">-instance</emphasis> argument, specify one or more database server process names
-          (<emphasis role="bold">buserver</emphasis> for the Backup Server, <emphasis role="bold">kaserver</emphasis> for the
-          Authentication Server, <emphasis role="bold">ptserver</emphasis> for the Protection Server, or <emphasis
+          (<emphasis role="bold">buserver</emphasis> for the Backup Server, <emphasis role="bold">ptserver</emphasis> for the
+          Protection Server, or <emphasis
           role="bold">vlserver</emphasis> for the Volume Location Server. Include the <emphasis role="bold">-localauth</emphasis>
           flag because you are logged in as the local superuser <emphasis role="bold">root</emphasis> but do not necessarily have
           administrative tokens.</para>
@@ -2864,13 +2719,6 @@ procedure, but is no longer needed.  It should not be used.</para>
           <programlisting>
    # <emphasis role="bold">rm bdb.DB0</emphasis>
    # <emphasis role="bold">rm bdb.DBSYS1</emphasis>
-</programlisting>
-
-          <para>For the Authentication Database:</para>
-
-          <programlisting>
-   # <emphasis role="bold">rm kaserver.DB0</emphasis>
-   # <emphasis role="bold">rm kaserver.DBSYS1</emphasis>
 </programlisting>
 
           <para>For the Protection Database:</para>
@@ -2902,10 +2750,6 @@ procedure, but is no longer needed.  It should not be used.</para>
               </listitem>
 
               <listitem>
-                <para><emphasis role="bold">kaserver.DB0</emphasis> for the Authentication Database</para>
-              </listitem>
-
-              <listitem>
                 <para><emphasis role="bold">prdb.DB0</emphasis> for the Protection Database</para>
               </listitem>
 
@@ -2933,9 +2777,7 @@ procedure, but is no longer needed.  It should not be used.</para>
           indicated sections to recreate the information in the restored database. If issuing <emphasis role="bold">pts</emphasis>
           commands, you must first obtain administrative tokens. The <emphasis role="bold">backup</emphasis> and <emphasis
           role="bold">vos</emphasis> commands accept the <emphasis role="bold">-localauth</emphasis> flag if you are logged in as
-          the local superuser <emphasis role="bold">root</emphasis>, so you do not need administrative tokens. The Authentication
-          Server always performs a separate authentication anyway, so you only need to include the <emphasis
-          role="bold">-admin</emphasis> argument if issuing <emphasis role="bold">kas</emphasis> commands. <itemizedlist>
+          the local superuser <emphasis role="bold">root</emphasis>, so you do not need administrative tokens. <itemizedlist>
               <listitem>
                 <para>To define or remove volume sets and volume entries in the Backup Database, see <link
                 linkend="HDRWQ265">Defining and Displaying Volume Sets and Volume Entries</link>.</para>
@@ -2954,11 +2796,6 @@ procedure, but is no longer needed.  It should not be used.</para>
               <listitem>
                 <para>To restore dump records in the Backup Database, see <link linkend="HDRWQ305">To scan the contents of a
                 tape</link>.</para>
-              </listitem>
-
-              <listitem>
-                <para>To recreate Authentication Database entries or password changes for users, see the appropriate section of
-                <link linkend="HDRWQ491">Administering User Accounts</link>.</para>
               </listitem>
 
               <listitem>
@@ -4044,12 +3881,6 @@ procedure, but is no longer needed.  It should not be used.</para>
       </indexterm>
 
       <indexterm>
-        <primary>Authentication Server</primary>
-
-        <secondary>restarting after adding entry to server CellServDB file</secondary>
-      </indexterm>
-
-      <indexterm>
         <primary>VL Server</primary>
 
         <secondary>restarting after adding entry to server CellServDB file</secondary>
@@ -4126,7 +3957,7 @@ procedure, but is no longer needed.  It should not be used.</para>
         </listitem>
 
         <listitem>
-          <para>Restart the Authentication Server, Backup Server, Protection Server, and VL Server on every database server machine,
+          <para>Restart the Backup Server, Protection Server, and VL Server on every database server machine,
           so that the new set of machines participate in the election of a new Ubik coordinator. The instruction uses the
           conventional names for the processes; make the appropriate substitution if you use different process names. For complete
           syntax, see <link linkend="HDRWQ170">Stopping and Immediately Restarting Processes</link>.</para>
@@ -4135,7 +3966,7 @@ procedure, but is no longer needed.  It should not be used.</para>
           server machines.</para>
 
           <programlisting>
-   % <emphasis role="bold">bos restart</emphasis> &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">buserver kaserver ptserver vlserver</emphasis>
+   % <emphasis role="bold">bos restart</emphasis> &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">buserver ptserver vlserver</emphasis>
 </programlisting>
         </listitem>
 
@@ -4192,12 +4023,6 @@ procedure, but is no longer needed.  It should not be used.</para>
 
       <indexterm>
         <primary>Protection Server</primary>
-
-        <secondary>restarting after removing entry from server CellServDB file</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>Authentication Server</primary>
 
         <secondary>restarting after removing entry from server CellServDB file</secondary>
       </indexterm>
@@ -4277,7 +4102,7 @@ procedure, but is no longer needed.  It should not be used.</para>
         </listitem>
 
         <listitem>
-          <para>Restart the Authentication Server, Backup Server, Protection Server, and VL Server on every database server machine,
+          <para>Restart the Backup Server, Protection Server, and VL Server on every database server machine,
           so that the new set of machines participate in the election of a new Ubik coordinator. The instruction uses the
           conventional names for the processes; make the appropriate substitution if you use different process names. For complete
           syntax, see <link linkend="HDRWQ170">Stopping and Immediately Restarting Processes</link>.</para>
@@ -4286,7 +4111,7 @@ procedure, but is no longer needed.  It should not be used.</para>
           server machines.</para>
 
           <programlisting>
-   % <emphasis role="bold">bos restart</emphasis> &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">buserver kaserver ptserver vlserver</emphasis>
+   % <emphasis role="bold">bos restart</emphasis> &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">buserver ptserver vlserver</emphasis>
 </programlisting>
         </listitem>
 
@@ -4573,12 +4398,6 @@ procedure, but is no longer needed.  It should not be used.</para>
       </indexterm>
 
       <indexterm>
-        <primary>kas commands</primary>
-
-        <secondary>mutual authentication, bypassing</secondary>
-      </indexterm>
-
-      <indexterm>
         <primary>pts commands</primary>
 
         <secondary>mutual authentication, bypassing</secondary>
@@ -4589,43 +4408,16 @@ procedure, but is no longer needed.  It should not be used.</para>
 
         <secondary>mutual authentication, bypassing</secondary>
       </indexterm>
-
-      <indexterm>
-        <primary>kas commands</primary>
-
-        <secondary>interactive</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>kas interactive</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>entering</primary>
-
-        <secondary>kas interactive mode</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>interactive mode (kas commands)</primary>
-      </indexterm>
     </sect2>
 
     <sect2 id="HDRWQ129">
-      <title>To bypass mutual authentication for bos, kas, pts, and vos commands</title>
+      <title>To bypass mutual authentication for bos, pts, and vos commands</title>
 
       <para>Provide the <emphasis role="bold">-noauth</emphasis> flag which is available on many of the commands in the suites. To
       verify that a command accepts the flag, issue the <emphasis role="bold">help</emphasis> command in its suite, or consult the
       command's reference page in the <emphasis>OpenAFS Administration Reference</emphasis> (the reference page also specifies the
       shortest acceptable abbreviation for the flag on each command). The suites' <emphasis role="bold">apropos</emphasis> and
       <emphasis role="bold">help</emphasis> commands do not themselves accept the flag.</para>
-
-      <para>You can bypass mutual authentication for all <emphasis role="bold">kas</emphasis> commands issued during an interactive
-      session by including the <emphasis role="bold">-noauth</emphasis> flag on the <emphasis role="bold">kas interactive</emphasis>
-      command. If you have already entered interactive mode with an authenticated identity, issue the <emphasis role="bold">(kas)
-      noauthentication</emphasis> command to assume the <emphasis role="bold">anonymous</emphasis> identity.</para>
 
       <indexterm>
         <primary>fs commands</primary>
@@ -5380,12 +5172,12 @@ procedure, but is no longer needed.  It should not be used.</para>
 </programlisting></para>
 
           <para>At the same time, issue the <emphasis role="bold">bos restart</emphasis> command on all other database server
-          machines in the cell to restart the database server processes only (the Authentication, Backup, Protection, and Volume
+          machines in the cell to restart the database server processes only (the Backup, Protection, and Volume
           Location Servers). Issue the commands in quick succession so that all of the database server processes vote in the quorum
           election.</para>
 
           <programlisting>
-   % <emphasis role="bold">bos restart</emphasis> &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">kaserver buserver ptserver vlserver</emphasis>
+   % <emphasis role="bold">bos restart</emphasis> &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">buserver ptserver vlserver</emphasis>
 </programlisting>
 
           <para>If you are changing IP addresses on every database server machine in the cell, you must also issue the <emphasis
