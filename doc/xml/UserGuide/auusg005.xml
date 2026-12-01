@@ -107,10 +107,10 @@
         number called a <emphasis>PAG</emphasis> (for <emphasis>process authentication group</emphasis>).
 		<indexterm><primary>PAG</primary></indexterm>
         <indexterm><primary>process authentication group (PAG)</primary></indexterm>
-		<indexterm><primary>setpag argument to klog command</primary></indexterm>
+		<indexterm><primary>pagsh command</primary></indexterm>
 		AFS enabled login utilities automatically create a PAG and associate the new
-        token with it. To create a PAG when you use the two-step login procedure, include the <emphasis role="bold">aklog</emphasis>
-        command's <emphasis role="bold">-setpag</emphasis> flag. If you do not use this flag, your tokens are associated with your
+        token with it. To create a PAG when you use the two-step login procedure, issue the <emphasis role="bold">pagsh</emphasis>
+        command before you authenticate. If you do not create a PAG, your tokens are associated with your
         UNIX UID number instead. This type of association has two potential drawbacks:
 
         <itemizedlist>
