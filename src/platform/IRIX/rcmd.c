@@ -19,12 +19,6 @@
 #include <afs/param.h>
 
 
-#ifdef aiws /*AIX*/
-#include <sys/types.h>
-#define MAXHOSTNAMELEN	64	/* use BSD's, not sys/param's */
-#define MAXPATHLEN	1024	/* from BSD */
-#include <sys/ioctl.h>		/* for SIOCSPGRP */
-#endif
 #include <stdio.h>
 #include <ctype.h>
 #include <pwd.h>
@@ -79,12 +73,7 @@ rmcd(ahost, rport, locuser, remuser, cmd, fd2p)
      const char *locuser, *remuser, *cmd;
      int *fd2p;
 #else
-#ifdef	AFS_AIX32_ENV
-rcmd(ahost, rport, locuser, remuser, cmd, fd2p, retry)
-     int retry;
-#else
 rcmd(ahost, rport, locuser, remuser, cmd, fd2p)
-#endif
      char **ahost;
      u_short rport;
 #if defined(AFS_LINUX_ENV) || defined(AFS_DARWIN_ENV) || defined(AFS_FBSD_ENV)
@@ -132,17 +121,8 @@ rcmd(ahost, rport, locuser, remuser, cmd, fd2p)
 	    sigprocmask(SIG_SETMASK, &oldset, (sigset_t *) 0);
 	    return (-1);
 	}
-#ifdef	AFS_AIX32_ENV
-#ifndef aiws
+#ifndef AFS_HPUX_ENV
 	fcntl(s, F_SETOWN, pid);
-#else
-	/* since AIX has no F_SETOWN, we just do the ioctl */
-	(void)ioctl(s, SIOCSPGRP, &pid);
-#endif
-#else
-#if !defined(AFS_AIX_ENV) && !defined(AFS_HPUX_ENV)
-	fcntl(s, F_SETOWN, pid);
-#endif /* !defined(AIX) */
 #endif
 	sin.sin_family = hp->h_addrtype;
 	memcpy((caddr_t) & sin.sin_addr, hp->h_addr, hp->h_length);
@@ -167,9 +147,9 @@ rcmd(ahost, rport, locuser, remuser, cmd, fd2p)
 		    sigprocmask(SIG_SETMASK, &oldset, (sigset_t *) 0);
 		    return (-1);
 		}
-#if !defined(AFS_AIX_ENV) && !defined(AFS_HPUX_ENV)
+#ifndef AFS_HPUX_ENV
 		fcntl(s, F_SETOWN, pid);
-#endif /* !defined(AIX) */
+#endif
 		break;
 	    case 1:
 		ok = 1;
@@ -200,11 +180,6 @@ rcmd(ahost, rport, locuser, remuser, cmd, fd2p)
 	    continue;
 	}
 	if (errno == ECONNREFUSED && timo <= 16) {
-#ifdef	AFS_AIX32_ENV
-	    if (!retry) {
-		return (-2);
-	    }
-#endif
 	    sleep(timo);
 	    timo *= 2;
 	    continue;
@@ -304,7 +279,6 @@ rcmd(ahost, rport, locuser, remuser, cmd, fd2p)
     return (-1);
 }
 
-#ifndef AFS_AIX32_ENV
 rresvport(alport)
      int *alport;
 {
@@ -332,7 +306,6 @@ rresvport(alport)
 	}
     }
 }
-#endif
 
 int _check_rhosts_file = 1;
 
@@ -425,69 +398,7 @@ _validuser(hostf, rhost, luser, ruser, baselen)
     char *user;
     char ahost[MAXHOSTNAMELEN * 4];
     char *p;
-#ifdef	AFS_AIX32_ENV
-#include <arpa/nameser.h>
-    int hostmatch, usermatch;
-    char domain[MAXDNAME], *dp;
-
-    dp = NULL;
-    if (getdomainname(domain, sizeof(domain)) == 0)
-	dp = domain;
-#endif
     while (fgets(ahost, sizeof(ahost), hostf)) {
-#ifdef	AFS_AIX32_ENV
-	hostmatch = usermatch = 0;
-	p = ahost;
-	if (*p == '#' || *p == '\n')	/* ignore comments and blanks */
-	    continue;
-	while (*p != '\n' && *p != ' ' && *p != '\t' && *p != '\0')
-	    p++;
-	if (*p == ' ' || *p == '\t') {
-	    *p++ = '\0';
-	    while (*p == ' ' || *p == '\t')
-		p++;
-	    user = p;
-	    while (*p != '\n' && *p != ' ' && *p != '\t' && *p != '\0')
-		p++;
-	} else
-	    user = p;
-	*p = '\0';
-	/*
-	 *  + - anything goes
-	 *  +@<name> - group <name> allowed
-	 *  -@<name> - group <name> disallowed
-	 *  -<name> - host <name> disallowed
-	 */
-	if (ahost[0] == '+' && ahost[1] == 0)
-	    hostmatch = 1;
-	else if (ahost[0] == '+' && ahost[1] == '@')
-	    hostmatch = innetgr(ahost + 2, rhost, NULL, dp);
-	else if (ahost[0] == '-' && ahost[1] == '@') {
-	    if (innetgr(ahost + 2, rhost, NULL, dp))
-		return (-1);
-	} else if (ahost[0] == '-') {
-	    if (_checkhost(rhost, ahost + 1, baselen))
-		return (-1);
-	} else
-	    hostmatch = _checkhost(rhost, ahost, baselen);
-	if (user[0]) {
-	    if (user[0] == '+' && user[1] == 0)
-		usermatch = 1;
-	    else if (user[0] == '+' && user[1] == '@')
-		usermatch = innetgr(user + 2, NULL, ruser, dp);
-	    else if (user[0] == '-' && user[1] == '@') {
-		if (hostmatch && innetgr(user + 2, NULL, ruser, dp))
-		    return (-1);
-	    } else if (user[0] == '-') {
-		if (hostmatch && !strcmp(user + 1, ruser))
-		    return (-1);
-	    } else
-		usermatch = !strcmp(user, ruser);
-	} else
-	    usermatch = !strcmp(ruser, luser);
-	if (hostmatch && usermatch)
-	    return (0);
-#else
 	p = ahost;
 	while (*p != '\n' && *p != ' ' && *p != '\t' && *p != '\0') {
 	    *p = isupper(*p) ? tolower(*p) : *p;
@@ -507,7 +418,6 @@ _validuser(hostf, rhost, luser, ruser, baselen)
 	    && !strcmp(ruser, *user ? user : luser)) {
 	    return (0);
 	}
-#endif
     }
     return (-1);
 }
@@ -522,39 +432,14 @@ _checkhost(rhost, lhost, len)
     static int nodomain = 0;
     char *cp;
 
-#ifdef	AFS_AIX32_ENV
-    struct hostent *hp;
-    long addr;
-
-    /*
-     * check for ip address and do a lookup to convert to hostname
-     */
-    if (isinet_addr(lhost) && (addr = inet_addr(lhost)) != -1
-	&& (hp = gethostbyaddr(&addr, sizeof(addr), AF_INET)))
-	lhost = hp->h_name;
-
-#endif
     if (len == -1) {
-#ifdef	AFS_AIX32_ENV
-	/* see if hostname from file has a domain name */
-	for (cp = lhost; *cp; ++cp) {
-	    if (*cp == '.') {
-		len = cp - lhost;
-		break;
-	    }
-	}
-#endif
 	return (!strcmp(rhost, lhost));
     }
     if (strncmp(rhost, lhost, len))
 	return (0);
     if (!strcmp(rhost, lhost))
 	return (1);
-#ifdef	AFS_AIX32_ENV
-    if (*(lhost + len) != '\0' && *(rhost + len) != '\0')
-#else
     if (*(lhost + len) != '\0')
-#endif
 	return (0);
     if (nodomain)
 	return (0);
