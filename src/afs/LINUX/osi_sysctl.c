@@ -40,16 +40,38 @@ extern afs_int32 afs_pct2;
 #  define AFS_SYSCTL_NAME(num)
 # endif
 
-# define AFS_SYSCTL_INT2(num, perms, name, var) { \
+# define AFS_SYSCTL_INTENTRY(num, perms, name, var, handler, minp, maxp) { \
     AFS_SYSCTL_NAME(num) \
     .procname		= name, \
     .data		= &var, \
     .maxlen		= sizeof(var), \
     .mode		= perms, \
-    .proc_handler	= &proc_dointvec \
+    .proc_handler	= handler, \
+    .extra1		= minp, \
+    .extra2		= maxp \
 }
+
+# define AFS_SYSCTL_INT2(num, perms, name, var) \
+	AFS_SYSCTL_INTENTRY(num, perms, name, var, &proc_dointvec, NULL, NULL)
 # define AFS_SYSCTL_INT(num, perms, var) \
 	AFS_SYSCTL_INT2(num, perms, #var, var)
+
+# define AFS_SYSCTL_INT_MINMAX2(num, perms, name, var, minp, maxp) \
+	AFS_SYSCTL_INTENTRY(num, perms, name, var, \
+			    &proc_dointvec_minmax, minp, maxp)
+# define AFS_SYSCTL_INT_MINMAX(num, perms, var, minp, maxp) \
+	AFS_SYSCTL_INT_MINMAX2(num, perms, #var, var, minp, maxp)
+
+# define AFS_SYSCTL_BOOL2(num, perms, name, var) \
+	AFS_SYSCTL_INT_MINMAX2(num, perms, name, var, \
+			       &afs_sysctl_zero, &afs_sysctl_one)
+# define AFS_SYSCTL_BOOL(num, perms, var) \
+	AFS_SYSCTL_BOOL2(num, perms, #var, var)
+
+# define AFS_SYSCTL_INT_NONNEG2(num, perms, name, var) \
+	AFS_SYSCTL_INT_MINMAX2(num, perms, name, var, &afs_sysctl_zero, NULL)
+# define AFS_SYSCTL_INT_NONNEG(num, perms, var) \
+	AFS_SYSCTL_INT_NONNEG2(num, perms, #var, var)
 
 # if LINUX_VERSION_CODE >= KERNEL_VERSION(6,8,0)
 /* end of list sentinel not needed */
@@ -61,14 +83,21 @@ extern afs_int32 afs_pct2;
 
 static struct ctl_table_header *afs_sysctl = NULL;
 
-static struct ctl_table afs_sysctl_table[] = {
-    AFS_SYSCTL_INT(1, 0644, hm_retry_RO),
-    AFS_SYSCTL_INT(2, 0644, hm_retry_RW),
-    AFS_SYSCTL_INT(3, 0644, hm_retry_int),
+/* Limits for the sysctl entries that are range checked. */
+static int afs_sysctl_zero = 0;
+static int afs_sysctl_one = 1;
+static int afs_sysctl_gcpags_max = AFS_GCPAGS_ENICECHECK;
+static int afs_sysctl_cacheblocks_min = 100;
 
-    AFS_SYSCTL_INT2(4, 0644, "GCPAGs",      afs_gcpags),
-    AFS_SYSCTL_INT2(5, 0644, "rx_deadtime", afs_rx_deadtime),
-    AFS_SYSCTL_INT2(6, 0644, "bkVolPref",   afs_bkvolpref),
+static struct ctl_table afs_sysctl_table[] = {
+    AFS_SYSCTL_BOOL(1, 0644, hm_retry_RO),
+    AFS_SYSCTL_BOOL(2, 0644, hm_retry_RW),
+    AFS_SYSCTL_INT_NONNEG(3, 0644, hm_retry_int),
+
+    AFS_SYSCTL_INT_MINMAX2(4, 0644, "GCPAGs", afs_gcpags,
+			   &afs_sysctl_zero, &afs_sysctl_gcpags_max),
+    AFS_SYSCTL_INT_NONNEG2(5, 0644, "rx_deadtime", afs_rx_deadtime),
+    AFS_SYSCTL_BOOL2(6, 0644, "bkVolPref", afs_bkvolpref),
 
     AFS_SYSCTL_INT( 7, 0444, afs_blocksUsed),
     AFS_SYSCTL_INT( 8, 0644, afs_blocksUsed_0),
@@ -77,10 +106,11 @@ static struct ctl_table afs_sysctl_table[] = {
 
     AFS_SYSCTL_INT( 11, 0644, afs_pct1),
     AFS_SYSCTL_INT( 12, 0644, afs_pct2),
-    AFS_SYSCTL_INT( 13, 0644, afs_cacheBlocks),
-    AFS_SYSCTL_INT2(14, 0644, "md5inum", afs_md5inum),
+    AFS_SYSCTL_INT_MINMAX(13, 0644, afs_cacheBlocks,
+			  &afs_sysctl_cacheblocks_min, NULL),
+    AFS_SYSCTL_BOOL2(14, 0644, "md5inum", afs_md5inum),
 
-    AFS_SYSCTL_INT( 15, 0644, afs_usednlc),
+    AFS_SYSCTL_BOOL(15, 0644, afs_usednlc),
 
     AFS_SYSCTL_SENTINEL
 };
