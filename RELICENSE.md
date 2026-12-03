@@ -215,7 +215,7 @@ Consent/Disapproval List
 - [Y] Ted Anderson <ota@transarc.com> (IBM)
 - [Y] Todd DeSantis <atd@us.ibm.com> (IBM)
 - [Y] Tom Keiser <tkeiser@sinenomine.net> (SNA)
-- [?] Tom Maher <tardis@ece.cmu.edu>
+- [Y] Tom Maher <tardis@watson.org>
 - [?] Walter Wong <wcw@cmu.edu>
 - [Y] Yadav Yadavendra <yadayada@in.ibm.com> (IBM)
 - [Y] Yadavendra Yadav <yadayada@in.ibm.com> (IBM)
