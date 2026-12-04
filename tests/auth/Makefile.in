@@ -47,6 +47,9 @@ test.h: test.xg
 
 keys-t.o: test.h
 superuser-t.o: test.h
+test.cs.o: test.h
+test.ss.o: test.h
+test.xdr.o: test.h
 
 clean:
 	$(LT_CLEAN)

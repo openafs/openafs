@@ -133,17 +133,27 @@ textcb.lo: textcb.c ${INCLS}
 #
 tests: object_test screen_test curses_test cb_test gtxtest
 
+object_test.o: AFS_component_version_number.c
+
 object_test: object_test.o liboafs_gtx.la
 	$(LT_LDRULE_static) object_test.o liboafs_gtx.la ${LIB_curses} ${XLIBS}
+
+screen_test.o: AFS_component_version_number.c
 
 screen_test: screen_test.o liboafs_gtx.la
 	$(LT_LDRULE_static) screen_test.o liboafs_gtx.la ${LIB_curses} ${XLIBS}
 
+curses_test.o: AFS_component_version_number.c
+
 curses_test: curses_test.o liboafs_gtx.la
 	$(LT_LDRULE_static) curses_test.o liboafs_gtx.la ${LIB_curses} ${XLIBS}
 
+cb_test.o: AFS_component_version_number.c
+
 cb_test: cb_test.o liboafs_gtx.la
 	$(LT_LDRULE_static) cb_test.o liboafs_gtx.la ${LIB_curses} ${XLIBS}
+
+gtxtest.o: AFS_component_version_number.c
 
 gtxtest: gtxtest.o liboafs_gtx.la
 	$(LT_LDRULE_static) gtxtest.o liboafs_gtx.la ${LIB_curses} ${XLIBS}

@@ -441,7 +441,7 @@ lwp_depinstall: config
 rx_depinstall: config
 	+${COMPILE_PART1} rx ${COMPILE_DEPINSTALL}
 
-rxgk_depinstall: config comerr
+rxgk_depinstall: config comerr rxgen
 	+${COMPILE_PART1} rxgk ${COMPILE_DEPINSTALL}
 
 rxkad_depinstall: config comerr

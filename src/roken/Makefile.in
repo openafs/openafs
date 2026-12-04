@@ -16,7 +16,8 @@ LT_objs = $(ROKEN_LTLIBOBJS) base64.lo cloexec.lo ct.lo hex.lo issuid.lo \
 	  mkdir.lo net_read.lo net_write.lo socket.lo snprintf.lo \
 	  warnerr.lo
 
-HEADERS = ${TOP_INCDIR}/base64.h \
+HEADERS = err.h \
+	  ${TOP_INCDIR}/base64.h \
 	  ${TOP_INCDIR}/roken.h \
 	  ${TOP_INCDIR}/roken-common.h
 
@@ -104,10 +105,10 @@ emalloc.lo: ${UPSTREAM}/emalloc.c ${HEADERS}
 erealloc.lo: ${UPSTREAM}/erealloc.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/erealloc.c
 
-err.lo: ${UPSTREAM}/err.c err.h ${HEADERS}
+err.lo: ${UPSTREAM}/err.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/err.c
 
-errx.lo: ${UPSTREAM}/errx.c err.h ${HEADERS}
+errx.lo: ${UPSTREAM}/errx.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/errx.c
 
 flock.lo: ${UPSTREAM}/flock.c ${HEADERS}
@@ -167,26 +168,26 @@ strsep.lo: ${UPSTREAM}/strsep.c ${HEADERS}
 unsetenv.lo: ${UPSTREAM}/unsetenv.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/unsetenv.c
 
-verr.lo: ${UPSTREAM}/verr.c err.h ${HEADERS}
+verr.lo: ${UPSTREAM}/verr.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/verr.c
 
-verrx.lo: ${UPSTREAM}/verrx.c err.h ${HEADERS}
+verrx.lo: ${UPSTREAM}/verrx.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/verrx.c
 
 vsyslog.lo: ${UPSTREAM}/vsyslog.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/vsyslog.c
 
-vwarn.lo: ${UPSTREAM}/vwarn.c err.h ${HEADERS}
+vwarn.lo: ${UPSTREAM}/vwarn.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/vwarn.c
 
-vwarnx.lo: ${UPSTREAM}/vwarnx.c err.h ${HEADERS}
+vwarnx.lo: ${UPSTREAM}/vwarnx.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/vwarnx.c
 
-warn.lo: ${UPSTREAM}/warn.c err.h ${HEADERS}
+warn.lo: ${UPSTREAM}/warn.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/warn.c
 
-warnerr.lo: ${UPSTREAM}/warnerr.c err.h ${HEADERS}
+warnerr.lo: ${UPSTREAM}/warnerr.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/warnerr.c
 
-warnx.lo: ${UPSTREAM}/warnx.c err.h ${HEADERS}
+warnx.lo: ${UPSTREAM}/warnx.c ${HEADERS}
 	$(LT_CCRULE) $(UPSTREAM)/warnx.c

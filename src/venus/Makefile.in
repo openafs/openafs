@@ -109,6 +109,8 @@ fs.o: fs.c ${INCLS} AFS_component_version_number.c
 
 fstrace.o: fstrace.c ${INCLS} AFS_component_version_number.c
 
+gcpags.o: gcpags.c ${INCLS} AFS_component_version_number.c
+
 livesys.o: livesys.c ${INCLS} AFS_component_version_number.c
 
 twiddle.o: twiddle.c ${INCLS} AFS_component_version_number.c

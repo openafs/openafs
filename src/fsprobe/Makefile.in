@@ -61,6 +61,8 @@ afscbint.ss.lo: afscbint.ss.c afscbint.h
 #
 # Test programs
 #
+fsprobe_test.o: AFS_component_version_number.c
+
 fsprobe_test: fsprobe_test.o libfsprobe.a $(LT_deps)
 	$(LT_LDRULE_static) fsprobe_test.o libfsprobe.a \
 		$(LT_deps) $(LIB_roken) ${XLIBS}

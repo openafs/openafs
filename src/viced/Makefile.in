@@ -126,6 +126,8 @@ namei_ops.o: ${VOL}/namei_ops.c
 afsint.ss.o: ../fsint/afsint.ss.c
 	$(AFS_CCRULE) ../fsint/afsint.ss.c
 
+viced.o: AFS_component_version_number.c
+
 @IF_AIX@LDFLAGS_fileserver = -Wl,-bI:../sys/afsl.exp
 fileserver: ${objects} ${LIBS}
 	$(LT_LDRULE_static) ${objects} \

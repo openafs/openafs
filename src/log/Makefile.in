@@ -36,11 +36,13 @@ all: unlog tokens tokens.krb pagsh pagsh.krb
 #
 # Build targets
 #
+pagsh.o: AFS_component_version_number.c
+
 pagsh: pagsh.o $(LT_deps)
 	$(LT_LDRULE_static) pagsh.o $(LT_deps) $(LIB_roken) $(MT_LIBS)
 
 CFLAGS_pagsh.krb.o = -DAFS_KERBEROS_ENV
-pagsh.krb.o: pagsh.c
+pagsh.krb.o: pagsh.c AFS_component_version_number.c
 	$(AFS_CCRULE) $(srcdir)/pagsh.c
 
 pagsh.krb: pagsh.krb.o $(LT_krb_deps)

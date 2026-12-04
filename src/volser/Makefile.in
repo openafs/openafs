@@ -180,11 +180,11 @@ vos.o: vos.c ${VINCLS} ${RINCLS} ${INTINCLS} AFS_component_version_number.c
 vsprocs.lo: vsprocs.c ${VINCLS} ${RINCLS} ${INTINCLS}
 physio.o: physio.c ${VINCLS}
 common.o: common.c ${VINCLS}
-lockprocs.o: lockprocs.c ${VINCLS} ${INTINCLS} ${RINCLS}
+lockprocs.lo: lockprocs.c ${VINCLS} ${INTINCLS} ${RINCLS}
 vol_split.o: vol_split.c ${VINCLS} ${INTINCLS} ${RINCLS}
 restorevol.o: restorevol.c ${VINCLS} ${INTINCLS}
 voltrans.o: voltrans.c ${VINCLS} ${INTINCLS} ${RINCLS}
-vol-dump.o: vol-dump.c ${VINCLS} ${INTINCLS} ${RINCLS}
+vol-dump.o: vol-dump.c ${VINCLS} ${INTINCLS} ${RINCLS} AFS_component_version_number.c
 
 #
 # Installation targets

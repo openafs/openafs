@@ -70,7 +70,7 @@ afscbint.ss.c: $(top_builddir)/src/fsint/afscbint.ss.c
 
 xstat_fs.lo: xstat_fs.c ${FSINCLS}
 xstat_fs_callback.lo: xstat_fs_callback.c ${FSINCLS}
-xstat_fs_test.lo: xstat_fs_test.c ${FSINCLS} AFS_component_version_number.c
+xstat_fs_test.o: xstat_fs_test.c ${FSINCLS} AFS_component_version_number.c
 afscbint.ss.lo: afscbint.ss.c afscbint.h
 
 xstat_fs_test: xstat_fs_test.o liboafs_xstat_fs.la $(LT_deps)

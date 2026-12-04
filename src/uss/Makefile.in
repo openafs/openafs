@@ -45,21 +45,21 @@ lex.yy.c : lex.l
 
 y.tab.o : y.tab.c
 
-uss.c: uss_common.h uss_procs.h uss_kauth.h uss_fs.h
+uss.o: uss_common.h uss_procs.h uss_kauth.h uss_fs.h
 
-uss_procs.c : uss_procs.h uss_common.h uss_acl.h
+uss_procs.o : uss_procs.h uss_common.h uss_acl.h
 
-uss_common.c : uss_common.h
+uss_common.o : uss_common.h
 
-uss_vol.c : uss_vol.h uss_common.h uss_fs.h
+uss_vol.o : uss_vol.h uss_common.h uss_fs.h
 
-uss_acl.c : uss_acl.h uss_common.h uss_fs.h
+uss_acl.o : uss_acl.h uss_common.h uss_fs.h
 
-uss_ptserver.c: uss_ptserver.h
+uss_ptserver.o: uss_ptserver.h
 
-uss_kauth.c: uss_kauth.h uss_common.h
+uss_kauth.o: uss_kauth.h uss_common.h
 
-uss_fs.c: uss_fs.h
+uss_fs.o: uss_fs.h
 
 y.tab.c : grammar.y
 	${YACC} -d ${srcdir}/grammar.y

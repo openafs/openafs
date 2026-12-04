@@ -20,8 +20,10 @@ buildtools: rxgen
 ${TOP_INCDIR}/afs/rxgen_consts.h: rxgen_consts.h
 	${INSTALL_DATA} $? $@
 
-rxgen: $(OBJS) AFS_component_version_number.c $(HDRS)
+rxgen: $(OBJS) $(HDRS)
 	$(AFS_LDRULE) $(OBJS) $(XLIBS)
+
+rpc_main.o: AFS_component_version_number.c
 
 CFLAGS_rpc_main.o= -DPATH_CPP="\"$(PATH_CPP)\""
 
