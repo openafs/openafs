@@ -26,6 +26,8 @@
 #include <afsconfig.h>
 #include <afs/param.h>
 
+#include <roken.h>
+
 #include <afs/opr.h>
 #include <afs/afsutil.h>
 #include <tests/tap/basic.h>
@@ -186,13 +188,110 @@ test_afs_getDirPath(void)
 #endif
 }
 
+static void
+test_ConstructLocalPath(void)
+{
+    int tc_i;
+    int code;
+    char *got;
+    struct {
+	const char *cpath;
+	const char *relativeTo;
+	const char *expect;
+    } *tc, test_cases[] = {
+	{"fred", "/reldir", "/reldir/fred"},
+	{"/fred", "/reldir", "/fred"},
+	{"  fred", "/reldir", "/reldir/fred"},
+	{"fred//barney/", "/reldir", "/reldir/fred/barney"},
+	{"", "/reldir", "/reldir"},
+	{"", "", "/"},
+
+	/* Canonical server paths are translated to the configured dirs. */
+	{"/usr/afs/bin/fred", "/reldir", AFSDIR_SERVER_BIN_DIR "/fred"},
+	{"/usr/afs/etc/fred", "/reldir", AFSDIR_SERVER_ETC_DIR "/fred"},
+	{"/usr/afs/logs/fred", "/reldir", AFSDIR_LOGS_DIR "/fred"},
+	{"/usr/afs/local/fred", "/reldir", AFSDIR_LOCAL_DIR "/fred"},
+	{"/usr/afs/bin", "/reldir", AFSDIR_SERVER_BIN_DIR},
+	{"fred", "/usr/afs/bin", AFSDIR_SERVER_BIN_DIR "/fred"},
+	{"fred", "/usr/afs/etc", AFSDIR_SERVER_ETC_DIR "/fred"},
+	{"fred", "/usr/afs/logs", AFSDIR_LOGS_DIR "/fred"},
+	{"fred", "/usr/afs/local", AFSDIR_LOCAL_DIR "/fred"},
+
+	/* Other canonical paths are not translated. */
+	{"/usr/afs/db/fred", "/reldir", "/usr/afs/db/fred"},
+	{"fred", "/usr/afs/db", "/usr/afs/db/fred"},
+    };
+
+    got = "unset";
+    code = ConstructLocalPath(NULL, "/reldir", &got);
+    is_int(ENOENT, code, "ConstructLocalPath(NULL) fails with ENOENT");
+    ok(got == NULL, "ConstructLocalPath(NULL) sets path to NULL");
+
+    for (afstest_Scan(test_cases, tc, tc_i)) {
+	got = NULL;
+	ConstructLocalPath(tc->cpath, tc->relativeTo, &got);
+	is_string(tc->expect, got, "ConstructLocalPath(\"%s\", \"%s\") %s",
+		  tc->cpath, tc->relativeTo, got != NULL ? got : "(null)");
+	free(got);
+    }
+}
+
+static void
+test_ConstructLocalBinPath(void)
+{
+    int tc_i;
+    char *got;
+    struct {
+	const char *cpath;
+	const char *expect;
+    } *tc, test_cases[] = {
+	{"fred", AFSDIR_SERVER_BIN_DIR "/fred"},
+	{"/fred", "/fred"},
+	{"/usr/afs/bin/fred", AFSDIR_SERVER_BIN_DIR "/fred"},
+    };
+
+    for (afstest_Scan(test_cases, tc, tc_i)) {
+	got = NULL;
+	ConstructLocalBinPath(tc->cpath, &got);
+	is_string(tc->expect, got, "ConstructLocalBinPath(\"%s\") %s",
+		  tc->cpath, got != NULL ? got : "(null)");
+	free(got);
+    }
+}
+
+static void
+test_ConstructLocalLogPath(void)
+{
+    int tc_i;
+    char *got;
+    struct {
+	const char *cpath;
+	const char *expect;
+    } *tc, test_cases[] = {
+	{"fred", AFSDIR_LOGS_DIR "/fred"},
+	{"/fred", "/fred"},
+	{"/usr/afs/logs/fred", AFSDIR_LOGS_DIR "/fred"},
+    };
+
+    for (afstest_Scan(test_cases, tc, tc_i)) {
+	got = NULL;
+	ConstructLocalLogPath(tc->cpath, &got);
+	is_string(tc->expect, got, "ConstructLocalLogPath(\"%s\") %s",
+		  tc->cpath, got != NULL ? got : "(null)");
+	free(got);
+    }
+}
+
 int
 main(int argc, char **argv)
 {
-    plan(69);
+    plan(94);
 
     test_initAFSDirPath();
     test_afs_getDirPath();
+    test_ConstructLocalPath();
+    test_ConstructLocalBinPath();
+    test_ConstructLocalLogPath();
 
     return 0;
 }
