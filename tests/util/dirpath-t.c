@@ -51,7 +51,6 @@ struct dirpath_case {
 static struct dirpath_case server_paths[] = {
     dir_case(USR_DIRPATH,                   CANONICAL_USR_DIRPATH),
     dir_case(SERVER_AFS_DIRPATH,            CANONICAL_SERVER_AFS_DIRPATH),
-    dir_case(SERVER_CORES_DIRPATH,          CORES_DIR),
 
     /* Server configuration */
     dir_case(SERVER_ETC_DIRPATH,            SERVER_ETC_DIR),
@@ -61,8 +60,6 @@ static struct dirpath_case server_paths[] = {
     file_case(SERVER_EXT_KEY_FILEPATH,      SERVER_ETC_DIR, EXT_KEY_FILE),
     file_case(SERVER_RXKAD_KEYTAB_FILEPATH, SERVER_ETC_DIR, RXKAD_KEYTAB_FILE),
     file_case(SERVER_ULIST_FILEPATH,        SERVER_ETC_DIR, ULIST_FILE),
-    file_case(SERVER_KCONF_FILEPATH,        SERVER_ETC_DIR, KCONF_FILE),
-    file_case(SERVER_KRB_EXCL_FILEPATH,     SERVER_ETC_DIR, KRB_EXCL_FILE),
     file_case(SERVER_ROOTVOL_FILEPATH,      SERVER_ETC_DIR, ROOTVOL_FILE),
     file_case(SERVER_CONFIG_FILE_FILEPATH,  SERVER_ETC_DIR, SERVER_CONFIG_FILE),
 
@@ -74,9 +71,6 @@ static struct dirpath_case server_paths[] = {
 
     /* Server programs */
     dir_case(SERVER_BIN_DIRPATH,            SERVER_BIN_DIR),
-    file_case(SERVER_SALVAGER_FILEPATH,     SERVER_BIN_DIR, SALVAGER_FILE),
-    file_case(SERVER_SALSRV_FILEPATH,       SERVER_BIN_DIR, SALSRV_FILE),
-    file_case(SERVER_NTPD_FILEPATH,         SERVER_BIN_DIR, NTPD_FILE),
     file_case(SERVER_BOSVR_FILEPATH,        BOSSERVER_DIR, BOSVR_FILE),
 
     /* Databases */
@@ -117,7 +111,13 @@ static struct dirpath_case server_paths[] = {
     dir_case(SERVER_BACKUP_DIRPATH,         BACKUP_DIR),
     file_case(SERVER_TAPECONFIG_FILEPATH,   BACKUP_DIR, TAPECONFIG_FILE),
 
-    /* Migration */
+    /* Obsolete */
+    dir_case(SERVER_CORES_DIRPATH,          CORES_DIR),
+    file_case(SERVER_NTPD_FILEPATH,         SERVER_BIN_DIR, NTPD_FILE),
+    file_case(SERVER_SALVAGER_FILEPATH,     SERVER_BIN_DIR, SALVAGER_FILE),
+    file_case(SERVER_SALSRV_FILEPATH,       SERVER_BIN_DIR, SALSRV_FILE),
+    file_case(SERVER_KCONF_FILEPATH,        SERVER_ETC_DIR, KCONF_FILE),
+    file_case(SERVER_KRB_EXCL_FILEPATH,     SERVER_ETC_DIR, KRB_EXCL_FILE),
     dir_case(SERVER_MIGRATE_DIRPATH,        MIGR_DIR),
     dir_case(SERVER_BIN_FILE_DIRPATH,       BIN_FILE_DIR),
     file_case(SERVER_MIGRATELOG_FILEPATH,   MIGR_DIR, MIGRATE_LOGNAME),
@@ -135,17 +135,19 @@ static struct dirpath_case server_paths[] = {
  * is installed on the test machine, so these are not checked on Darwin.
  */
 static struct dirpath_case client_paths[] = {
-    dir_case(CLIENT_VICE_DIRPATH,           CANONICAL_CLIENT_VICE_DIRPATH),
     dir_case(CLIENT_DATA_DIRPATH,           DATA_DIR),
 
     /* Client configuration */
     dir_case(CLIENT_ETC_DIRPATH,            CLIENT_ETC_DIR),
-    file_case(CLIENT_THISCELL_FILEPATH,     CLIENT_ETC_DIR, THISCELL_FILE),
     file_case(CLIENT_CELLSERVDB_FILEPATH,   CLIENT_ETC_DIR, CELLSERVDB_FILE),
-    file_case(CLIENT_CELLALIAS_FILEPATH,    CLIENT_ETC_DIR, CELLALIAS_FILE),
     file_case(CLIENT_NETINFO_FILEPATH,      CLIENT_ETC_DIR, NETINFO_FILE),
     file_case(CLIENT_NETRESTRICT_FILEPATH,  CLIENT_ETC_DIR, NETRESTRICT_FILE),
     file_case(CLIENT_CONFIG_FILE_FILEPATH,  CLIENT_ETC_DIR, CLIENT_CONFIG_FILE),
+
+    /* Obsolete */
+    dir_case(CLIENT_VICE_DIRPATH,           CANONICAL_CLIENT_VICE_DIRPATH),
+    file_case(CLIENT_THISCELL_FILEPATH,     CLIENT_ETC_DIR, THISCELL_FILE),
+    file_case(CLIENT_CELLALIAS_FILEPATH,    CLIENT_ETC_DIR, CELLALIAS_FILE),
 };
 #define N_CLIENT_PATHS (sizeof(client_paths) / sizeof(*client_paths))
 
