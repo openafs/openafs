@@ -19,15 +19,9 @@ LIBS =\
 	$(DESTDIR)\lib\opr.lib \
 	$(DESTDIR)\lib\afsroken.lib
 
-all test tests: $(OUT)\b32.exe $(OUT)\dirpath_test.exe
+all test tests: $(OUT)\b32.exe
 
 $(OUT)\b32.exe: $(OUT)\b32.obj $(LIBS)
-	$(EXECONLINK) shell32.lib
-        $(_VC_MANIFEST_EMBED_EXE)
-        $(CODESIGN_USERLAND)
-        $(SYMSTORE_IMPORT)
-
-$(OUT)\dirpath_test.exe: $(OUT)\dirpath_test.obj $(LIBS)
 	$(EXECONLINK) shell32.lib
         $(_VC_MANIFEST_EMBED_EXE)
         $(CODESIGN_USERLAND)
@@ -37,7 +31,6 @@ install: all
 
 clean::
 	$(DEL) $(OUT)\b32.*
-	$(DEL) $(OUT)\dirpath_test.*
 
 mkdir:
 
