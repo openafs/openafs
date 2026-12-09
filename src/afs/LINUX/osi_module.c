@@ -43,7 +43,7 @@ struct user_namespace *afs_ns;
 #endif
 
 #if defined(IOP_TAKES_MNT_IDMAP)
-struct mnt_idmap *afs_mnt_idmap;
+afs_mnt_idmap_t *afs_mnt_idmap;
 
 static void
 afs_init_idmap(void)

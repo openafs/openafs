@@ -258,8 +258,14 @@ extern struct user_namespace *afs_ns;
 # endif
 
 #if defined(IOP_TAKES_MNT_IDMAP)
-extern struct mnt_idmap *afs_mnt_idmap;
-#endif
+# if defined(HAVE_LINUX_INODE_OPERATIONS_CREATE_CONST_MNT_IDMAP)
+typedef const struct mnt_idmap afs_mnt_idmap_t;
+# else
+typedef struct mnt_idmap afs_mnt_idmap_t;
+# endif
+
+extern afs_mnt_idmap_t *afs_mnt_idmap;
+#endif /* IOP_TAKES_MNT_IDMAP */
 
 static inline kuid_t afs_make_kuid(uid_t uid) {
     return make_kuid(afs_ns, uid);

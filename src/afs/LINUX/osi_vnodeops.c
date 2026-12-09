@@ -1204,7 +1204,7 @@ vattr2inode(struct inode *ip, struct vattr *vp)
  */
 #if defined(IOP_TAKES_MNT_IDMAP)
 static int
-afs_notify_change(struct mnt_idmap *idmap, struct dentry *dp, struct iattr *iattrp)
+afs_notify_change(afs_mnt_idmap_t *idmap, struct dentry *dp, struct iattr *iattrp)
 #elif defined(IOP_TAKES_USER_NAMESPACE)
 static int
 afs_notify_change(struct user_namespace *mnt_userns, struct dentry *dp, struct iattr *iattrp)
@@ -1241,7 +1241,7 @@ out:
 
 #if defined(IOP_TAKES_MNT_IDMAP)
 static int
-afs_linux_getattr(struct mnt_idmap *idmap, const struct path *path, struct kstat *stat,
+afs_linux_getattr(afs_mnt_idmap_t *idmap, const struct path *path, struct kstat *stat,
 		  u32 request_mask, unsigned int sync_mode)
 {
 	int err = afs_linux_revalidate(path->dentry);
@@ -1799,11 +1799,11 @@ struct dentry_operations afs_dentry_operations = {
 
 #if defined(HAVE_LINUX_INODE_OPERATIONS_CREATE_NOEXCL)
 static int
-afs_linux_create(struct mnt_idmap *idmap, struct inode *dip,
+afs_linux_create(afs_mnt_idmap_t *idmap, struct inode *dip,
 		 struct dentry *dp, umode_t mode)
 #elif defined(IOP_TAKES_MNT_IDMAP)
 static int
-afs_linux_create(struct mnt_idmap *idmap, struct inode *dip,
+afs_linux_create(afs_mnt_idmap_t *idmap, struct inode *dip,
 		 struct dentry *dp, umode_t mode, bool excl)
 #elif defined(IOP_TAKES_USER_NAMESPACE)
 static int
@@ -2293,7 +2293,7 @@ afs_linux_unlink(struct inode *dip, struct dentry *dp)
 
 #if defined(IOP_TAKES_MNT_IDMAP)
 static int
-afs_linux_symlink(struct mnt_idmap *idmap, struct inode *dip,
+afs_linux_symlink(afs_mnt_idmap_t *idmap, struct inode *dip,
 		  struct dentry *dp, const char *target)
 #elif defined(IOP_TAKES_USER_NAMESPACE)
 static int
@@ -2331,11 +2331,11 @@ out:
 }
 #if defined(HAVE_LINUX_INODE_OPERATIONS_MKDIR_RETURN_DENTRY)
 static struct dentry *
-afs_linux_mkdir(struct mnt_idmap *idmap, struct inode *dip,
+afs_linux_mkdir(afs_mnt_idmap_t *idmap, struct inode *dip,
 		struct dentry *dp, umode_t mode)
 #elif defined(IOP_TAKES_MNT_IDMAP)
 static int
-afs_linux_mkdir(struct mnt_idmap *idmap, struct inode *dip,
+afs_linux_mkdir(afs_mnt_idmap_t *idmap, struct inode *dip,
 		struct dentry *dp, umode_t mode)
 #elif defined(IOP_TAKES_USER_NAMESPACE)
 static int
@@ -2424,7 +2424,7 @@ afs_linux_rmdir(struct inode *dip, struct dentry *dp)
 
 #if defined(IOP_TAKES_MNT_IDMAP)
 static int
-afs_linux_rename(struct mnt_idmap *idmap,
+afs_linux_rename(afs_mnt_idmap_t *idmap,
 		 struct inode *oldip, struct dentry *olddp,
 		 struct inode *newip, struct dentry *newdp,
 		 unsigned int flags)
@@ -4184,7 +4184,7 @@ done:
 
 #if defined(IOP_TAKES_MNT_IDMAP)
 static int
-afs_linux_permission(struct mnt_idmap *idmap, struct inode *ip, int mode)
+afs_linux_permission(afs_mnt_idmap_t *idmap, struct inode *ip, int mode)
 #elif defined(IOP_TAKES_USER_NAMESPACE)
 static int
 afs_linux_permission(struct user_namespace *mnt_userns, struct inode *ip, int mode)
