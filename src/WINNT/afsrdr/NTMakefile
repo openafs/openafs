@@ -145,9 +145,7 @@ install: clean-build clean-kernel-fs clean-kernel-lib clean-npdll \
          AFS_component_version_number.h $(OUT)\ddkbuild.cmd $(OUT)\ddkclean.cmd \
          kernel\fs\AFSRedirInstall.inf \
          kernel\lib\AFSRedirLibInstall.inf
-!IF !EXIST(build\$(CPU))
         $(MKDIR) build\$(CPU)
-!ENDIF
         cd tools\gettrace
         $(MAKE) -f ntmakefile install
         cd ..\settrace

@@ -219,7 +219,7 @@ COPY = -copy
 DEL = -del
 !ENDIF
 !IF !DEFINED(MKDIR)
-MKDIR = -md
+MKDIR = $(SRC)\config\mkdirp.cmd
 !ENDIF
 !IF !DEFINED(REN)
 REN = ren
