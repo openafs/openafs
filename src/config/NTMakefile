@@ -35,12 +35,9 @@ $(INCFILEDIR)\afsconfig.h: afsconfig-windows.h
 	$(COPY) $? $@
 
 idirs: doclink
-		$(MKDIR) $(SRC)\WINNT\afsrdr\build
 		$(MKDIR) $(SRC)\WINNT\afsrdr\build\$(CPU)
-		$(MKDIR) $(OJT)
 		$(MKDIR) $(OJT)\afs
 		$(MKDIR) $(OJT)\audit
-		$(MKDIR) $(OJT)\auth
 		$(MKDIR) $(OJT)\auth\test
 		$(MKDIR) $(OJT)\bozo
 		$(MKDIR) $(OJT)\bubasics
@@ -49,28 +46,21 @@ idirs: doclink
 		$(MKDIR) $(OJT)\butc
 		$(MKDIR) $(OJT)\butm
 		$(MKDIR) $(OJT)\bu_utils
-		$(MKDIR) $(OJT)\cmd
 		$(MKDIR) $(OJT)\cmd\test
-		$(MKDIR) $(OJT)\comerr
 		$(MKDIR) $(OJT)\comerr\test
 		$(MKDIR) $(OJT)\config
-		$(MKDIR) $(OJT)\crypto
 		$(MKDIR) $(OJT)\crypto\hcrypto
 		$(MKDIR) $(OJT)\crypto\rfc3961
-		$(MKDIR) $(OJT)\dir
 		$(MKDIR) $(OJT)\dir\test
 		$(MKDIR) $(OJT)\finale
 		$(MKDIR) $(OJT)\fsint
-		$(MKDIR) $(OJT)\kauth
 		$(MKDIR) $(OJT)\kauth\test
 		$(MKDIR) $(OJT)\libacl
 		$(MKDIR) $(OJT)\opr
 		$(MKDIR) $(OJT)\roken
 		$(MKDIR) $(OJT)\tests
-		$(MKDIR) $(OJT)\libadmin
 		$(MKDIR) $(OJT)\libadmin\adminutil
 		$(MKDIR) $(OJT)\libadmin\bos
-		$(MKDIR) $(OJT)\libadmin\cfg
 		$(MKDIR) $(OJT)\libadmin\cfg\test
 		$(MKDIR) $(OJT)\libadmin\client
 		$(MKDIR) $(OJT)\libadmin\kas
@@ -80,13 +70,10 @@ idirs: doclink
 		$(MKDIR) $(OJT)\libafsauthent
 		$(MKDIR) $(OJT)\libafscp
 		$(MKDIR) $(OJT)\libafsrpc
-		$(MKDIR) $(OJT)\lwp
 		$(MKDIR) $(OJT)\lwp\test
-		$(MKDIR) $(OJT)\procmgmt
 		$(MKDIR) $(OJT)\procmgmt\test
 		$(MKDIR) $(OJT)\ptserver
 		$(MKDIR) $(OJT)\tptserver
-		$(MKDIR) $(OJT)\rx
 		$(MKDIR) $(OJT)\rx\test
 		$(MKDIR) $(OJT)\rxdebug
 		$(MKDIR) $(OJT)\rxgen
@@ -95,49 +82,34 @@ idirs: doclink
 		$(MKDIR) $(OJT)\sys
 		$(MKDIR) $(OJT)\tbutc
 		$(MKDIR) $(OJT)\tvolser
-		$(MKDIR) $(OJT)\tools
 		$(MKDIR) $(OJT)\tools\rxperf
 		$(MKDIR) $(OJT)\dviced
 		$(MKDIR) $(OJT)\dvolser
 		$(MKDIR) $(OJT)\ubik
 		$(MKDIR) $(OJT)\tubik
 		$(MKDIR) $(OJT)\update
-		$(MKDIR) $(OJT)\usd
 		$(MKDIR) $(OJT)\usd\test
-		$(MKDIR) $(OJT)\util
 		$(MKDIR) $(OJT)\util\test
 		$(MKDIR) $(OJT)\viced
 		$(MKDIR) $(OJT)\vlserver
-		$(MKDIR) $(OJT)\vol
 		$(MKDIR) $(OJT)\vol\test
 		$(MKDIR) $(OJT)\volser
 		$(MKDIR) $(OJT)\xstat
-		$(MKDIR) $(OJT)\WINNT
 		$(MKDIR) $(OJT)\WINNT\afsadmsvr
-		$(MKDIR) $(OJT)\WINNT\afsapplib
 		$(MKDIR) $(OJT)\WINNT\afsapplib\lang
 		$(MKDIR) $(OJT)\WINNT\afsapplib\test
 		$(MKDIR) $(OJT)\WINNT\afsclass
 		$(MKDIR) $(OJT)\WINNT\afsd
-		$(MKDIR) $(OJT)\WINNT\afslegal
 		$(MKDIR) $(OJT)\WINNT\afslegal\lang
-		$(MKDIR) $(OJT)\WINNT\afsrdr
-		$(MKDIR) $(OJT)\WINNT\afsrdr\tools
 		$(MKDIR) $(OJT)\WINNT\afsrdr\tools\authgroup
 		$(MKDIR) $(OJT)\WINNT\afsrdr\tools\gettrace
 		$(MKDIR) $(OJT)\WINNT\afsrdr\tools\settrace
 		$(MKDIR) $(OJT)\WINNT\afsrdr\tools\crash
-		$(MKDIR) $(OJT)\WINNT\afsreg
 		$(MKDIR) $(OJT)\WINNT\afsreg\test
-		$(MKDIR) $(OJT)\WINNT\afssvrcfg
 		$(MKDIR) $(OJT)\WINNT\afssvrcfg\lang
-		$(MKDIR) $(OJT)\WINNT\afssvrcpa
 		$(MKDIR) $(OJT)\WINNT\afssvrcpa\lang
-		$(MKDIR) $(OJT)\WINNT\afssvrmgr
 		$(MKDIR) $(OJT)\WINNT\afssvrmgr\lang
-		$(MKDIR) $(OJT)\WINNT\afsusrmgr
 		$(MKDIR) $(OJT)\WINNT\afsusrmgr\lang
-		$(MKDIR) $(OJT)\WINNT\afs_setup_utils
 		$(MKDIR) $(OJT)\WINNT\afs_setup_utils\lang
 		$(MKDIR) $(OJT)\WINNT\afs_setup_utils\_isuser
 		$(MKDIR) $(OJT)\WINNT\afs_setup_utils\GetWebDll
@@ -145,56 +117,37 @@ idirs: doclink
 		$(MKDIR) $(OJT)\WINNT\afsrdr\kernel
 		$(MKDIR) $(OJT)\WINNT\afsrdr\npdll
 		$(MKDIR) $(OJT)\WINNT\bosctlsvc
-		$(MKDIR) $(OJT)\WINNT\client_config
 		$(MKDIR) $(OJT)\WINNT\client_config\lang
-		$(MKDIR) $(OJT)\WINNT\client_cpa
 		$(MKDIR) $(OJT)\WINNT\client_cpa\lang
-		$(MKDIR) $(OJT)\WINNT\client_creds
 		$(MKDIR) $(OJT)\WINNT\client_creds\lang
-		$(MKDIR) $(OJT)\WINNT\client_exp
 		$(MKDIR) $(OJT)\WINNT\client_exp\lang
 		$(MKDIR) $(OJT)\WINNT\client_osi
-		$(MKDIR) $(OJT)\WINNT\eventlog
 		$(MKDIR) $(OJT)\WINNT\eventlog\lang
 		$(MKDIR) $(OJT)\WINNT\eventlog\test
-		$(MKDIR) $(OJT)\WINNT\install
 		$(MKDIR) $(OJT)\WINNT\install\InstallShield5
 		$(MKDIR) $(OJT)\WINNT\install\loopback
 		$(MKDIR) $(OJT)\WINNT\install\NSIS
-		$(MKDIR) $(OJT)\WINNT\install\wix
 		$(MKDIR) $(OJT)\WINNT\install\wix\custom
 		$(MKDIR) $(OJT)\WINNT\install\wix\uninstall
 		$(MKDIR) $(OJT)\WINNT\install\Win9x
-		$(MKDIR) $(OJT)\WINNT\license
 		$(MKDIR) $(OJT)\WINNT\license\lang
 		$(MKDIR) $(OJT)\WINNT\netidmgr_plugin
-		$(MKDIR) $(OJT)\WINNT\pthread
 		$(MKDIR) $(OJT)\WINNT\pthread\test
 		$(MKDIR) $(OJT)\WINNT\talocale
 		$(MKDIR) $(OJT)\WINNT\talocale_unicode
 		$(MKDIR) $(OJT)\WINNT\win9xpanel
-		$(MKDIR) $(DESTDIR)
-		$(MKDIR) $(DESTDIR)\include
 		$(MKDIR) $(DESTDIR)\include\afs
 		$(MKDIR) $(DESTDIR)\include\hcrypto
 		$(MKDIR) $(DESTDIR)\include\opr
 		$(MKDIR) $(DESTDIR)\include\rx
 		$(MKDIR) $(DESTDIR)\include\WINNT
-		$(MKDIR) $(DESTDIR)\lib
 		$(MKDIR) $(DESTDIR)\lib\afs
 		$(MKDIR) $(DESTDIR)\lib\win95
 		$(MKDIR) $(DESTDIR)\bin
 		$(MKDIR) $(DESTDIR)\etc
-		$(MKDIR) $(DESTDIR)\WinInstall
 		$(MKDIR) $(DESTDIR)\WinInstall\Config
 		$(MKDIR) $(DESTDIR)\WinInstall\Dll
-		$(MKDIR) $(DESTDIR)\root.server
-		$(MKDIR) $(DESTDIR)\root.server\usr
-		$(MKDIR) $(DESTDIR)\root.server\usr\afs
 		$(MKDIR) $(DESTDIR)\root.server\usr\afs\bin
-		$(MKDIR) $(DESTDIR)\root.client
-		$(MKDIR) $(DESTDIR)\root.client\usr
-		$(MKDIR) $(DESTDIR)\root.client\usr\vice
 		$(MKDIR) $(DESTDIR)\root.client\usr\vice\etc
 	$(COPY) AFSCONFIG-WINDOWS.H $(DESTDIR)\include\afs\afsconfig.h
 
