@@ -823,10 +823,10 @@
     Negative ACL Permissions</link>.</para>
 
     <para>You can change any ACL on which you already have the <emphasis role="bold">a</emphasis> permission. You always have the
-    <emphasis role="bold">a</emphasis> permission on the ACL of every directory that you own, even if you accidentally remove that
-    permission from the ACL. (The <emphasis role="bold">ls -ld</emphasis> command reports a directory's owner.) Your system
-    administrator normally designates you as the owner of your home directory and its subdirectories, and you possibly own other
-    directories also.</para>
+    <emphasis role="bold">a</emphasis> permission on the ACL of every directory in a volume whose root directory you own, even if
+    you accidentally remove that permission from the ACL. (The <emphasis role="bold">ls -ld</emphasis> command reports a
+    directory's owner.) Your system administrator normally designates you as the owner of your home directory, which is usually
+    the root directory of your own volume.</para>
 
     <para>If an ACL entry already exists for the user or group you specify, then the new permissions completely replace the existing
     permissions rather than being added to them. In other words, when issuing the <emphasis role="bold">fs setacl</emphasis>
@@ -1244,8 +1244,9 @@
     role="bold">fs setacl</emphasis> command. When you include this flag, you can create entries on either the normal permissions or
     the negative permissions section of the ACL, but not on both at once.</para>
 
-    <para>Remember to create an entry for yourself. As the owner of the directory, you always have the <emphasis
-    role="bold">a</emphasis> (<emphasis role="bold">administer</emphasis>) permission required to replace a deleted entry, but the
+    <para>Remember to create an entry for yourself. If you own the root directory of the volume, as you usually do for your home
+    volume, you always have the <emphasis role="bold">a</emphasis> (<emphasis role="bold">administer</emphasis>) permission
+    required to replace a deleted entry, but the
     effects the effects of a missing ACL entry can be confusing enough to make it difficult to realize that the problem is a missing
     entry. In particular, the lack of the <emphasis role="bold">l</emphasis> (<emphasis role="bold">lookup</emphasis>) permission
     prevents you from using any shorthand notation in pathnames (such as a period for the current working directory or two periods

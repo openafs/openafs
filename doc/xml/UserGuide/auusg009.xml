@@ -122,7 +122,7 @@
           </listitem>
         </itemizedlist>
 
-        <para>If you do not have the necessary permissions but own the directory, you always have the <emphasis
+        <para>If you do not have the necessary permissions but own the root directory of the volume, you always have the <emphasis
         role="bold">a</emphasis> (<emphasis role="bold">administer</emphasis>) permission even if you do not appear on the ACL.
         Issue the <emphasis role="bold">fs setacl</emphasis> command to grant yourself the necessary permissions. For complete
         instructions, see <link linkend="HDRWQ54">Changing an ACL</link>.</para>
@@ -202,9 +202,10 @@
 
     <orderedlist>
       <listitem>
-        <para>If you own the directory from which you have accidentally removed your ACL entry, then you actually still have the
-        <emphasis role="bold">a</emphasis> (<emphasis role="bold">administer</emphasis>) permission even if it does not appear on
-        the ACL. You normally own your home directory and all of its subdirectories, for instance. Issue the <emphasis
+        <para>If you own the root directory of the volume that contains the directory from which you have accidentally removed your
+        ACL entry, then you actually still have the <emphasis role="bold">a</emphasis> (<emphasis
+        role="bold">administer</emphasis>) permission even if it does not appear on the ACL. You normally own your home directory,
+        which is usually the root directory of your own volume, for instance. Issue the <emphasis
         role="bold">fs setacl</emphasis> command to grant yourself all other permissions. For complete instructions, see <link
         linkend="HDRWQ55">To Add, Remove, or Edit Normal ACL Permissions</link>. <programlisting>
    % <emphasis role="bold">fs setacl  -dir</emphasis> &lt;<replaceable>directory</replaceable>&gt; <emphasis role="bold">-acl &lt;</emphasis><replaceable>your_username</replaceable>&gt; <emphasis

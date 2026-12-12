@@ -87,9 +87,9 @@ subdirectory had obsolete entries on it.
 =head1 PRIVILEGE REQUIRED
 
 The issuer must have the C<a> (administer) permission on each directory's
-ACL (or the ACL of each file's parent directory); the directory's owner
-and the members of the system:administrators group have the right
-implicitly, even if it does not appear on the ACL.
+ACL (or the ACL of each file's parent directory); the owner of the
+volume's root directory and the members of the system:administrators group
+have the right implicitly, even if it does not appear on the ACL.
 
 =head1 SEE ALSO
 

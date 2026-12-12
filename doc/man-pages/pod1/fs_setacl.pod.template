@@ -69,8 +69,9 @@ When including the B<-clear> option, be sure to reinstate an entry for
 each directory's owner that includes at least the C<l> (lookup)
 permission. Without that permission, it is impossible to resolve the "dot"
 (C<.>) and "dot dot" (C<..>) shorthand from within the directory. (The
-directory's owner does implicitly have the C<a> (administer) permission
-even on a cleared ACL, but must know to use it to add other permissions.)
+owner of the volume's root directory does implicitly have the C<a>
+(administer) permission even on a cleared ACL, but must know to use it to
+add other permissions.)
 
 =head1 OPTIONS
 

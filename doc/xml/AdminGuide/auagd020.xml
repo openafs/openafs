@@ -763,8 +763,8 @@
    fs: You don't have the required access permissions on 'dir/file path'
 </programlisting>
 
-      <para>Members of the <emphasis role="bold">system:administrators</emphasis> group and the directory's owner (as reported by
-      the <emphasis role="bold">ls -ld</emphasis> command) implicitly have the <emphasis role="bold">a</emphasis> (<emphasis
+      <para>Members of the <emphasis role="bold">system:administrators</emphasis> group and the owner of the volume's root directory
+      (as reported by the <emphasis role="bold">ls -ld</emphasis> command) implicitly have the <emphasis role="bold">a</emphasis> (<emphasis
       role="bold">administer</emphasis>) permission on every directory's ACL, and can use the <emphasis role="bold">fs
       setacl</emphasis> command to grant themselves the required permissions; for instructions, see <link linkend="HDRWQ573">Setting
       ACL Entries</link>.</para>
@@ -884,8 +884,9 @@
     include the <emphasis role="bold">-negative</emphasis> flag.</para>
 
     <para>You must have the <emphasis role="bold">a</emphasis> (<emphasis role="bold">administer</emphasis>) permission on an ACL to
-    edit it. The owner of a directory (as reported by the <emphasis role="bold">ls -ld</emphasis>) command and members of the
-    <emphasis role="bold">system:administrators</emphasis> group always implicitly have it on every ACL. By default, members of the
+    edit it. Members of the <emphasis role="bold">system:administrators</emphasis> group always implicitly have it on every
+    ACL, and the owner of a volume's root directory (as reported by the <emphasis role="bold">ls -ld</emphasis> command)
+    implicitly has it on every ACL in that volume. By default, members of the
     <emphasis role="bold">system:administrators</emphasis> group also implicitly have the <emphasis role="bold">l</emphasis>
     (<emphasis role="bold">lookup</emphasis>) permission.</para>
 
@@ -1220,8 +1221,9 @@
     <emphasis role="bold">fs setacl</emphasis> command. When you include this flag, you can create entries on either the normal
     permissions or the negative permissions section of the ACL, but not on both at once.</para>
 
-    <para>Remember to create an entry that grants appropriate permissions to the directory's owner. The owner implicitly has the
-    <emphasis role="bold">a</emphasis> (<emphasis role="bold">administer</emphasis>) permission required to replace a deleted entry,
+    <para>Remember to create an entry that grants appropriate permissions to the directory's owner. The owner of the volume's
+    root directory implicitly has the <emphasis role="bold">a</emphasis> (<emphasis role="bold">administer</emphasis>) permission
+    required to replace a deleted entry,
     but the effects of a missing ACL entry (particularly the lack of the <emphasis role="bold">lookup</emphasis> permission) can be
     so confusing that it becomes difficult for the owner to realize that the missing entry is causing the problems. <indexterm>
         <primary>fs commands</primary>

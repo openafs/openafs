@@ -272,8 +272,9 @@
       directory and its files. An ACL can contain up to about 20 entries for users, groups, or both; each entry lists a user or
       group and the permissions it possesses.</para>
 
-      <para>The owner of a directory and system administrators can always administer an ACL. Users automatically own their home
-      directories and subdirectories. Other non-owner users can define a directory's ACL only if specifically granted that
+      <para>The owner of a volume's root directory can always administer the ACLs in that volume, and system administrators can
+      always administer any ACL. Users automatically own their home directories, which are usually the root directories of their
+      own volumes. Other non-owner users can define a directory's ACL only if specifically granted that
       permission on the ACL. For more information on ACLs, see <link linkend="HDRWQ44">Protecting Your Directories and Files</link>
       .</para>
 
