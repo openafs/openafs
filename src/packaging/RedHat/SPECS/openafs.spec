@@ -414,26 +414,26 @@ export SOURCE_DATE_EPOCH=%{source_date_epoch}
 export CFLAGS="$RPM_OPT_FLAGS"
 
 ./configure \
-       --prefix=%{_prefix} \
-       --libdir=%{_libdir} \
-       --bindir=%{_bindir} \
-       --sbindir=%{_sbindir} \
-       --disable-strip-binaries \
-       --enable-debug \
-       --enable-transarc-paths \
-       --disable-fuse-client \
-       --with-linux-kernel-packaging \
 %if %{with kmod}
-       --enable-kernel-module \
-       --with-linux-kernel-headers=%{kernel_headers} \
+    --enable-kernel-module \
+    --with-linux-kernel-headers=%{kernel_headers} \
 %else
-       --disable-kernel-module \
+    --disable-kernel-module \
 %endif
-       --with-krb5 \
-       --with-swig \
 %if %{with supergroups}
-       --enable-supergroups \
+    --enable-supergroups \
 %endif
+    --prefix=%{_prefix} \
+    --libdir=%{_libdir} \
+    --bindir=%{_bindir} \
+    --sbindir=%{_sbindir} \
+    --disable-strip-binaries \
+    --enable-debug \
+    --enable-transarc-paths \
+    --disable-fuse-client \
+    --with-linux-kernel-packaging \
+    --with-krb5 \
+    --with-swig
 
 make %{_smp_mflags} only_libafs_tree
 
