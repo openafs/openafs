@@ -1,5 +1,7 @@
 # Makefile to build the DocBook books.
 
+include @TOP_OBJDIR@/src/config/Makefile.config
+
 all: html pdf epub
 
 html:
@@ -25,6 +27,12 @@ check:
 	cd AdminRef && $(MAKE) check
 	cd QuickStartUnix && $(MAKE) check
 	cd UserGuide && $(MAKE) check
+
+install-html:
+	$(INSTALL_DATA) home.gif next.gif prev.gif up.gif $(DESTDIR)$(htmldir)
+	cd AdminGuide && $(MAKE) install-html
+	cd QuickStartUnix && $(MAKE) install-html
+	cd UserGuide && $(MAKE) install-html
 
 clean:
 	cd AdminGuide && $(MAKE) clean

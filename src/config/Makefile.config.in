@@ -18,6 +18,7 @@ exec_prefix=@exec_prefix@
 datarootdir=@datarootdir@
 datadir=@datadir@
 docdir=@docdir@
+htmldir=@htmldir@
 includedir=@includedir@
 libdir=@libdir@
 libexecdir=@libexecdir@

@@ -109,6 +109,11 @@ install_only_libafs: only_libafs install_dirs
 	$(INSTALL) -d $(DESTDIR)$(docdir)
 	$(INSTALL_DATA) $(srcdir)/LICENSE $(DESTDIR)$(docdir)/LICENSE
 
+install-html: html
+	$(INSTALL) -d $(DESTDIR)$(htmldir)
+	@IF_MANPAGES_HTML@cd doc/man-pages && $(MAKE) install-html
+	cd doc/xml && $(MAKE) install-html
+
 dest: all dest_dirs
 	$(MAKE) build COMPILE_PART2B=dest
 	-${INSTALL_DATA} ${srcdir}/LICENSE ${DEST}/LICENSE

@@ -71,6 +71,19 @@ install: man
 	    $(LN) -fs afsd.8 $(DESTDIR)$(mandir)/man8/afsd.fuse.8; \
 	fi
 
+.PHONY: install-html
+install-html: html
+	$(INSTALL) -d $(DESTDIR)$(htmldir)/man-pages
+	$(INSTALL_DATA) html/index.html html/style.css $(DESTDIR)$(htmldir)/man-pages
+	$(INSTALL) -d $(DESTDIR)$(htmldir)/man-pages/1
+	$(INSTALL_DATA) html/1/*.html $(DESTDIR)$(htmldir)/man-pages/1
+	$(INSTALL) -d $(DESTDIR)$(htmldir)/man-pages/3
+	$(INSTALL_DATA) html/3/*.html $(DESTDIR)$(htmldir)/man-pages/3
+	$(INSTALL) -d $(DESTDIR)$(htmldir)/man-pages/5
+	$(INSTALL_DATA) html/5/*.html $(DESTDIR)$(htmldir)/man-pages/5
+	$(INSTALL) -d $(DESTDIR)$(htmldir)/man-pages/8
+	$(INSTALL_DATA) html/8/*.html $(DESTDIR)$(htmldir)/man-pages/8
+
 clean:
 	rm -f pod?/*.pod
 	rm -rf man1 man3 man5 man8

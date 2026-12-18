@@ -33,6 +33,10 @@ $(BOOK).epub: check
 check: $(SRCS)
 	xmllint $(XSL_FLAGS) --nonet --noout --valid $(srcdir)/$(BOOK).xml
 
+install-html: index.html
+	$(INSTALL) -d $(DESTDIR)$(htmldir)/QuickStartUnix
+	$(INSTALL_DATA) *.html $(DESTDIR)$(htmldir)/QuickStartUnix
+
 clean:
 	rm -f *.aux *.epub *.fo *.html *.log *.out *.pdf
 

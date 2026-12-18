@@ -14,6 +14,8 @@ SRCS     = $(BOOK).xml auagd005.xml auagd006.xml auagd007.xml auagd008.xml \
 	   auagd014.xml auagd015.xml auagd017.xml auagd018.xml \
 	   auagd019.xml auagd020.xml auagd021.xml auagd022.xml auagd023.xml \
 	   auagd024.xml auagd025.xml $(VERSION).xml
+IMAGES   = cachmgr.png fserver1.png fserver2.png overview.png scout1.png \
+	   scout2.png scout3.png scout4.png vnode.png
 
 all: pdf html epub
 
@@ -34,6 +36,11 @@ $(BOOK).epub: check
 
 check: $(SRCS)
 	xmllint $(XSL_FLAGS) --nonet --noout --valid $(srcdir)/$(BOOK).xml
+
+install-html: index.html
+	$(INSTALL) -d $(DESTDIR)$(htmldir)/AdminGuide
+	$(INSTALL_DATA) *.html $(DESTDIR)$(htmldir)/AdminGuide
+	cd $(srcdir) && $(INSTALL_DATA) $(IMAGES) $(DESTDIR)$(htmldir)/AdminGuide
 
 clean:
 	rm -f *.aux *.epub *.fo *.html *.log *.out *.pdf
