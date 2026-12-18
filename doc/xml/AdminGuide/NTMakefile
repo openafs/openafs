@@ -75,6 +75,7 @@ XMLSRCS = \
         auagd023.xml \
         auagd024.xml \
         auagd025.xml \
+        auagd026.xml \
         $(VERSFILE).xml
 
 index.html: $(XMLSRCS)

@@ -13,7 +13,7 @@ SRCS     = $(BOOK).xml auagd005.xml auagd006.xml auagd007.xml auagd008.xml \
 	   auagd009.xml auagd010.xml auagd011.xml auagd012.xml auagd013.xml \
 	   auagd014.xml auagd015.xml auagd017.xml auagd018.xml \
 	   auagd019.xml auagd020.xml auagd021.xml auagd022.xml auagd023.xml \
-	   auagd024.xml auagd025.xml $(VERSION).xml
+	   auagd024.xml auagd025.xml auagd026.xml $(VERSION).xml
 IMAGES   = cachmgr.png fserver1.png fserver2.png overview.png scout1.png \
 	   scout2.png scout3.png scout4.png vnode.png
 

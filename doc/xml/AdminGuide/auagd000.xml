@@ -22,6 +22,7 @@
 <!ENTITY appendixB SYSTEM "auagd023.xml">
 <!ENTITY appendixC SYSTEM "auagd024.xml">
 <!ENTITY appendixD SYSTEM "auagd025.xml">
+<!ENTITY appendixE SYSTEM "auagd026.xml">
 ]>
 <book>
   <bookinfo>
@@ -103,5 +104,6 @@
   &appendixB;
   &appendixC;
   &appendixD;
+  &appendixE;
   <index></index>
 </book>
