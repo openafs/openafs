@@ -18,27 +18,21 @@
 
         <tbody>
           <row>
-            <entry>Add a new server encryption key</entry>
+            <entry>Add a server encryption key</entry>
 
-            <entry><emphasis role="bold">bos addkey</emphasis> and <emphasis role="bold">kas setpassword</emphasis></entry>
+            <entry><emphasis role="bold">asetkey add</emphasis></entry>
           </row>
 
           <row>
-            <entry>Inspect key checksums in the Authentication Database</entry>
+            <entry>Display the server encryption keys</entry>
 
-            <entry><emphasis role="bold">kas examine</emphasis></entry>
-          </row>
-
-          <row>
-            <entry>Inspect key checksums in the <emphasis role="bold">KeyFile</emphasis></entry>
-
-            <entry><emphasis role="bold">bos listkeys</emphasis></entry>
+            <entry><emphasis role="bold">asetkey list</emphasis></entry>
           </row>
 
           <row>
             <entry>Remove an old server encryption key</entry>
 
-            <entry><emphasis role="bold">bos removekey</emphasis></entry>
+            <entry><emphasis role="bold">asetkey delete</emphasis></entry>
           </row>
         </tbody>
       </tgroup>
@@ -62,10 +56,11 @@
       <see>server encryption key</see>
     </indexterm>
 
-    <para>An encryption key is a string of octal numbers used to encrypt and decrypt packets of information. In AFS, a server
-    encryption key is the key used to protect information being transferred between AFS server processes and between them and their
-    clients. A server encryption key is essentially a password for a server process and like a user password is stored in the
-    Authentication Database.</para>
+    <para>In AFS, a server encryption key is the key used to protect information being transferred between AFS server processes
+    and between them and their clients. The server encryption key is the key of the AFS service principal, <emphasis
+    role="bold">afs/</emphasis><replaceable>cellname</replaceable> (or <emphasis role="bold">afs</emphasis> in some older cells),
+    in the Kerberos database. In this chapter, the Kerberos database means the place where your Kerberos realm keeps its
+    principals and their keys. In Microsoft Active Directory, each principal is an account in Active Directory.</para>
 
     <para>Maintaining your cell's server encryption keys properly is the most basic way to protect the information in your AFS
     filespace from access by unauthorized users.</para>
@@ -74,47 +69,23 @@
       <title>Keys and Mutual Authentication: A Review</title>
 
       <indexterm>
-        <primary>mutual authentication</primary>
-
-        <secondary>server encryption key's role</secondary>
-      </indexterm>
-
-      <indexterm>
         <primary>server encryption key</primary>
 
-        <secondary>role in mutual authentication</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>Ticket Granting Service</primary>
-      </indexterm>
-
-      <indexterm>
-        <primary>TGS</primary>
-      </indexterm>
-
-      <indexterm>
-        <primary>server ticket</primary>
-      </indexterm>
-
-      <indexterm>
-        <primary>session key</primary>
+        <secondary>in mutual authentication</secondary>
       </indexterm>
 
       <para>Server encryption keys play a central role in the mutual authentication between client and server processes in AFS. For
       a more detailed description of mutual authentication, see <link linkend="HDRWQ75">A More Detailed Look at Mutual
       Authentication</link>.</para>
 
-      <para>When a client wants to contact an AFS server, it first contacts the Ticket Granting Service (TGS) module of the
-      Authentication Server. After verifying the client's identity (based indirectly on the password of the human user whom the
-      client represents), the TGS gives the client a server ticket. This ticket is encrypted with the server's encryption key. (The
-      TGS also invents a second encryption key, called the session key, to be used only for a single episode of communication
-      between server and client. The server ticket and session key, together with other pieces of information, are collectively
-      referred to as a token.)</para>
+      <para>When a client wants to contact an AFS server, it first obtains a service ticket for the AFS service principal from
+      the Kerberos KDC. This ticket is encrypted with the server encryption key. (The KDC also invents a second encryption key,
+      called the session key, to be used only for a single episode of communication between server and client. The ticket and
+      session key, together with other pieces of information, are collectively referred to as a token.)</para>
 
-      <para>The client cannot read the server ticket or token because it does not know the server encryption key. However, the
-      client sends it to the AFS server along with service requests, because the ticket proves to the AFS server processes that it
-      has already authenticated with the TGS. AFS servers trust the TGS to grant tickets only to valid clients. The fact that the
+      <para>The client cannot read the ticket because it does not know the server encryption key. However, the client sends it to
+      the AFS server along with service requests, because the ticket proves to the AFS server processes that the client has
+      already authenticated with the KDC. AFS servers trust the KDC to grant tickets only to valid clients. The fact that the
       client possesses a ticket encrypted with the server's encryption key proves to the server that the client is valid. On the
       other hand, the client assumes that only a genuine AFS server knows the server encryption key needed to decrypt the ticket.
       The server's ability to decrypt the ticket and understand its contents proves to the client that the server is
@@ -126,171 +97,87 @@
 
       <para>As you maintain your cell's server encryption keys, keep the following in mind. <itemizedlist>
           <listitem>
-            <para>Change the key frequently to enhance your cell's security. Changing the key at least once a month is strongly
-            recommended.</para>
-
-            <indexterm>
-              <primary>server encryption key</primary>
-
-              <secondary>changing frequently</secondary>
-            </indexterm>
-          </listitem>
-
-          <listitem>
-            <para>The AFS server encryption key currently in use is stored in two places. When you add a new key, you must make
-            changes in both places and make them in the correct order, as instructed in <link linkend="HDRWQ362">Adding Server
-            Encryption Keys</link>. Failure to follow the instructions can seriously impair cell functioning, as clients and servers
-            become unable to communicate. The two storage sites for the current server encryption key are the following:
+            <para>The server encryption key is stored in two places:
             <orderedlist>
                 <listitem>
-                  <para>The file <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis> on the local disk of every file server
-                  machine. The file can list more than one key, each with an associated numerical identifier, the key version number
-                  or kvno. A client token records the key version number of the key used to seal it, and the server process
-                  retrieves the appropriate key from this file when the client presents the token.</para>
-
-                  <indexterm>
-                    <primary>key version number</primary>
-
-                    <secondary>defined</secondary>
-                  </indexterm>
-
-                  <indexterm>
-                    <primary>kvno</primary>
-
-                    <secondary></secondary>
-
-                    <see>key version number</see>
-                  </indexterm>
-
-                  <indexterm>
-                    <primary>KeyFile file</primary>
-
-                    <secondary>storage site for server encryption keys</secondary>
-                  </indexterm>
-
-                  <indexterm>
-                    <primary>files</primary>
-
-                    <secondary>/usr/afs/etc/KeyFile</secondary>
-                  </indexterm>
-
-                  <indexterm>
-                    <primary>server encryption key</primary>
-
-                    <secondary>KeyFile file</secondary>
-                  </indexterm>
+                  <para>In the Kerberos database, as the key of the AFS service principal. The KDC uses the key to encrypt the
+                  tickets it gives to clients.</para>
                 </listitem>
 
                 <listitem>
-                  <para>The <emphasis role="bold">afs</emphasis> entry in the Authentication Database. The current server encryption
-                  key is in the entry's password field, just like an individual user's scrambled password. The Authentication
-                  Server's Ticket Granting Service (TGS) uses this key to encrypt the tokens it gives to clients. There is only a
-                  single key in the entry, because the TGS never needs to read existing tokens, but only to generate new ones by
-                  using the current key.</para>
+                  <para>On the local disk of every AFS server machine, in one of the following files in the <emphasis
+                  role="bold">/usr/afs/etc</emphasis> directory: <variablelist>
+                      <varlistentry>
+                        <term><emphasis role="bold">KeyFileExt</emphasis></term>
 
-                  <indexterm>
-                    <primary>server encryption key</primary>
+                        <listitem>
+                          <para>Non-DES keys, such as AES keys, in OpenAFS 1.8.x and later. New keys are normally of this
+                          kind.</para>
+                        </listitem>
+                      </varlistentry>
 
-                    <secondary>Authentication Database</secondary>
-                  </indexterm>
+                      <varlistentry>
+                        <term><emphasis role="bold">KeyFile</emphasis></term>
 
-                  <indexterm>
-                    <primary>Authentication Database</primary>
+                        <listitem>
+                          <para>Legacy single DES keys, for cells that have not been upgraded to the rxkad-k5 extension. Single DES
+                          is not secure.</para>
+                        </listitem>
+                      </varlistentry>
 
-                    <secondary>site for AFS server encryption key</secondary>
-                  </indexterm>
+                      <varlistentry>
+                        <term><emphasis role="bold">rxkad.keytab</emphasis></term>
 
-                  <indexterm>
-                    <primary>Authentication Database</primary>
+                        <listitem>
+                          <para>Non-DES keys in Kerberos keytab format, in OpenAFS 1.6.x only. When you upgrade to OpenAFS 1.8.x,
+                          use the <emphasis role="bold">akeyconvert</emphasis> command to copy these keys into the <emphasis
+                          role="bold">KeyFileExt</emphasis> file.</para>
+                        </listitem>
+                      </varlistentry>
+                    </variablelist></para>
 
-                    <secondary>afs entry</secondary>
-                  </indexterm>
+                  <para>Each file can list more than one key, each with an associated numerical identifier, the key version
+                  number or kvno, and an encryption type. A client token records the key version number of the key used to seal
+                  it, and the server process retrieves the appropriate key when the client presents the token.</para>
                 </listitem>
               </orderedlist></para>
 
-            <para>For instructions on creating the initial <emphasis role="bold">afs</emphasis> entry and <emphasis
-            role="bold">KeyFile</emphasis> files as you install your cell's first server machine, see the OpenAFS Quick
+            <para>For instructions on creating the AFS service principal and the initial <emphasis
+            role="bold">KeyFileExt</emphasis> file as you install your cell's first server machine, see the OpenAFS Quick
             Beginnings.</para>
           </listitem>
 
           <listitem>
-            <para>At any specific time, the tokens that the Authentication Server's Ticket Granting Service gives to clients are
-            sealed with only one of the server encryption keys, namely the one stored in the <emphasis role="bold">afs</emphasis>
-            entry in the Authentication Database.</para>
+            <para>This chapter describes only the keys in the <emphasis role="bold">KeyFileExt</emphasis> file. For single DES
+            keys, see the <emphasis role="bold">asetkey</emphasis> reference page in the OpenAFS Administration Reference. For
+            cells that still use the kaserver, see <link linkend="KAS_HDRWQ355">Managing Server Encryption Keys with the
+            kaserver</link>.</para>
           </listitem>
 
           <listitem>
-            <para>When you add a new server encryption key, you cannot immediately remove the former key from the <emphasis
-            role="bold">/usr/afs/etc/KeyFile</emphasis> file on the local disk of every AFS server machine. Any time that you add a
-            new key, it is likely that some clients still have valid, unexpired tokens sealed with the previous key. The more
-            frequently you change the server encryption key, the more such tickets there are likely to be. To be able to grant
-            service appropriately to clients with such tokens, an AFS server process must still be able to access the server
-            encryption key used to seal it.</para>
-
-            <para>You can safely delete an old server encryption key only when it is certain that no clients have tokens sealed with
-            that key. In general, wait a period of time at least as long as the maximum token lifetime in your cell. By default, the
-            maximum token lifetime for users is 25 hours (except for users whose Authentication Database entries were created by
-            using the 3.0 version of AFS, for whom the default is 100 hours). You can use the <emphasis
-            role="bold">-lifetime</emphasis> argument to the <emphasis role="bold">kas setfields</emphasis> command to change this
-            default.</para>
-
-            <para>Instructions for removing obsolete keys appear in <link linkend="HDRWQ368">Removing Server Encryption
-            Keys</link>.</para>
+            <para>As soon as you create a new key in the Kerberos database, the KDC uses it to encrypt new tickets. Tokens formed
+            from those tickets work only on server machines that have the new key, so add the new key to every server machine as
+            soon as possible, as instructed in <link linkend="HDRWQ362">Adding Server Encryption Keys</link>.</para>
           </listitem>
 
           <listitem>
-            <para>You create a new AFS server encryption key in much the same way regular users change their passwords, by providing
-            a character string that is converted into an encryption key automatically. See <link linkend="HDRWQ362">Adding Server
-            Encryption Keys</link>.</para>
-
-            <indexterm>
-              <primary>server encryption key</primary>
-
-              <secondary>password-like nature</secondary>
-            </indexterm>
+            <para>When you add a new server encryption key, you cannot immediately remove the former key. Clients possibly still
+            have valid, unexpired tokens sealed with the former key. Wait at least as long as the maximum token lifetime in your
+            cell (see <link linkend="Header_82">Setting Default Token Lifetimes for Users</link>) before removing it, as
+            instructed in <link linkend="HDRWQ368">Removing Server Encryption Keys</link>.</para>
           </listitem>
 
           <listitem>
             <para>In addition to using server encryption keys when communicating with clients, the server processes use them to
             protect communications with other server processes. Therefore, all server machines in your cell must have the same
-            version of the <emphasis role="bold">KeyFile</emphasis> file. The easiest way to maintain consistency
-            is to use the Update Server to distribute the contents of the system control machine's
-            <emphasis role="bold">/usr/afs/etc</emphasis> directory to all of the other server machines. There are two implications:
-            <itemizedlist>
-                <listitem>
-                  <para>You must run the <emphasis role="bold">upserver</emphasis> process on the system control machine and an
-                  <emphasis role="bold">upclientetc</emphasis> process on all other server machines that references the system
-                  control machine. The OpenAFS Quick Beginnings explains how to install both processes. For instructions on
-                  verifying that the Update Server processes are running, see <link linkend="HDRWQ158">Displaying Process Status and
-                  Information from the BosConfig File</link>.</para>
-
-                  <indexterm>
-                    <primary>Update Server</primary>
-
-                    <secondary>distributor of KeyFile file</secondary>
-                  </indexterm>
-                </listitem>
-
-                <listitem>
-                  <para>Change the <emphasis role="bold">KeyFile</emphasis> file only on the system control machine (except in the
-                  types of emergencies discussed in <link linkend="HDRWQ370">Handling Server Encryption Key Emergencies</link>). Any
-                  changes you make on other server machines are overwritten the next time the <emphasis
-                  role="bold">upclientetc</emphasis> process retrieves the contents of the system control machine's <emphasis
-                  role="bold">/usr/afs/etc</emphasis> directory. By default, this happens every five minutes.</para>
-
-                  <indexterm>
-                    <primary>system control machine</primary>
-
-                    <secondary>source for common KeyFile file</secondary>
-                  </indexterm>
-                </listitem>
-              </itemizedlist></para>
+            keys. Each time you create a keytab for the AFS service principal, the KDC generates a new key, so use the same keytab
+            when adding the key on every server machine, and copy it to the server machines by a secure method.</para>
           </listitem>
 
           <listitem>
-            <para>Never edit the <emphasis role="bold">KeyFile</emphasis> directly with a text editor. Instead, always use the
-            appropriate <emphasis role="bold">bos</emphasis> commands as instructed in <link linkend="HDRWQ362">Adding Server
-            Encryption Keys</link> and <link linkend="HDRWQ368">Removing Server Encryption Keys</link>.</para>
+            <para>Never edit the key files directly. Instead, always use the <emphasis role="bold">asetkey</emphasis> command as
+            instructed in <link linkend="HDRWQ362">Adding Server Encryption Keys</link> and <link linkend="HDRWQ368">Removing
+            Server Encryption Keys</link>.</para>
           </listitem>
         </itemizedlist></para>
     </sect2>
