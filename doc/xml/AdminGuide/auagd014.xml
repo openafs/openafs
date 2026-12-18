@@ -186,247 +186,40 @@
   <sect1 id="HDRWQ359">
     <title>Displaying Server Encryption Keys</title>
 
-    <para>To display the server encryption keys in the <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis> file on any file server
-    machine, use the <emphasis role="bold">bos listkeys</emphasis> command. Use the <emphasis role="bold">kas examine</emphasis>
-    command to display the key in the Authentication Database's <emphasis role="bold">afs</emphasis> entry.</para>
-
-    <indexterm>
-      <primary>checksum</primary>
-    </indexterm>
-
-    <indexterm>
-      <primary>server encryption key</primary>
-
-      <secondary>checksum displayed</secondary>
-    </indexterm>
-
-    <para>By default the commands do not display the actual string of octal digits that constitute a key, but rather a checksum, a
-    decimal number derived by encrypting a constant with the key. This prevents unauthorized users from easily accessing the actual
-    key, which they can then use to falsify or eavesdrop on protected communications. The <emphasis role="bold">bos
-    listkeys</emphasis> and <emphasis role="bold">kas examine</emphasis> commands generate the same checksum for a given key, so
-    displaying checksums rather than actual keys is generally sufficient. If you suspect that the keys differ in a way that the
-    checksums are not revealing, then you are probably experiencing authentication problems throughout your cell. The easiest
-    solution is to create a new server encryption key following the instructions in <link linkend="HDRWQ362">Adding Server
-    Encryption Keys</link> or <link linkend="HDRWQ370">Handling Server Encryption Key Emergencies</link>. Another common reason to
-    issue the <emphasis role="bold">bos listkeys</emphasis> command is to display the key version numbers currently in use, in
-    preparation for choosing the next one; here, the checksum is sufficient because the key itself is irrelevant.</para>
-
-    <para>If it is important to display the actual octal digits, include the <emphasis role="bold">-showkey</emphasis> argument to
-    both the <emphasis role="bold">bos listkeys</emphasis> and <emphasis role="bold">kas examine</emphasis> commands.</para>
-
-    <indexterm>
-      <primary>KeyFile file</primary>
-
-      <secondary>displaying</secondary>
-    </indexterm>
+    <para>To display the server encryption keys on a server machine, use the <emphasis role="bold">asetkey list</emphasis>
+    command on that machine. The command displays the actual keys, so do not display them where unauthorized users can see
+    them. To display the key version number of the AFS service principal in the Kerberos database, use the Kerberos
+    administration tools, such as the <emphasis role="bold">getprinc</emphasis> command of the MIT Kerberos <emphasis
+    role="bold">kadmin</emphasis> program.</para>
 
     <indexterm>
       <primary>displaying</primary>
 
-      <secondary>KeyFile file</secondary>
+      <secondary>server encryption keys</secondary>
     </indexterm>
 
     <indexterm>
-      <primary>server encryption key</primary>
+      <primary>asetkey command</primary>
 
-      <secondary>displaying from KeyFile file</secondary>
-    </indexterm>
-
-    <indexterm>
-      <primary>displaying</primary>
-
-      <secondary>server encryption keys in KeyFile file</secondary>
-    </indexterm>
-
-    <indexterm>
-      <primary>commands</primary>
-
-      <secondary>bos listkeys</secondary>
-    </indexterm>
-
-    <indexterm>
-      <primary>bos commands</primary>
-
-      <secondary>listkeys</secondary>
+      <secondary>list</secondary>
     </indexterm>
 
     <sect2 id="HDRWQ360">
-      <title>To display the KeyFile file</title>
+      <title>To display the server encryption keys</title>
 
       <orderedlist>
         <listitem>
-          <para>Verify that you are authenticated as a user listed in the <emphasis role="bold">/usr/afs/etc/UserList</emphasis>
-          file. If necessary, issue the <emphasis role="bold">bos listusers</emphasis> command, which is fully described in <link
-          linkend="HDRWQ593">To display the users in the UserList file</link>. <programlisting>
-   % <emphasis role="bold">bos listusers</emphasis> &lt;<replaceable>machine name</replaceable>&gt;
-</programlisting></para>
+          <para>Log in as the local superuser <emphasis role="bold">root</emphasis> on the server machine.</para>
         </listitem>
 
         <listitem>
-          <para>Issue the <emphasis role="bold">bos listkeys</emphasis> command to display the contents of one machine's <emphasis
-          role="bold">/usr/afs/etc/KeyFile</emphasis> file. <programlisting>
-   % <emphasis role="bold">bos listkeys</emphasis> &lt;<replaceable>machine name</replaceable>&gt; [<emphasis role="bold">-showkey</emphasis>]
-</programlisting></para>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">listk</emphasis></term>
-
-                <listitem>
-                  <para>Is the shortest acceptable abbreviation of <emphasis role="bold">listkeys</emphasis>.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">machine name</emphasis></term>
-
-                <listitem>
-                  <para>Names a file server machine. In the normal case, it is acceptable to name any machine, because correct cell
-                  functioning requires that the <emphasis role="bold">KeyFile</emphasis> file be the same on all of them.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-showkey</emphasis></term>
-
-                <listitem>
-                  <para>Displays the octal digits that constitute each key.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
-        </listitem>
-      </orderedlist>
-
-      <para>In the following example, the output displays a checksum for each server encryption key rather than the actual octal
-      digits. The penultimate line indicates when an administrator last changed the file, and the final line confirms that the
-      output is complete.</para>
-
-      <programlisting>
-   % <emphasis role="bold">bos listkeys fs1.example.com</emphasis>
-   key 0 has cksum 972037177
-   key 1 has cksum 2825165022
-   Keys last changed on Wed Jan 13 11:20:29 1999. 
-   All done.
-</programlisting>
-
-      <indexterm>
-        <primary>Authentication Database</primary>
-
-        <secondary>server encryption key</secondary>
-
-        <tertiary>displaying</tertiary>
-      </indexterm>
-
-      <indexterm>
-        <primary>displaying</primary>
-
-        <secondary>server encryption key from Authentication Database</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>afs entry in Authentication Database</primary>
-
-        <secondary>displaying</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>server encryption key</primary>
-
-        <secondary>displaying from Authentication Database</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>commands</primary>
-
-        <secondary>kas examine</secondary>
-      </indexterm>
-
-      <indexterm>
-        <primary>kas commands</primary>
-
-        <secondary>examine, to inspect afs key</secondary>
-      </indexterm>
-    </sect2>
-
-    <sect2 id="HDRWQ361">
-      <title>To display the afs key from the Authentication Database</title>
-
-      <orderedlist>
-        <listitem>
-          <para>Issue the <emphasis role="bold">kas examine</emphasis> command to display the <emphasis role="bold">afs</emphasis>
-          entry in the Authentication Database.</para>
-
-          <para>The Authentication Server performs its own authentication rather than accepting your existing AFS token. By default,
-          it authenticates your local (UNIX) identity, which possibly does not correspond to an AFS-privileged administrator.
-          Include the <emphasis role="bold">-admin</emphasis> argument to name an identity that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry. To verify that an entry has the flag,
-          issue the <emphasis role="bold">kas examine</emphasis> command as described in <link linkend="HDRWQ590">To check if the
-          ADMIN flag is set</link>.</para>
-
+          <para>Issue the <emphasis role="bold">asetkey list</emphasis> command to display the machine's server encryption
+          keys. Each line of the output shows the key type, the key version number, the encryption type, and the key.
           <programlisting>
-   % <emphasis role="bold">kas examine afs</emphasis> [<emphasis role="bold">-showkey</emphasis>]  \
-                 <emphasis role="bold">-admin</emphasis>  &lt;<replaceable>admin principal to use for authentication</replaceable>&gt;  
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-</programlisting>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">e</emphasis></term>
-
-                <listitem>
-                  <para>Is the shortest acceptable abbreviation of <emphasis role="bold">examine</emphasis>.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">afs</emphasis></term>
-
-                <listitem>
-                  <para>Designates the <emphasis role="bold">afs</emphasis> entry.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-showkey</emphasis></term>
-
-                <listitem>
-                  <para>Displays the octal digits that constitute the key.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-admin</emphasis></term>
-
-                <listitem>
-                  <para>Names an administrative account with the <computeroutput>ADMIN</computeroutput> flag on its Authentication
-                  Database entry, such as <emphasis role="bold">admin</emphasis>. The password prompt echoes it as admin_user. Enter
-                  the appropriate password as admin_password.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
+   # <emphasis role="bold">asetkey list</emphasis>
+</programlisting></para>
         </listitem>
       </orderedlist>
-
-      <para>In the following example, the <emphasis role="bold">admin</emphasis> user displays the <emphasis
-      role="bold">afs</emphasis> entry without using the <emphasis role="bold">-showkey</emphasis> flag. The second line shows the
-      key version number in parentheses and the key's checksum. The line that begins with the string <computeroutput>last
-      mod</computeroutput> reports the date on which the indicated administrator changed the key. There is no necessary relationship
-      between this date and the date reported by the <emphasis role="bold">bos listkeys</emphasis> command, because the latter date
-      changes for any type of change to the <emphasis role="bold">KeyFile</emphasis> file, not just a key addition. For a
-      description of the other lines in the output from the <emphasis role="bold">kas examine</emphasis> command, see its reference
-      page in the OpenAFS Administration Reference.</para>
-
-      <programlisting>
-   % <emphasis role="bold">kas examine afs  -admin admin</emphasis>
-   Administrator's (admin) password: &lt;<replaceable>admin_password</replaceable>&gt;
-   User data for afs
-    key (1) cksum is 2825165022, last cpw: no date
-    password will never expire.
-    An unlimited number of unsuccessful authentications is permitted.
-    entry expires on never. Max ticket lifetime 100.00 hours.
-    last mod on Wed Jan 13 11:21:36 1999 by admin
-    permit password reuse
-</programlisting>
     </sect2>
   </sect1>
 
@@ -849,7 +642,7 @@
           <para>Issue the <emphasis role="bold">bos listkeys</emphasis> command to display the key version number of each key you
           want to remove. The output also reveals whether it has been at least 25 hours since a new key was placed in the <emphasis
           role="bold">KeyFile</emphasis> file. For complete instructions for the <emphasis role="bold">bos listkeys</emphasis>
-          command, see <link linkend="HDRWQ360">To display the KeyFile file</link>. <programlisting>
+          command, see <link linkend="KAS_HDRWQ360">To display the KeyFile file</link>. <programlisting>
    % <emphasis role="bold">bos listkeys</emphasis> &lt;<replaceable>machine name</replaceable>&gt;
 </programlisting></para>
         </listitem>
@@ -858,7 +651,7 @@
           <para>Issue the <emphasis role="bold">kas examine</emphasis> command to verify that the key currently in the
           Authentication Database's <emphasis role="bold">afs</emphasis> entry does not have the same key version number as any of
           the keys you are removing from the <emphasis role="bold">KeyFile</emphasis> file. For detailed instructions for the
-          <emphasis role="bold">kas examine</emphasis> command, see <link linkend="HDRWQ361">To display the afs key from the
+          <emphasis role="bold">kas examine</emphasis> command, see <link linkend="KAS_HDRWQ361">To display the afs key from the
           Authentication Database</link>. <programlisting>
    % <emphasis role="bold">kas examine afs  -admin</emphasis> &lt;<replaceable>admin principal to use for authentication</replaceable>&gt;  
    Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
