@@ -367,121 +367,45 @@
     <title>Removing Server Encryption Keys</title>
 
     <indexterm>
-      <primary>removing</primary>
-
-      <secondary>server encryption key from KeyFile file</secondary>
-    </indexterm>
-
-    <indexterm>
       <primary>server encryption key</primary>
 
-      <secondary>removing from KeyFile file</secondary>
+      <secondary>removing</secondary>
     </indexterm>
 
     <indexterm>
-      <primary>KeyFile file</primary>
+      <primary>asetkey command</primary>
 
-      <secondary>removing server encryption key</secondary>
+      <secondary>delete</secondary>
     </indexterm>
 
-    <para>You can periodically remove old keys from the <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis> file to keep it to a
-    reasonable size. To avoid disturbing cell functioning, do not remove an old key until all tokens sealed with the key and held by
-    users or client processes have expired. After adding a new key, wait to remove old keys at least as long as the longest token
-    lifetime you use in your cell. For Authentication Database user entries created under AFS version 3.1 or higher, the default
-    token lifetime is 25 hours; for entries created under AFS version 3.0, it is 100 hours.</para>
+    <para>You can periodically remove old keys to keep the key files to a reasonable size. To avoid disturbing cell
+    functioning, do not remove an old key until all tokens sealed with the key and held by users or client processes have
+    expired. After adding a new key, wait to remove old keys at least as long as the longest token lifetime you use in your
+    cell.</para>
 
-    <para>There is no command for removing the key from the <emphasis role="bold">afs</emphasis> entry in the Authentication
-    Database, because the key field in that entry must never be empty. Use the <emphasis role="bold">kas setpassword</emphasis>
-    command to replace the <emphasis role="bold">afs</emphasis> key, but only as part of the complete procedure detailed in <link
-    linkend="HDRWQ363">To add a new server encryption key</link>.</para>
-
-    <para>Never remove from the <emphasis role="bold">KeyFile</emphasis> file the key that is currently in the <emphasis
-    role="bold">afs</emphasis> entry in the Authentication Database. AFS server processes become unable to decrypt the tickets that
-    clients present to them.</para>
+    <para>Never remove the key that has the same key version number as the AFS service principal in the Kerberos database. AFS
+    server processes become unable to decrypt the tickets that clients present to them.</para>
 
     <sect2 id="HDRWQ369">
-      <title>To remove a key from the KeyFile file</title>
+      <title>To remove a server encryption key</title>
 
       <orderedlist>
         <listitem>
-          <para>Verify that you are authenticated as a user listed in the <emphasis role="bold">/usr/afs/etc/UserList</emphasis>
-          file. If necessary, issue the <emphasis role="bold">bos listusers</emphasis> command, which is fully described in <link
-          linkend="HDRWQ593">To display the users in the UserList file</link>. <programlisting>
-   % <emphasis role="bold">bos listusers</emphasis> &lt;<replaceable>machine name</replaceable>&gt;
+          <para>Use the Kerberos administration tools to display the current key version number of the AFS service principal, so
+          that you do not remove that key. The following example uses the MIT Kerberos <emphasis role="bold">kadmin</emphasis>
+          program. <programlisting>
+   # <emphasis role="bold">kadmin</emphasis>
+   kadmin:  <emphasis role="bold">getprinc afs/</emphasis>&lt;<replaceable>cell name</replaceable>&gt;
+   kadmin:  <emphasis role="bold">quit</emphasis>
 </programlisting></para>
         </listitem>
 
         <listitem>
-          <para>Issue the <emphasis role="bold">bos listkeys</emphasis> command to display the key version number of each key you
-          want to remove. The output also reveals whether it has been at least 25 hours since a new key was placed in the <emphasis
-          role="bold">KeyFile</emphasis> file. For complete instructions for the <emphasis role="bold">bos listkeys</emphasis>
-          command, see <link linkend="KAS_HDRWQ360">To display the KeyFile file</link>. <programlisting>
-   % <emphasis role="bold">bos listkeys</emphasis> &lt;<replaceable>machine name</replaceable>&gt;
+          <para><emphasis role="bold">On every server machine in your cell</emphasis>, log in as the local superuser <emphasis
+          role="bold">root</emphasis> and issue the <emphasis role="bold">asetkey delete</emphasis> command to remove the keys
+          with the old key version number. <programlisting>
+   # <emphasis role="bold">asetkey delete rxkad_krb5</emphasis> &lt;<replaceable>kvno</replaceable>&gt;
 </programlisting></para>
-        </listitem>
-
-        <listitem>
-          <para>Issue the <emphasis role="bold">kas examine</emphasis> command to verify that the key currently in the
-          Authentication Database's <emphasis role="bold">afs</emphasis> entry does not have the same key version number as any of
-          the keys you are removing from the <emphasis role="bold">KeyFile</emphasis> file. For detailed instructions for the
-          <emphasis role="bold">kas examine</emphasis> command, see <link linkend="KAS_HDRWQ361">To display the afs key from the
-          Authentication Database</link>. <programlisting>
-   % <emphasis role="bold">kas examine afs  -admin</emphasis> &lt;<replaceable>admin principal to use for authentication</replaceable>&gt;  
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-</programlisting></para>
-
-          <indexterm>
-            <primary>commands</primary>
-
-            <secondary>bos removekey</secondary>
-          </indexterm>
-
-          <indexterm>
-            <primary>bos commands</primary>
-
-            <secondary>removekey</secondary>
-          </indexterm>
-        </listitem>
-
-        <listitem>
-          <para>Issue the <emphasis role="bold">bos removekey</emphasis> command to remove one or more server encryption keys from
-          the <emphasis role="bold">KeyFile</emphasis> file.</para>
-
-          <para>If you use the Update Server to distribute the contents of the system
-          control machine's <emphasis role="bold">/usr/afs/etc</emphasis> directory, substitute the system control machine for the
-          machine name argument. (If you have forgotten which machine is the system control machine, see <link linkend="HDRWQ96">To
-          locate the system control machine</link>.)</para>
-
-          <programlisting>
-   % <emphasis role="bold">bos removekey</emphasis> &lt;<replaceable>machine name</replaceable>&gt; &lt;<replaceable>key version number</replaceable>&gt;
-</programlisting>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">removek</emphasis></term>
-
-                <listitem>
-                  <para>Is the shortest acceptable abbreviation of <emphasis role="bold">removekey</emphasis>.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">machine name</emphasis></term>
-
-                <listitem>
-                  <para>Names the cell's system control machine if you are using the Update Server, or each server machine in turn
-                  if you are not.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">key version number</emphasis></term>
-
-                <listitem>
-                  <para>Specifies the key version number of each key to remove.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
         </listitem>
       </orderedlist>
     </sect2>
