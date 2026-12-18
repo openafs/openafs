@@ -63,7 +63,7 @@ $(BOOK).mobi: $(BOOK).epub
 		$(KINDLEGEN) $(BOOK).epub -o $(BOOK).mobi; \
 	fi
 
-check:
+check: $(SRCS)
 	xmllint $(XSL_FLAGS) --noout --valid $(srcdir)/$(BOOK).xml
 
 clean:
