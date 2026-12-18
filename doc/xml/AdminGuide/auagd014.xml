@@ -1123,7 +1123,8 @@
       <orderedlist>
         <listitem id="LIWQ376">
           <para><emphasis role="bold">On the system control machine</emphasis>, disable authorization
-          checking as instructed in <link linkend="HDRWQ373">Disabling Authorization Checking in an Emergency</link>.</para>
+          checking by creating the <emphasis role="bold">/usr/afs/local/NoAuth</emphasis> file, as described on the <emphasis
+          role="bold">NoAuth</emphasis> reference page in the OpenAFS Administration Reference.</para>
         </listitem>
 
         <listitem id="LIWQ377">
@@ -1255,8 +1256,9 @@
 
         <listitem id="LIWQ380">
           <para><emphasis role="bold">On every database server machine in your cell</emphasis> (other than
-          the system control machine), disable authorization checking as instructed in <link linkend="HDRWQ373">Disabling
-          Authorization Checking in an Emergency</link>. Do not repeat the procedure on the system control machine, if it is a
+          the system control machine), disable authorization checking by creating the <emphasis
+          role="bold">/usr/afs/local/NoAuth</emphasis> file, as described on the <emphasis role="bold">NoAuth</emphasis> reference
+          page in the OpenAFS Administration Reference. Do not repeat the procedure on the system control machine, if it is a
           database server machine, because you already disabled authorization checking in Step <link linkend="LIWQ376">1</link>. (If
           you need to learn which machines are database server machines, use the <emphasis role="bold">bos listhosts</emphasis>
           command as described in <link linkend="HDRWQ95">To locate database server machines</link>.)</para>
@@ -1348,8 +1350,9 @@
 
         <listitem id="LIWQ384">
           <para><emphasis role="bold">On every database server machine in your cell</emphasis> (including the
-          system control machine if it is a database server machine), reenable authorization checking as instructed in <link
-          linkend="HDRWQ375">Reenabling Authorization Checking in an Emergency</link>. If the system control machine is not a
+          system control machine if it is a database server machine), reenable authorization checking by removing the <emphasis
+          role="bold">/usr/afs/local/NoAuth</emphasis> file, as described on the <emphasis role="bold">NoAuth</emphasis> reference
+          page in the OpenAFS Administration Reference. If the system control machine is not a
           database server machine, do not perform this procedure until Step <link linkend="LIWQ385">11</link>.</para>
         </listitem>
 
@@ -1360,14 +1363,16 @@
 
         <listitem id="LIWQ385">
           <para><emphasis role="bold">On the system control machine</emphasis> (if it is not a database
-          server machine), reenable authorization checking as instructed in <link linkend="HDRWQ375">Reenabling Authorization
-          Checking in an Emergency</link>. If it is a database server machine, you already performed the procedure in Step <link
+          server machine), reenable authorization checking by removing the <emphasis role="bold">/usr/afs/local/NoAuth</emphasis>
+          file, as described on the <emphasis role="bold">NoAuth</emphasis> reference page in the OpenAFS Administration Reference.
+          If it is a database server machine, you already performed the procedure in Step <link
           linkend="LIWQ384">9</link>.</para>
         </listitem>
 
         <listitem>
-          <para><emphasis role="bold">On all remaining (simple) file server machines</emphasis>, disable authorization checking as
-          instructed in <link linkend="HDRWQ373">Disabling Authorization Checking in an Emergency</link>.</para>
+          <para><emphasis role="bold">On all remaining (simple) file server machines</emphasis>, disable authorization checking by
+          creating the <emphasis role="bold">/usr/afs/local/NoAuth</emphasis> file, as described on the <emphasis
+          role="bold">NoAuth</emphasis> reference page in the OpenAFS Administration Reference.</para>
         </listitem>
 
         <listitem id="LIWQ386">
@@ -1377,8 +1382,9 @@
         </listitem>
 
         <listitem>
-          <para><emphasis role="bold">On all remaining (simple) file server machines</emphasis>, reenable authorization checking as
-          instructed in <link linkend="HDRWQ375">Reenabling Authorization Checking in an Emergency</link>.</para>
+          <para><emphasis role="bold">On all remaining (simple) file server machines</emphasis>, reenable authorization checking by
+          removing the <emphasis role="bold">/usr/afs/local/NoAuth</emphasis> file, as described on the <emphasis
+          role="bold">NoAuth</emphasis> reference page in the OpenAFS Administration Reference.</para>
         </listitem>
       </orderedlist>
     </sect2>
