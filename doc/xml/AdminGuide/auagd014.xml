@@ -227,347 +227,117 @@
     <title>Adding Server Encryption Keys</title>
 
     <indexterm>
-      <primary>adding</primary>
-
-      <secondary>server encryption key to KeyFile file</secondary>
-    </indexterm>
-
-    <indexterm>
-      <primary>defining</primary>
-
-      <secondary>server encryption key</secondary>
-    </indexterm>
-
-    <indexterm>
-      <primary>creating</primary>
-
-      <secondary>server encryption key</secondary>
-    </indexterm>
-
-    <indexterm>
       <primary>server encryption key</primary>
 
-      <secondary>adding to KeyFile file</secondary>
+      <secondary>adding</secondary>
     </indexterm>
 
     <indexterm>
-      <primary>KeyFile file</primary>
+      <primary>asetkey command</primary>
 
-      <secondary>adding server encryption key</secondary>
+      <secondary>add</secondary>
     </indexterm>
 
-    <indexterm>
-      <primary>Authentication Database</primary>
+    <para>To add a new server encryption key, you create a new key for the AFS service principal in the Kerberos database, write
+    it to a keytab, and then use the keytab to add the key on every server machine. Between the time you create the new key
+    and the time you have added it to every server machine, newly obtained tokens do not work on the server machines that do
+    not yet have the key, so complete all the steps in this section without interruption.</para>
 
-      <secondary>server encryption key</secondary>
+    <para>The following instructions include a step in which you restart the database server processes (the Backup, Protection,
+    and Volume Location Server processes) on all database server machines. As a database server process starts, it reads in the
+    server encryption key that has the highest key version number and uses it to protect the messages that it sends for
+    synchronizing the database and maintaining quorum. It uses the same key throughout its lifetime, which can be for an
+    extended period, even if you remove the key. However, if one of the peer database server processes restarts and the others
+    do not, quorum and database synchronization break down because the processes are no longer using the same key: the
+    restarted process is using the key that currently has the highest key version number, and the other processes are still
+    using the key they read in when they originally started. To avoid this problem, it is safest to restart all of the
+    database server processes when adding a new key.</para>
 
-      <tertiary>setting</tertiary>
-    </indexterm>
+    <note>
+      <para>Instead of issuing the <emphasis role="bold">asetkey add</emphasis> or <emphasis role="bold">asetkey
+      delete</emphasis> command on every server machine, you can issue it on one server machine and then copy the <emphasis
+      role="bold">/usr/afs/etc/KeyFileExt</emphasis> file from that machine to the other server machines by a secure method.
+      The copies must be owned by the local superuser <emphasis role="bold">root</emphasis> and must not be readable by other
+      users. The running server processes read the keys again only when the modification time of the <emphasis
+      role="bold">/usr/afs/etc/CellServDB</emphasis> file changes, so after copying the file, update the modification time of
+      <emphasis role="bold">/usr/afs/etc/CellServDB</emphasis> on each machine, for example with the <emphasis
+      role="bold">touch</emphasis> command.</para>
+    </note>
 
-    <indexterm>
-      <primary>defining</primary>
-
-      <secondary>server encryption key in Authentication Database</secondary>
-    </indexterm>
-
-    <indexterm>
-      <primary>afs entry in Authentication Database</primary>
-
-      <secondary>setting server encryption key</secondary>
-    </indexterm>
-
-    <indexterm>
-      <primary>server encryption key</primary>
-
-      <secondary>setting in Authentication Database</secondary>
-    </indexterm>
-
-    <para>As noted, AFS records server encryption keys in two separate places: <orderedlist>
-        <listitem>
-          <para>In the file <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis> on the local disk of each server machine, for use
-          by the AFS server processes running on the machine</para>
-        </listitem>
-
-        <listitem>
-          <para>In the <emphasis role="bold">afs</emphasis> entry in the Authentication Database, for use by the Ticket Granting
-          Service (TGS) when creating tokens</para>
-        </listitem>
-      </orderedlist></para>
-
-    <para>To ensure that server processes and the TGS share the same AFS server encryption key, execute all the steps in this
-    section without interruption.</para>
-
-    <para>The following instructions include a step in which you restart the database server processes (the Authentication, Backup,
-    Protection, and Volume Location Server processes) on all database server machines. As a database server process starts, it reads
-    in the server encryption key that has the highest key version number in the <emphasis role="bold">KeyFile</emphasis> file and
-    uses it to protect the messages that it sends for synchronizing the database and maintaining quorum. It uses the same key
-    throughout its lifetime, which can be for an extended period, even if you remove the key from the <emphasis
-    role="bold">KeyFile</emphasis> file. However, if one of the peer database server processes restarts and the others do not,
-    quorum and database synchronization break down because the processes are no longer using the same key: the restarted process is
-    using the key that currently has the highest key version number, and the other processes are still using the key they read in
-    when they originally started. To avoid this problem, it is safest to restart all of the database server processes when adding a
-    new key.</para>
-
-    <para>After adding a new key, you can remove obsolete keys from the <emphasis role="bold">KeyFile</emphasis> file to prevent it
-    from becoming cluttered. However, you must take care not to remove keys that client or server processes are still using. For
-    discussion and instructions, see <link linkend="HDRWQ368">Removing Server Encryption Keys</link>.</para>
+    <para>After adding a new key, you can remove obsolete keys to prevent the key files from becoming cluttered. However, you
+    must take care not to remove keys that client or server processes are still using. For discussion and instructions, see
+    <link linkend="HDRWQ368">Removing Server Encryption Keys</link>.</para>
 
     <sect2 id="HDRWQ363">
       <title>To add a new server encryption key</title>
 
       <orderedlist>
-        <listitem>
-          <para>Verify that you are authenticated as a user listed in the <emphasis role="bold">/usr/afs/etc/UserList</emphasis>
-          file. If necessary, issue the <emphasis role="bold">bos listusers</emphasis> command, which is fully described in <link
-          linkend="HDRWQ593">To display the users in the UserList file</link>. <programlisting>
-   % <emphasis role="bold">bos listusers</emphasis> &lt;<replaceable>machine name</replaceable>&gt;
-</programlisting></para>
-        </listitem>
-
         <listitem id="LIWQ364">
-          <para>Issue the <emphasis role="bold">bos listkeys</emphasis> command to display the key version
-          numbers that are already in use, as a first step in choosing the key version number for the new key. <programlisting>
-   % <emphasis role="bold">bos listkeys</emphasis> &lt;<replaceable>machine name</replaceable>&gt;
+          <para>Use the Kerberos administration tools to create a new key for the AFS service principal and write it to a keytab.
+          The following example uses the <emphasis role="bold">ktadd</emphasis> command of the MIT Kerberos <emphasis
+          role="bold">kadmin</emphasis> program; see the documentation for your Kerberos implementation. Note the key version
+          number and the encryption types in the output. <programlisting>
+   # <emphasis role="bold">kadmin</emphasis>
+   kadmin:  <emphasis role="bold">ktadd -k /tmp/afs.keytab afs/</emphasis>&lt;<replaceable>cell name</replaceable>&gt;
+   Entry for principal afs/<replaceable>cell name</replaceable> with kvno <replaceable>kvno</replaceable>, encryption type aes256-cts-hmac-sha1-96 added to keytab WRFILE:/tmp/afs.keytab.
+   Entry for principal afs/<replaceable>cell name</replaceable> with kvno <replaceable>kvno</replaceable>, encryption type aes128-cts-hmac-sha1-96 added to keytab WRFILE:/tmp/afs.keytab.
+   kadmin:  <emphasis role="bold">quit</emphasis>
 </programlisting></para>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">listk</emphasis></term>
-
-                <listitem>
-                  <para>Is the shortest acceptable abbreviation of <emphasis role="bold">listkeys</emphasis>.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">machine name</emphasis></term>
-
-                <listitem>
-                  <para>Names any file server machine.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
-        </listitem>
-
-        <listitem id="LIWQ365">
-          <para>Choose a key version number for the new key, based on the output from Step <link
-          linkend="LIWQ364">2</link> and the following requirements: <itemizedlist>
-              <listitem>
-                <para>A key version number must be an integer between 0 (zero) and 255 to comply with Kerberos standards. It is
-                simplest if you keep your key version numbers in sequence by choosing a key version number one greater than the
-                largest existing one.</para>
-              </listitem>
-
-              <listitem>
-                <para>Do not reuse a key version number currently found in the <emphasis role="bold">KeyFile</emphasis> file,
-                particularly if it is also the one in the Authentication Database <emphasis role="bold">afs</emphasis> entry. Client
-                processes possibly still have tickets sealed with the key that originally had that key version number, but the
-                server processes start using the new key marked with that key version number. Because the keys do not match, the
-                server processes refuse requests from clients who hold legitimate tokens.</para>
-              </listitem>
-            </itemizedlist></para>
-
-          <indexterm>
-            <primary>bos commands</primary>
-
-            <secondary>addkey</secondary>
-
-            <tertiary>basic instructions</tertiary>
-          </indexterm>
-
-          <indexterm>
-            <primary>commands</primary>
-
-            <secondary>bos addkey</secondary>
-          </indexterm>
         </listitem>
 
         <listitem id="LIWQ366">
-          <para>Issue the <emphasis role="bold">bos addkey</emphasis> command to create a new AFS server
-          encryption key in the <emphasis role="bold">KeyFile</emphasis> file.</para>
-
-          <para>If you use the Update Server to distribute the contents of the system
-          control machine's <emphasis role="bold">/usr/afs/etc</emphasis> directory, substitute the system control machine for the
-          machine name argument. (If you have forgotten which machine is the system control machine, see <link linkend="HDRWQ96">To
-          locate the system control machine</link>.)</para>
-
-          <para>To avoid visible echoing of the string that corresponds to the new key, omit the <emphasis
-          role="bold">-key</emphasis> argument from the command line; instead enter the string at the prompts that appear when you
-          omit it, as shown in the following syntax specification.</para>
-
-          <programlisting>
-   % <emphasis role="bold">bos addkey  -server</emphasis> &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">-kvno</emphasis> &lt;<replaceable>key version number</replaceable>&gt;
-   input key: &lt;<replaceable>afs_password</replaceable>&gt;
-   Retype input key: &lt;<replaceable>afs_password</replaceable>&gt;
-</programlisting>
+          <para><emphasis role="bold">On every server machine in your cell</emphasis>, log in as the local superuser <emphasis
+          role="bold">root</emphasis>, copy the keytab to the machine by a secure method, and issue the <emphasis
+          role="bold">asetkey add</emphasis> command once for each encryption type in the keytab. <programlisting>
+   # <emphasis role="bold">asetkey add rxkad_krb5</emphasis> &lt;<replaceable>kvno</replaceable>&gt; &lt;<replaceable>enctype number</replaceable>&gt; &lt;<replaceable>keytab</replaceable>&gt; <emphasis role="bold">afs/</emphasis>&lt;<replaceable>cell name</replaceable>&gt;
+</programlisting></para>
 
           <para>where <variablelist>
               <varlistentry>
-                <term><emphasis role="bold">addk</emphasis></term>
+                <term><emphasis role="bold">kvno</emphasis></term>
 
                 <listitem>
-                  <para>Is the shortest acceptable abbreviation of <emphasis role="bold">addkey</emphasis>.</para>
+                  <para>Specifies the key version number reported in Step <link linkend="LIWQ364">1</link>.</para>
                 </listitem>
               </varlistentry>
 
               <varlistentry>
-                <term><emphasis role="bold">-server</emphasis></term>
+                <term><emphasis role="bold">enctype number</emphasis></term>
 
                 <listitem>
-                  <para>Names the cell's system control machine if you are using the Update Server, or each server machine in turn
-                  if you are not.</para>
+                  <para>Specifies the number assigned to the encryption type in the Kerberos standards. For example, 18 is
+                  aes256-cts-hmac-sha1-96 and 17 is aes128-cts-hmac-sha1-96.</para>
                 </listitem>
               </varlistentry>
 
               <varlistentry>
-                <term><emphasis role="bold">-kvno</emphasis></term>
+                <term><emphasis role="bold">keytab</emphasis></term>
 
                 <listitem>
-                  <para>Specifies the new key's key version number as an integer from the range 0 (zero) through 255.</para>
-
-                  <para>Remember the number. You need to use it again in Step <link linkend="LIWQ367">6</link>.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">afs_password</emphasis></term>
-
-                <listitem>
-                  <para>Is a character string similar to a user password, of any length from one to about 1,000 characters. To
-                  improve security, include nonalphabetic characters and make the string as long as is practical (you need to type
-                  it only in this step and in Step <link linkend="LIWQ367">6</link>).</para>
-
-                  <para>Do not enter an octal string directly. The BOS Server scrambles the character string into an octal string
-                  appropriate for use as an encryption key before recording it in the <emphasis role="bold">KeyFile</emphasis>
-                  file.</para>
+                  <para>Names the keytab created in Step <link linkend="LIWQ364">1</link>.</para>
                 </listitem>
               </varlistentry>
             </variablelist></para>
         </listitem>
 
         <listitem>
-          <para>If you are using the Update Server, wait for a few minutes while the Update Server distributes the new <emphasis
-          role="bold">KeyFile</emphasis> file to all server machines. The maximum necessary waiting period is the largest value
-          provided for the <emphasis role="bold">-t</emphasis> argument to the <emphasis role="bold">upclientetc</emphasis>
-          process's initialization command used on any of the server machines; the default time is five minutes.</para>
-
-          <para>To be certain that all machines have the same <emphasis role="bold">KeyFile</emphasis> file, issue the <emphasis
-          role="bold">bos listkeys</emphasis> command for every file server machine and verify that the checksum for the new key is
-          the same on all machines.</para>
-
-          <programlisting>
-   % <emphasis role="bold">bos listkeys</emphasis> &lt;<replaceable>machine name</replaceable>&gt;
-</programlisting>
-
-          <para>If you are not using the Update Server, try to complete Step <link linkend="LIWQ366">4</link> within five
-          minutes.</para>
-
-          <indexterm>
-            <primary>kas commands</primary>
-
-            <secondary>setpassword</secondary>
-          </indexterm>
-
-          <indexterm>
-            <primary>commands</primary>
-
-            <secondary>kas setpassword</secondary>
-          </indexterm>
-        </listitem>
-
-        <listitem id="LIWQ367">
-          <para>Issue the <emphasis role="bold">kas setpassword</emphasis> command to enter the same key in
-          the <emphasis role="bold">afs</emphasis> entry in the Authentication Database.</para>
-
-          <para>The Authentication Server performs its own authentication rather than accepting your existing AFS token. By default,
-          it authenticates your local (UNIX) identity, which possibly does not correspond to an AFS-privileged administrator.
-          Include the <emphasis role="bold">-admin</emphasis> argument to name an identity that has the
-          <computeroutput>ADMIN</computeroutput> flag on its Authentication Database entry. To verify that an entry has the flag,
-          issue the <emphasis role="bold">kas examine</emphasis> command as described in <link linkend="HDRWQ590">To check if the
-          ADMIN flag is set</link>.</para>
-
-          <programlisting>
-   % <emphasis role="bold">kas setpassword -name afs -kvno</emphasis> &lt;<replaceable>kvno</replaceable>&gt;  \
-                     <emphasis role="bold">-admin</emphasis>  &lt;<replaceable>admin principal to use for authentication</replaceable>&gt;  
-   Administrator's (admin_user) password: &lt;<replaceable>admin_password</replaceable>&gt;
-   new_password: afs_password
-   Verifying, please re-enter new_password: &lt;<replaceable>admin_password</replaceable>&gt;
-</programlisting>
-
-          <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">sp</emphasis></term>
-
-                <listitem>
-                  <para>Is an acceptable alias for <emphasis role="bold">setpassword</emphasis> (<emphasis
-                  role="bold">setp</emphasis> is the shortest acceptable abbreviation).</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-name afs</emphasis></term>
-
-                <listitem>
-                  <para>Creates the new key in the <emphasis role="bold">afs</emphasis> entry.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-kvno</emphasis></term>
-
-                <listitem>
-                  <para>Specifies the same key version number as in Step <link linkend="LIWQ366">4</link>.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">-admin</emphasis></term>
-
-                <listitem>
-                  <para>Names an administrative account with the <computeroutput>ADMIN</computeroutput> flag on its Authentication
-                  Database entry, such as <emphasis role="bold">admin</emphasis>. The password prompt echoes it as admin_user. Enter
-                  the appropriate password as admin_password.</para>
-                </listitem>
-              </varlistentry>
-
-              <varlistentry>
-                <term><emphasis role="bold">afs_password</emphasis></term>
-
-                <listitem>
-                  <para>Is the same character string you entered in Step <link linkend="LIWQ366">4</link>.</para>
-                </listitem>
-              </varlistentry>
-            </variablelist></para>
-        </listitem>
-
-        <listitem>
-          <para><emphasis role="bold">(Optional.)</emphasis> If you want to verify that the keys you just created in the <emphasis
-          role="bold">KeyFile</emphasis> file and the Authentication Database <emphasis role="bold">afs</emphasis> entry are
-          identical and have the same key version number, follow the instructions in <link linkend="HDRWQ359">Displaying Server
-          Encryption Keys</link>.</para>
+          <para><emphasis role="bold">(Optional.)</emphasis> Verify that the new key is present on every server machine, as
+          instructed in <link linkend="HDRWQ360">To display the server encryption keys</link>.</para>
         </listitem>
 
         <listitem>
           <para>Issue the <emphasis role="bold">bos restart</emphasis> command to restart the database server processes on all
-          database server machines. This forces them to start using the key in the <emphasis role="bold">KeyFile</emphasis> file
-          that currently has the highest key version number.</para>
+          database server machines. This forces them to start using the key that currently has the highest key version
+          number.</para>
 
           <para>Repeat this command in quick succession for each database server machine, starting with the machine that has the
           lowest IP address.</para>
 
           <programlisting>
-   % <emphasis role="bold">bos restart</emphasis>  &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">buserver kaserver ptserver vlserver</emphasis>
+   % <emphasis role="bold">bos restart</emphasis>  &lt;<replaceable>machine name</replaceable>&gt; <emphasis role="bold">buserver ptserver vlserver</emphasis>
 </programlisting>
 
           <para>where <variablelist>
-              <varlistentry>
-                <term><emphasis role="bold">res</emphasis></term>
-
-                <listitem>
-                  <para>Is the shortest acceptable abbreviation of <emphasis role="bold">restart</emphasis>.</para>
-                </listitem>
-              </varlistentry>
-
               <varlistentry>
                 <term><emphasis role="bold">machine name</emphasis></term>
 
@@ -577,14 +347,17 @@
               </varlistentry>
 
               <varlistentry>
-                <term><emphasis role="bold">buserver kaserver ptserver vlserver</emphasis></term>
+                <term><emphasis role="bold">buserver ptserver vlserver</emphasis></term>
 
                 <listitem>
-                  <para>Designates the Backup Server, Authentication Server, Protection Server, and Volume Location (VL) Server,
-                  respectively.</para>
+                  <para>Designates the Backup Server, Protection Server, and Volume Location (VL) Server, respectively.</para>
                 </listitem>
               </varlistentry>
             </variablelist></para>
+        </listitem>
+
+        <listitem>
+          <para>Remove every copy of the keytab.</para>
         </listitem>
       </orderedlist>
     </sect2>
