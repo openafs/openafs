@@ -65,7 +65,7 @@ $(BOOK).mobi: $(BOOK).epub
 	fi
 
 check: $(SRCS)
-	xmllint $(XSL_FLAGS) --noout --valid $(srcdir)/$(BOOK).xml
+	xmllint $(XSL_FLAGS) --nonet --noout --valid $(srcdir)/$(BOOK).xml
 
 clean:
 	rm -f *.aux *.epub *.fo *.html *.log *.mobi *.out *.pdf
