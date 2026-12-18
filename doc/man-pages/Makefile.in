@@ -20,6 +20,10 @@ man: pod
 html: pod
 	$(PERL) $(srcdir)/generate-html --stylesheet=$(srcdir)/style.css
 
+.PHONY: check
+check: pod
+	$(PERL) $(srcdir)/check-pod
+
 dest: man
 	$(INSTALL) -d $(DEST)/man/man1
 	$(INSTALL) -d $(DEST)/man/man3
