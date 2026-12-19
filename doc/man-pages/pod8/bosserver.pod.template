@@ -223,7 +223,7 @@ C<fileserver> process is C<fs.file.pid>. The pid file name for the C<volserver>
 is C<fs.vol.pid>.
 
 BOS Server instance names are specfied using the B<bos create> command.  See
-L<bos_create> for a description of the BOS Server process types and instance
+L<bos_create(8)> for a description of the BOS Server process types and instance
 names.
 
 =item B<-nofork>
