@@ -80,7 +80,6 @@ and L<B<fs rmmount>|fs_rmmount(1)>.
 =item *
 
 Commands to control monitoring and tracing:
-L<B<fs debug>|fs_debug(1)>,
 L<B<fs memdump>|fs_memdump(1)>,
 L<B<fs messages>|fs_messages(1)>,
 L<B<fs minidump>|fs_minidump(1)>,
