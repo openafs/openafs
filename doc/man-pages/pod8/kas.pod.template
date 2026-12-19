@@ -25,7 +25,6 @@ L<B<kas delete>|kas_delete(8)>,
 L<B<kas examine>|kas_examine(8)>,
 L<B<kas list>|kas_list(8)>,
 L<B<kas setfields>|kas_setfields(8)>,
-L<B<kas setkey>|kas_setkey(8)>,
 L<B<kas setpassword>|kas_setpassword(8)>,
 and L<B<kas unlock>|kas_unlock(8)>.
 
