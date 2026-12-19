@@ -59,13 +59,11 @@ local superuser C<root> on the file server machine.
 
 =head1 SEE ALSO
 
-L<fssync-debug_apropos(8)>,
 L<fssync-debug_attach(8)>,
 L<fssync-debug_callback(8)>,
 L<fssync-debug_detach(8)>,
 L<fssync-debug_error(8)>,
 L<fssync-debug_header(8)>,
-L<fssync-debug_help(8)>,
 L<fssync-debug_leaveoff(8)>,
 L<fssync-debug_list(8)>,
 L<fssync-debug_mode(8)>,
