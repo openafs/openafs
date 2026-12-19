@@ -20,7 +20,6 @@ MAN_PAGES = \
   man1/afsmonitor.1 \
   man1/aklog.1 \
   man1/cmdebug.1 \
-  man1/dlog.1 \
   man1/fs.1 \
   man1/fs_apropos.1 \
   man1/fs_bypassthreshold.1 \
