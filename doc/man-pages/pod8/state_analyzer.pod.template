@@ -15,13 +15,13 @@ B<state_analyzer> S<<< [F<state dump file> | B<-h>] >>>
 =head1 DESCRIPTION
 
 The demand-attach file server makes host / callback information
-persistent. On shutdown, the state is saved to database L<fsstate.dat(5)>.
+persistent. On shutdown, the state is saved to database F<{{ afslocaldir }}/fsstate.dat>.
 On startup, the state is read, verified and restored.
 This allows for file server shutdowns or restarts without breaking
 all callbacks (an operation that could otherwise take a long time).
 
 B<state_analyzer> interactively explores and queries the saved
-state database, L<fsstate.dat(5)>.
+state database, F<{{ afslocaldir }}/fsstate.dat>.
 
 This command is only supported on the demand-attach file server.
 It operates at an extremely low-level and hence requires detailed
@@ -173,9 +173,7 @@ local superuser C<root> on the file server machine.
 
 =head1 SEE ALSO
 
-L<fsstate.dat(5)>,
-L<fssync-debug(8)>,
-L<salvsync-debug(8)>
+L<fssync-debug(8)>
 
 =head1 COPYRIGHT
 
