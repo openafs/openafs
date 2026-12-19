@@ -1202,8 +1202,7 @@
             role="bold">upclientetc</emphasis> process as an instance of the client portion of the Update Server. It accepts updates
             of the common configuration files stored in the system control machine's <emphasis role="bold">/usr/afs/etc</emphasis>
             directory from the <emphasis role="bold">upserver</emphasis> process (server portion of the Update Server) running on
-            that machine. The cell's first file server machine was installed as the system control machine in <link
-            linkend="HDRWQ61">Starting the Server Portion of the Update Server</link>. (If you do not run a system control machine,
+            that machine. (If you do not run a system control machine,
             you must update the contents of the <emphasis role="bold">/usr/afs/etc</emphasis> directory on each file server machine,
             using the appropriate <emphasis role="bold">bos</emphasis> commands.)</para>
 
