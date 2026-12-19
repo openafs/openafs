@@ -64,12 +64,12 @@ Returns a nonnegative file descriptor on success, and -1 on error.
 
 =item ($code, $data) = AFS::ukernel::uafs_pread($fd, $len, $offset)
 
-Reads at most C<$len> bytes from the file correcponding to the file
+Reads at most C<$len> bytes from the file corresponding to the file
 descriptor C<$fd>. On success, returns C<$data> as the string of data
 read, and C<$code> as the number of bytes read. On error, returns
 C<$data> as an empty string, and C<$code> as -1.
 
-L<uafs_pread> reads starting from the offset C<$offset>.
+uafs_pread() reads starting from the offset C<$offset>.
 
 =item ($code, @stats) = AFS::ukernel::uafs_stat($path)
 
