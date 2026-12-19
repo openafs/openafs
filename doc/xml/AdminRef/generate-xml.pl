@@ -25,8 +25,8 @@ foreach $section (@sections) {
 
 	printf "%s/pod2refentry < %s > %s\n", $srcdir, $podfile, $xmlfile;
 
-	my $rc = system(sprintf "%s/pod2refentry --section=%d < %s/pod%d/%s > sect%d/%s",
-	    $srcdir, $section, $poddir, $section, $podfile, $section, $xmlfile);
+	my $rc = system(sprintf "%s/pod2refentry --poddir=%s --section=%d < %s/pod%d/%s > sect%d/%s",
+	    $srcdir, $poddir, $section, $poddir, $section, $podfile, $section, $xmlfile);
 	if ($rc != 0) {
 	    die "Failed to generate sect${section}/${xmlfile}: $rc\n";
 	}

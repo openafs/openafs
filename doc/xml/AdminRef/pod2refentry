@@ -433,6 +433,14 @@ sub seq_l {
         $_ .= " in $manpage" if length $manpage;
     }
     if (length $manpage) {
+	if (defined $$self{poddir} && !$self->page_exists ($manpage)) {
+	    # Not in this book; cite the man page instead of linking to it.
+	    if (!length $section && $manpage =~ /^(.+)\((\w+)\)$/) {
+		return "<citerefentry><refentrytitle>$1</refentrytitle>"
+		     . "<manvolnum>$2</manvolnum></citerefentry>";
+	    }
+	    return $_;
+	}
 	my $linkend = $manpage;
 	$linkend =~ s/[\(\)]//g;
 	$linkend =~ s/[ ,\.:]/_/g;	# this needs to match <refentry id=
@@ -442,6 +450,18 @@ sub seq_l {
     } else {
 	return $_;
     }
+}
+
+# Return true if the man page named in a link, such as name(8), is one of
+# the pod files in the poddir directory, and so is in this book.
+sub page_exists {
+    my ($self, $manpage) = @_;
+    my ($name, $section) = $manpage =~ /^(.+)\((\d)\)$/;
+
+    if (!defined $name) {
+	return 0;
+    }
+    return -f "$$self{poddir}/pod$section/$name.pod";
 }
 
 # This method is called whenever an =item command is complete (in other
@@ -550,7 +570,8 @@ my $stdin;
 
 # Parse our options.
 my %options;
-GetOptions (\%options, 'help|h', 'indent|i=i', 'section|s=i' ) or exit 1;
+GetOptions (\%options, 'help|h', 'indent|i=i', 'poddir|p=s', 'section|s=i' )
+    or exit 1;
 pod2usage (1) if $options{help};
 
 # Initialize and run the formatter.
