@@ -154,7 +154,7 @@ B<dump>     -- display all CBs
 
 =back
 
-=item B<hexdump [B<offset> [B<len>]]>  -- hex dump raw data
+=item B<hexdump> [<I<offset>> [<I<len>>]]  -- hex dump raw data
 
 =item B<quit>     -- quit current menu
 
