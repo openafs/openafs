@@ -1,35 +1,116 @@
 #!/usr/bin/perl
 #
-# Written by Jason Edgecombe based on the Test::Pod documentation.  The
-# best way to run it is to run:
+# Run check-pod in the doc/man-pages build directory after "make pod", which
+# generates the *.pod files from the *.pod.template files.  Only warnings
+# and errors are printed.  The exit status is non-zero if any errors are
+# found.  With the --warnings-as-errors (-W) option, the exit status is
+# also non-zero if any warnings are found.
 #
-#     prove check-pod
+# The generated files are checked instead of the templates, since the
+# templates contain =include directives, which are not valid POD.  The
+# line numbers in the messages refer to the generated POD files.
 #
-# from the doc/man-pages directory, which will show any errors found in
-# any of the POD files.
+# Links to man pages which do not exist in the pod directories are reported
+# as warnings.  To link to a man page which is not part of OpenAFS, list it
+# in a comment in the template, for example:
+#
+#     =for comment external-pages: open(2) stat(2)
+#
+# Originally written by Jason Edgecombe based on the Test::Pod documentation.
 #
 # Extended by Davor Ocelic to support explicit list of POD files or
-# sections to check:
-#
-#     check-pod pod1/fs.pod
-#     check-pod pod5
-#     check-pod pod1 pod8/volserver.pod
+# sections to check.
 #
 
 use strict;
-use Test::More;
-eval "use Test::Pod 1.00";
+use warnings;
+use File::Basename;
+use Getopt::Long;
+use Pod::Checker;
 
-plan skip_all => "Test::Pod 1.00 required for testing POD" if $@;
-my @poddirs = qw( pod1 pod3 pod5 pod8 );
-
+my @sections = (1, 3, 5, 8);
+my @poddirs;
 my @list;
-for ( @ARGV ? @ARGV : @poddirs ) {
-	if ( -f ) {
-		push @list, $_
-	} elsif ( -d ) {
-		push @list, grep { !m,fragments/, } all_pod_files( $_ )
-	}
+my $warnings_as_errors = 0;
+my %pages;
+
+# Return the names listed in the external-pages comments of a pod file.
+sub read_external {
+    my ($file) = @_;
+    my %external;
+
+    open(my $fh, '<', $file) or die "check-pod: $file: $!\n";
+    while (my $line = <$fh>) {
+        if ($line =~ /^=for comment external-pages:\s*(.*)$/) {
+            for my $name (split(' ', $1)) {
+                $external{$name} = 1;
+            }
+        }
+    }
+    close($fh);
+    return %external;
 }
 
-all_pod_files_ok( @list );
+GetOptions("warnings-as-errors|W" => \$warnings_as_errors) or do {
+    print STDERR "Usage: check-pod [--warnings-as-errors|-W] [<file>|<dir> ...]\n";
+    exit 2;
+};
+
+for my $section (@sections) {
+    push @poddirs, "pod$section";
+}
+for (@ARGV ? @ARGV : @poddirs) {
+    if (-f) {
+        push @list, $_;
+    } elsif (-d) {
+        push @list, sort glob("$_/*.pod");
+    } else {
+        die "check-pod: $_: No such file or directory\n";
+    }
+}
+if (!@list) {
+    die "check-pod: No pod files found; run 'make pod' first\n";
+}
+
+for my $section (@sections) {
+    for my $file (glob("pod$section/*.pod")) {
+        my $name = basename($file, ".pod");
+        $pages{"$name($section)"} = 1;
+    }
+}
+
+my $total_errors = 0;
+my $total_warnings = 0;
+for my $file (@list) {
+    my %external = read_external($file);
+    my $checker = Pod::Checker->new();
+    $checker->parse_from_file($file, \*STDERR);
+    my $errors = $checker->num_errors();
+    my $warnings = $checker->num_warnings();
+    if ($errors < 0) {
+        print STDERR "$file does not contain any pod commands.\n";
+        $total_errors += 1;
+    } else {
+        $total_errors += $errors;
+        $total_warnings += $warnings;
+    }
+    for my $link ($checker->hyperlinks()) {
+        my $page = $link->page();
+        if ($link->type() eq 'url' || $page eq '') {
+            next;
+        }
+        if (!$pages{$page} && !$external{$page}) {
+            printf STDERR "*** WARNING: link to missing page '%s' at line %d in file %s\n",
+                $page, $link->line(), $file;
+            $total_warnings += 1;
+        }
+    }
+}
+
+if ($warnings_as_errors && $total_warnings > 0) {
+    exit 1;
+}
+if ($total_errors > 0) {
+    exit 1;
+}
+exit 0;

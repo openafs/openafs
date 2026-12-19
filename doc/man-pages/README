@@ -224,10 +224,12 @@ How You Can Help
   note at rra@stanford.edu with the bug number so that I'm aware of it, as
   I don't always notice new bugs.
 
-  You can test your new POD documentation by running the check-pod script
-  in this directory with "prove check-pod".  (And check other people's
-  documentation and find any problems that have crept in.)  You will need
-  to have Test::Pod installed.
+  You can test your new POD documentation by running "make pod" and then
+  the check-pod script in the doc/man-pages build directory.  (And check
+  other people's documentation and find any problems that have crept in.)
+  The check-pod script requires the Pod::Checker Perl module.  It is
+  included with Perl, but some distributions package it separately, for
+  example as perl-Pod-Checker on Fedora and RHEL.
 
 Known Problems
 
