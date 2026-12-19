@@ -192,7 +192,7 @@ The symlink target. Empty if the vnode is not a symlink.
 
 =item C<mount>
 
-The mount point value. Empty if the vnode is not a mount point. See L<fs lsmount>
+The mount point value. Empty if the vnode is not a mount point. See L<fs_lsmount(1)>
 for the mount point value format.
 
 =item C<mtype>
