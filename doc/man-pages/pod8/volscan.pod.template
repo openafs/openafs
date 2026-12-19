@@ -57,7 +57,7 @@ the object type (C<desc>), the vnode FID (C<fid>), the vnode data version
 the root directory of the volume.  When C<acl> is included as an argument to
 C<-find>, the default output values also include the user/group id (C<aid>) and
 the access rights (C<arights>).  To specify different output values, include the
-C<-output> argument with one or more column names. See L<OUTPUT> for the column
+C<-output> argument with one or more column names. See L</OUTPUT> for the column
 names.
 
 Values are space delimited by default. To use a different delimiter character,
@@ -107,7 +107,7 @@ B<volscan> command will find C<file>, C<dir>, C<mount>, C<symlink> objects.
 =item B<-output> <I<Column>>+
 
 The B<-output> argument specifies the output columns produced by the B<volscan>
-command. See the L<OUTPUT> section for <I<Column>> names.
+command. See the L</OUTPUT> section for <I<Column>> names.
 
 The default output columns are the file server hostname (C<host>), the object
 type (C<desc>), the vnode FID (C<fid>), the vnode data version (C<dv>), and the
