@@ -1,3 +1,5 @@
+=for comment external-pages: msgget(2) msgrcv(2)
+
 L<BosConfig(5)>,
 L<FileLog(5)>,
 L<bos_create(8)>,

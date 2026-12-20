@@ -1,3 +1,5 @@
+=for comment external-pages: getcwd(3)
+
 =head1 NAME
 
 afsd, afsd.fuse - Initializes the Cache Manager and starts related daemons

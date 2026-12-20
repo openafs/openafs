@@ -1,3 +1,5 @@
+=for comment external-pages: fifo(7) msgget(2) msgrcv(2)
+
 =over 4
 
 =item B<-auditlog> [<I<interface>>:]<I<path>>[:<I<options>>]

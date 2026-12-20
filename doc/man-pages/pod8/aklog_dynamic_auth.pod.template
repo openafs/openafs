@@ -1,3 +1,5 @@
+=for comment external-pages: getpwnam(3) pam_afs_session(8)
+
 =head1 NAME
 
 aklog_dynamic_auth - LAM module to obtain AFS tokens from Kerberos tickets
