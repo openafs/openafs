@@ -209,7 +209,7 @@ sub textblock {
 	($name, $purpose) = /(.+)\s+\-\s+(.+)/;
 	my $id = $name;
 	$id =~ s/,.*$//;		# only reference by first entry?
-	$id =~ s/[ \.,\(\)]/_/g;
+	$id =~ s/[ \.,:\(\)]/_/g;
 	if (defined $$self{section}) {
 	    $id = sprintf "%s%d", $id, $$self{section};
 	}
@@ -435,7 +435,7 @@ sub seq_l {
     if (length $manpage) {
 	my $linkend = $manpage;
 	$linkend =~ s/[\(\)]//g;
-	$linkend =~ s/[ ,\.]/_/g;	# this needs to match <refentry id=
+	$linkend =~ s/[ ,\.:]/_/g;	# this needs to match <refentry id=
 	$seq->prepend("<link linkend=\"$linkend\">");
 	$seq->append("</link>");
 	return $seq;
