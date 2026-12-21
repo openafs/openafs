@@ -266,11 +266,15 @@ typedef int errno_t;
 #define ROKEN_LIB_DYNAMIC 1
 
 /*
- * Visual Studio 2010 (_MSC_VER 1600) and later provide <stdint.h>.  Use
- * it, and tell roken.h and other headers that check __BIT_TYPES_DEFINED__
- * not to define these types again; their int8_t is char, not signed char.
+ * With Visual Studio 2012 (_MSC_VER 1700) and later, use <stdint.h>, and
+ * tell roken.h and other headers that check __BIT_TYPES_DEFINED__ not to
+ * define these types again; their int8_t is char, not signed char.
+ *
+ * Visual Studio 2010 (_MSC_VER 1600) also provides <stdint.h>, but its
+ * INT*_MIN and INT*_MAX macros conflict with the ones in <intsafe.h> from
+ * the Windows 7 SDK, which is an error (C4005) when warnings are errors.
  */
-#if defined(_MSC_VER) && _MSC_VER >= 1600 && !defined(__BIT_TYPES_DEFINED__)
+#if defined(_MSC_VER) && _MSC_VER >= 1700 && !defined(__BIT_TYPES_DEFINED__)
 # include <stdint.h>
 typedef uint8_t  u_int8_t;
 typedef uint16_t u_int16_t;
