@@ -393,6 +393,7 @@ CallPreamble(struct rx_call *acall, int activecall, struct AFSFid *Fid,
 	if (uclient) {
 	    hpr_End(uclient);
 	    uclient = NULL;
+	    opr_Verify(pthread_setspecific(viced_uclient_key, NULL) == 0);
 	}
 	code = hpr_Initialize(&uclient);
 
