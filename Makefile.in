@@ -84,6 +84,13 @@ generated: force buildtools
 	+${COMPILE_PART1} crypto/hcrypto ${COMPILE_PART2A} clean
 	+${COMPILE_PART1} opr ${COMPILE_PART2A} clean
 
+html: config
+	@IF_MANPAGES_HTML@cd doc/man-pages && $(MAKE) html
+	cd doc/xml/AdminGuide && $(MAKE) html
+	cd doc/xml/AdminRef && $(MAKE) html
+	cd doc/xml/QuickStartUnix && $(MAKE) html
+	cd doc/xml/UserGuide && $(MAKE) html
+
 install: all install_dirs
 	$(MAKE) build COMPILE_PART2B=install
 	$(INSTALL) -d $(DESTDIR)$(docdir)

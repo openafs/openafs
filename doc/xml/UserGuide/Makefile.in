@@ -18,6 +18,8 @@ BOOK = auusg000
 
 all: $(BOOK).pdf index.html $(BOOK).epub $(BOOK).mobi
 
+html: index.html
+
 include @TOP_OBJDIR@/src/config/Makefile.config
 VERSION=version
 include @TOP_OBJDIR@/src/config/Makefile.version

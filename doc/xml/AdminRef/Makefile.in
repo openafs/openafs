@@ -3,7 +3,9 @@ srcdir=@srcdir@
 
 BOOK = auarf000
 
-all: $(BOOK).pdf $(BOOK).epub $(BOOK).mobi
+all: $(BOOK).pdf index.html $(BOOK).epub $(BOOK).mobi
+
+html: index.html
 
 include @TOP_OBJDIR@/src/config/Makefile.config
 VERSION=version
@@ -11,6 +13,7 @@ include @TOP_OBJDIR@/src/config/Makefile.version
 include @TOP_OBJDIR@/doc/man-pages/Makefile.vars
 
 SRCS     = xml $(BOOK).xml preface.xml $(VERSION).xml
+HTML_XSL = @HTML_XSL@
 DOCBOOK_STYLESHEETS = @DOCBOOK_STYLESHEETS@
 XSLTPROC = @XSLTPROC@ --stringparam variablelist.as.blocks 1 --param use.id.as.filename 1
 DOCBOOK2PDF = @DOCBOOK2PDF@
@@ -24,6 +27,12 @@ XSL_FLAGS = --path '@abs_builddir@'
 xml:
 	$(PERL) $(DOC_MAN_PAGES)/generate-pod $(GENERATE_POD_FLAGS)
 	$(PERL) $(srcdir)/generate-xml.pl $(TOP_SRCDIR) $(TOP_OBJDIR)
+
+index.html: $(SRCS)
+	$(XSLTPROC) $(XSL_FLAGS) \
+	    --param navig.graphics 1 \
+	    --stringparam navig.graphics.path ../ $(DOCBOOK_STYLESHEETS)/$(HTML_XSL) \
+	    $(srcdir)/$(BOOK).xml
 
 $(BOOK).pdf: $(SRCS)
 	if test "x$(DOCBOOK2PDF)" = "xfop"; then \
@@ -51,7 +60,7 @@ check: $(SRCS)
 	xmllint $(XSL_FLAGS) --nonet --noout --valid $(srcdir)/$(BOOK).xml
 
 clean:
-	rm -f $(BOOK).pdf $(BOOK).mobi $(BOOK).epub $(BOOK).fo \
+	rm -f *.html $(BOOK).pdf $(BOOK).mobi $(BOOK).epub $(BOOK).fo \
 		entities.dtd sect1.xml sect3.xml sect5.xml sect8.xml $(VERSION).xml
 	rm -rf sect1 sect3 sect5 sect8
 	rm -rf pod1 pod3 pod5 pod8
