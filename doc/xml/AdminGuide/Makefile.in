@@ -41,6 +41,7 @@ XSL_FLAGS = --path '@abs_builddir@'
 index.html: check
 	$(XSLTPROC) $(XSL_FLAGS) \
 	    --param navig.graphics 1 \
+	    --param chunk.quietly 1 \
 	    --param use.id.as.filename 1 \
 	    --stringparam navig.graphics.path ../ $(DOCBOOK_STYLESHEETS)/$(HTML_XSL) \
 	    $(srcdir)/$(BOOK).xml
