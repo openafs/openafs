@@ -15,7 +15,7 @@ man: pod
 	$(PERL) $(srcdir)/generate-man
 
 .PHONY: html
-html: pod
+html: check
 	$(PERL) $(srcdir)/generate-html --stylesheet=$(srcdir)/style.css
 
 .PHONY: check

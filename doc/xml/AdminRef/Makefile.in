@@ -28,13 +28,13 @@ xml:
 	$(PERL) $(DOC_MAN_PAGES)/generate-pod $(GENERATE_POD_FLAGS)
 	$(PERL) $(srcdir)/generate-xml.pl $(TOP_SRCDIR) $(TOP_OBJDIR)
 
-index.html: $(SRCS)
+index.html: check
 	$(XSLTPROC) $(XSL_FLAGS) \
 	    --param navig.graphics 1 \
 	    --stringparam navig.graphics.path ../ $(DOCBOOK_STYLESHEETS)/$(HTML_XSL) \
 	    $(srcdir)/$(BOOK).xml
 
-$(BOOK).pdf: $(SRCS)
+$(BOOK).pdf: check
 	if test "x$(DOCBOOK2PDF)" = "xfop"; then \
 		$(XSLTPROC) $(XSL_FLAGS) \
 		    $(DOCBOOK_STYLESHEETS)/fo/docbook.xsl \
@@ -45,7 +45,7 @@ $(BOOK).pdf: $(SRCS)
 		    $(srcdir)/$(BOOK).xml; \
 	fi
 
-$(BOOK).epub: $(SRCS)
+$(BOOK).epub: check
 	if test -x "$(DBTOEPUB)" ; then \
 		$(DBTOEPUB) -s $(TOP_SRCDIR)/../doc/xml/mobi-fixup.xsl \
 		    $(srcdir)/$(BOOK).xml; \
