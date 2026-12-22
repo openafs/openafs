@@ -27,7 +27,8 @@ The C compiler used must be capable of building kernel modules for the target
 platform.
 
 Perl and the Perl core modules are required to generate documentation and run
-the post-build unit tests.
+the post-build unit tests.  The Administrator's Reference also needs the
+Pod::Parser module, which is not a core module in Perl 5.32 and later.
 
 In addition to the above, the following tools are needed to build OpenAFS from
 a Git checkout:
@@ -66,11 +67,17 @@ sudo dnf config-manager --set-enabled crb
 Install the build dependencies:
 
 ```sh
-sudo dnf install autoconf automake bison docbook-dtds docbook-style-xsl \
-                 doxygen elfutils-devel flex fuse-devel gcc glibc-devel \
-                 kernel-devel-matched krb5-devel libtool libxslt make \
-                 ncurses-devel openssl-devel pam-devel perl-ExtUtils-Embed \
-                 perl-core perl-devel swig
+sudo dnf install autoconf automake bison elfutils-devel flex fuse-devel \
+                 gcc glibc-devel kernel-devel-matched krb5-devel libtool \
+                 make ncurses-devel openssl-devel pam-devel \
+                 perl-ExtUtils-Embed perl-core perl-devel swig
+```
+
+To generate the documentation, also install:
+
+```sh
+sudo dnf install dblatex docbook-dtds docbook-style-xsl doxygen libxslt \
+                 perl-Pod-Parser zip
 ```
 
 ### Fedora
@@ -85,11 +92,18 @@ installing the `kernel-devel` package.
 Install the build dependencies:
 
 ```sh
-sudo dnf install @c-development docbook-dtds docbook-style-xsl doxygen \
-                 elfutils-libelf-devel fuse-devel kernel-devel-matched \
-                 krb5-devel libxslt ncurses-devel perl-ExtUtils-Embed \
-                 perl-FindBin perl-Sys-Hostname perl-Test-Simple perl-devel \
+sudo dnf install @c-development elfutils-libelf-devel fuse-devel \
+                 kernel-devel-matched krb5-devel ncurses-devel \
+                 perl-ExtUtils-Embed perl-FindBin perl-Pod-Checker \
+                 perl-Sys-Hostname perl-Test-Simple perl-devel \
                  perl-podlators swig
+```
+
+To generate the documentation, also install:
+
+```sh
+sudo dnf install dblatex docbook-dtds docbook-style-xsl doxygen libxslt \
+                 perl-Pod-Parser zip
 ```
 
 
@@ -142,10 +156,16 @@ you may need to install them manually. The following command lists all of the
 known dependencies:
 
 ```sh
-sudo apt install -y autoconf automake bison comerr-dev cpio dblatex \
-    debhelper dkms docbook-xsl doxygen flex libfuse-dev libkrb5-dev \
-    libncurses5-dev libpam0g-dev libxml2-utils perl pkg-config swig \
-    xsltproc linux-headers-$(uname -r)
+sudo apt install -y autoconf automake bison comerr-dev cpio debhelper \
+    dkms flex libfuse-dev libkrb5-dev libncurses5-dev libpam0g-dev perl \
+    pkg-config swig linux-headers-$(uname -r)
+```
+
+To generate the documentation, also install:
+
+```sh
+sudo apt install -y dblatex docbook-xml docbook-xsl doxygen \
+    libpod-parser-perl libxml2-utils xsltproc zip
 ```
 
 ### FreeBSD
