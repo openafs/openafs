@@ -24,6 +24,10 @@ AX_PROG_PERL_MODULES([
     Pod::Checker=1.73],
     [MAN_PAGES_CHECK=yes], [MAN_PAGES_CHECK=])
 
+dnl Treat check-pod warnings as errors when checking is enabled.
+AS_CASE([$enable_checking],
+    [yes | all], [CHECK_POD_FLAGS=--warnings-as-errors])
+
 dnl Optionally generate graphs with doxygen.
 case "$with_dot" in
 maybe)
@@ -44,6 +48,7 @@ esac
 AC_SUBST(HAVE_DOT)
 AC_SUBST(DOT_PATH)
 AC_SUBST(PERL)
+AC_SUBST([CHECK_POD_FLAGS])
 
 AS_IF([test x$MAN_PAGES = xyes],
       [AC_SUBST([IF_MANPAGES], [])],

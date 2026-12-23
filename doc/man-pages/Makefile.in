@@ -5,6 +5,7 @@ include @TOP_OBJDIR@/src/config/Makefile.config
 include @TOP_OBJDIR@/doc/man-pages/Makefile.vars
 
 @IF_MANPAGES_CHECK@TARGET_check = check
+CHECK_POD_FLAGS = @CHECK_POD_FLAGS@
 
 all: man
 
@@ -22,7 +23,7 @@ html: $(TARGET_check) pod
 
 .PHONY: check
 check: pod
-	$(PERL) $(srcdir)/check-pod
+	$(PERL) $(srcdir)/check-pod $(CHECK_POD_FLAGS)
 
 dest: man
 	$(INSTALL) -d $(DEST)/man/man1

@@ -250,7 +250,8 @@ I  Other configure options
    --enable-checking
        Enable compiler warnings when building with GCC and turn compiler
        warnings into errors so that new warnings will cause compilation
-       failures.  If you are developing patches to contribute to OpenAFS,
+       failures.  Warnings from the man page checks are also turned into
+       errors.  If you are developing patches to contribute to OpenAFS,
        please build OpenAFS with this flag enabled.  Warning-free code is
        a requirement for all new submissions to OpenAFS.
 

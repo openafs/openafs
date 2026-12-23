@@ -142,8 +142,9 @@ AC_ARG_ENABLE([warnings],
     [enable_warnings="maybe"])
 AC_ARG_ENABLE([checking],
     [AS_HELP_STRING([--enable-checking],
-        [turn compilation warnings into errors when building with gcc (defaults
-         to enabled on Linux, disabled elsewhere)])],
+        [turn compilation warnings into errors when building with gcc, and
+         man page check warnings into errors (defaults to enabled on Linux,
+         disabled elsewhere)])],
     [enable_checking="$enableval"],
     [enable_checking="maybe"])
 AC_ARG_ENABLE([debug-locks],
