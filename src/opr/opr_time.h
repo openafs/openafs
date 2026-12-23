@@ -388,6 +388,15 @@ opr_time64_toTimeT(struct afs_time64 in, time_t *out)
      */
     opr_Assert(secs <= MAX_AFS_INT32);
     opr_Assert(secs >= MIN_AFS_INT32);
+# elif defined(AFS_NT40_ENV) && defined(_USE_32BIT_TIME_T)
+#  pragma message("time_t is 32 bits; this may not work beyond year 2038")
+    /*
+     * The Network Identity Manager (NIM) plugin uses a 32-bit time_t to match
+     * the KFW 3.x SDK. It does not call this function so let it compile for
+     * now. Remove this case when the NIM plugin is removed.
+     */
+    opr_Assert(secs <= MAX_AFS_INT32);
+    opr_Assert(secs >= MIN_AFS_INT32);
 # else
     opr_StaticAssert(sizeof(time_t) >= sizeof(afs_int64));
 # endif
