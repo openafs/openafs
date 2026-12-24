@@ -25,7 +25,7 @@ XSL_FLAGS = --path '@abs_builddir@'
 .PHONY: xml
 xml:
 	$(PERL) $(DOC_MAN_PAGES)/generate-pod $(GENERATE_POD_FLAGS)
-	$(PERL) $(srcdir)/generate-xml.pl $(TOP_SRCDIR) $(TOP_OBJDIR)
+	$(PERL) $(DOC_MAN_PAGES)/generate-docbook
 
 index.html: check
 	$(XSLTPROC) $(XSL_FLAGS) \

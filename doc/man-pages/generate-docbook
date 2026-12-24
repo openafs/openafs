@@ -534,7 +534,8 @@ sub output {
 1;
 
 
-# pod2refentry -- Convert POD data to DocBook RefEntry
+# generate-docbook -- Generate DocBook RefEntry pages from the man page POD
+#                     files, for the Administrator's Reference
 #
 # Copyright 2005, 2006 by Chas Williams <chas@cmf.nrl.navy.mil>
 #
@@ -552,28 +553,65 @@ sub output {
 
 package main;
 
-require 5.004;
-
-use Getopt::Long qw(GetOptions);
-use Pod::Usage qw(pod2usage);
-
 use strict;
+use File::Spec;
+use Getopt::Long qw(GetOptions);
 
 # Silence -w warnings.
 use vars qw($running_under_some_shell);
 
-# Insert -- into @ARGV before any single dash argument to hide it from
-# Getopt::Long; we want to interpret it as meaning stdin (which Pod::Parser
-# does correctly).
-my $stdin;
-@ARGV = map { $_ eq '-' && !$stdin++ ? ('--', $_) : $_ } @ARGV;
+my @SECTIONS = (1, 3, 5, 8);
 
-# Parse our options.
-my %options;
-GetOptions (\%options, 'help|h', 'indent|i=i', 'poddir|p=s', 'section|s=i' )
-    or exit 1;
-pod2usage (1) if $options{help};
+# Generate a DocBook RefEntry page for each pod file in each section, and the
+# files that include the pages in the book: sect<N>.xml and entities.dtd.
+#
+# Remove partially generated files if an error is encountered.
+sub generate_docbook_pages {
+    my ($poddir) = @_;
 
-# Initialize and run the formatter.
-my $parser = Pod::RefEntry->new (%options);
-$parser->parse_from_file (@ARGV);
+    open(my $entities, '>', 'entities.dtd') or
+        die "Cannot create entities.dtd: $!\n";
+    for my $section (@SECTIONS) {
+        my @names;
+
+        if (! -d "sect${section}") {
+            mkdir("sect${section}", 0755) or
+                die "Cannot create sect${section} directory: $!\n";
+        }
+        my $dir = File::Spec->join($poddir, "pod${section}");
+        opendir(D, $dir) or die "Cannot open $dir: $!\n";
+        for my $file (readdir(D)) {
+            next unless $file =~ /\.pod$/;  # Skip non-pod files.
+            (my $name = $file) =~ s/\.pod$//;
+            my $input = File::Spec->join($dir, $file);
+            my $output = File::Spec->join("sect${section}", "${name}.xml");
+            my $parser = Pod::RefEntry->new(poddir => $poddir,
+                                            section => $section);
+            eval {
+                $parser->parse_from_file($input, $output);
+            };
+            if ($@) {
+                if (-s $output) {
+                    unlink($output);  # Remove partially created file.
+                }
+                die "Unable to parse $input: $@";
+            }
+            printf $entities "<!ENTITY %s%d SYSTEM \"%s\">\n",
+                $name, $section, $output;
+            push(@names, $name);
+        }
+        closedir(D);
+
+        open(my $sect, '>', "sect${section}.xml") or
+            die "Cannot create sect${section}.xml: $!\n";
+        for my $name (sort(@names)) {
+            printf $sect "&%s%d;\n", $name, $section;
+        }
+        close($sect);
+    }
+    close($entities);
+}
+
+my $poddir = '.';
+GetOptions('poddir|p=s' => \$poddir) or exit 1;
+generate_docbook_pages($poddir);
