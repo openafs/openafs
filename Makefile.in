@@ -970,6 +970,7 @@ distclean: clean
 	tests/util/Makefile \
 	tests/volser/Makefile \
 	src/helper-splint.sh \
+	doc/xml/Makefile \
 	doc/xml/AdminGuide/Makefile \
 	doc/xml/QuickStartUnix/Makefile \
 	doc/xml/UserGuide/Makefile \

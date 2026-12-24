@@ -1,0 +1,33 @@
+# Makefile to build the DocBook books.
+
+all: html pdf epub
+
+html:
+	cd AdminGuide && $(MAKE) html
+	cd AdminRef && $(MAKE) html
+	cd QuickStartUnix && $(MAKE) html
+	cd UserGuide && $(MAKE) html
+
+pdf:
+	cd AdminGuide && $(MAKE) pdf
+	cd AdminRef && $(MAKE) pdf
+	cd QuickStartUnix && $(MAKE) pdf
+	cd UserGuide && $(MAKE) pdf
+
+epub:
+	cd AdminGuide && $(MAKE) epub
+	cd AdminRef && $(MAKE) epub
+	cd QuickStartUnix && $(MAKE) epub
+	cd UserGuide && $(MAKE) epub
+
+check:
+	cd AdminGuide && $(MAKE) check
+	cd AdminRef && $(MAKE) check
+	cd QuickStartUnix && $(MAKE) check
+	cd UserGuide && $(MAKE) check
+
+clean:
+	cd AdminGuide && $(MAKE) clean
+	cd AdminRef && $(MAKE) clean
+	cd QuickStartUnix && $(MAKE) clean
+	cd UserGuide && $(MAKE) clean

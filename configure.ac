@@ -21,6 +21,7 @@ AC_CONFIG_FILES([
     Makefile
     doc/man-pages/Makefile
     doc/man-pages/Makefile.vars
+    doc/xml/Makefile
     doc/xml/AdminGuide/Makefile
     doc/xml/QuickStartUnix/Makefile
     doc/xml/UserGuide/Makefile
