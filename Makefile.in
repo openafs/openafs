@@ -86,10 +86,13 @@ generated: force buildtools
 
 html: config
 	@IF_MANPAGES_HTML@cd doc/man-pages && $(MAKE) html
-	cd doc/xml/AdminGuide && $(MAKE) html
-	cd doc/xml/AdminRef && $(MAKE) html
-	cd doc/xml/QuickStartUnix && $(MAKE) html
-	cd doc/xml/UserGuide && $(MAKE) html
+	cd doc/xml && $(MAKE) html
+
+pdf: config
+	cd doc/xml && $(MAKE) pdf
+
+epub: config
+	cd doc/xml && $(MAKE) epub
 
 install: all install_dirs
 	$(MAKE) build COMPILE_PART2B=install
