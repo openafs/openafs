@@ -6,7 +6,7 @@
 
 $TOP_SRCDIR = shift @ARGV;
 $TOP_OBJDIR = shift @ARGV;
-$srcdir = sprintf "%s/../doc/xml/AdminRef", $TOP_SRCDIR;
+$srcdir = sprintf "%s/../doc/man-pages", $TOP_SRCDIR;
 $poddir = sprintf "%s/doc/xml/AdminRef", $TOP_OBJDIR;
 
 open(ENTITIES, ">entities.dtd") || die;
@@ -23,9 +23,9 @@ foreach $section (@sections) {
 	($xmlfile = $podfile) =~ s/\.pod$/.xml/;
 	($entity = $xmlfile) =~ s/\.xml$//;
 
-	printf "%s/pod2refentry < %s > %s\n", $srcdir, $podfile, $xmlfile;
+	printf "%s/generate-docbook < %s > %s\n", $srcdir, $podfile, $xmlfile;
 
-	my $rc = system(sprintf "%s/pod2refentry --poddir=%s --section=%d < %s/pod%d/%s > sect%d/%s",
+	my $rc = system(sprintf "%s/generate-docbook --poddir=%s --section=%d < %s/pod%d/%s > sect%d/%s",
 	    $srcdir, $poddir, $section, $poddir, $section, $podfile, $section, $xmlfile);
 	if ($rc != 0) {
 	    die "Failed to generate sect${section}/${xmlfile}: $rc\n";

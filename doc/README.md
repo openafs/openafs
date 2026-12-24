@@ -14,7 +14,7 @@ pod sources for man pages (converted from original IBM html source).
 
 xml sources for manuals (converted from original IBM html source).
 
-**Note:** The `doc/xml/AdminRef` uses `doc/xml/AdminRef/pod2refentry` to
+**Note:** The `doc/xml/AdminRef` uses `doc/man-pages/generate-docbook` to
 convert the pod man pages to xml for printing.  pod goes directly to html just
 fine.
 
