@@ -1,25 +1,26 @@
 # Makefile to build the AFS Reference Guide for Unix.
+
 srcdir=@srcdir@
 abs_top_builddir = @abs_top_builddir@
 abs_builddir = @abs_builddir@
+include @TOP_OBJDIR@/src/config/Makefile.config
+include @TOP_OBJDIR@/doc/man-pages/Makefile.vars
 
+GENERATE_BOOK = $(abs_top_builddir)/doc/xml/generate-book
+DOC_MAN_PAGES = $(TOP_SRCDIR)/../doc/man-pages
+VERSION = version
 BOOK = auarf000
+XSL_FLAGS = --path '$(abs_builddir)'
+XSL_PARAMS = --stringparam variablelist.as.blocks 1
+SRCS     = xml $(BOOK).xml preface.xml $(VERSION).xml
 
-all: $(BOOK).pdf index.html $(BOOK).epub
+all: pdf html epub
 
 html: index.html
 
-include @TOP_OBJDIR@/src/config/Makefile.config
-VERSION=version
-include @TOP_OBJDIR@/src/config/Makefile.version
-include @TOP_OBJDIR@/doc/man-pages/Makefile.vars
+pdf: $(BOOK).pdf
 
-SRCS     = xml $(BOOK).xml preface.xml $(VERSION).xml
-XSL_PARAMS = --stringparam variablelist.as.blocks 1
-GENERATE_BOOK = $(abs_top_builddir)/doc/xml/generate-book
-DOC_MAN_PAGES = $(TOP_SRCDIR)/../doc/man-pages
-
-XSL_FLAGS = --path '$(abs_builddir)'
+epub: $(BOOK).epub
 
 .PHONY: xml
 xml:
@@ -43,3 +44,5 @@ clean:
 		entities.dtd sect1.xml sect3.xml sect5.xml sect8.xml $(VERSION).xml
 	rm -rf sect1 sect3 sect5 sect8
 	rm -rf pod1 pod3 pod5 pod8
+
+include @TOP_OBJDIR@/src/config/Makefile.version

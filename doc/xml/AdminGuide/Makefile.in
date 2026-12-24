@@ -1,36 +1,27 @@
 # Makefile to build the AFS Admin Guide for Unix.
-#
-# This makefile assumes that various utilities are available on the system.
-# On Debian lenny, installing the packages:
-#
-#     dblatex
-#     docbook-xsl
-#     libxml2-utils
-#     xsltproc
-#
-# gave me all the utilities needed.
+
 srcdir=@srcdir@
 abs_top_builddir = @abs_top_builddir@
 abs_builddir = @abs_builddir@
-
-BOOK = auagd000
-
-all: $(BOOK).pdf index.html $(BOOK).epub
-
-html: index.html
-
 include @TOP_OBJDIR@/src/config/Makefile.config
-VERSION=version
-include @TOP_OBJDIR@/src/config/Makefile.version
 
+GENERATE_BOOK = $(abs_top_builddir)/doc/xml/generate-book
+VERSION = version
+BOOK = auagd000
+XSL_FLAGS = --path '$(abs_builddir)'
 SRCS     = $(BOOK).xml auagd005.xml auagd006.xml auagd007.xml auagd008.xml \
 	   auagd009.xml auagd010.xml auagd011.xml auagd012.xml auagd013.xml \
 	   auagd014.xml auagd015.xml auagd017.xml auagd018.xml \
 	   auagd019.xml auagd020.xml auagd021.xml auagd022.xml auagd023.xml \
 	   auagd024.xml auagd025.xml $(VERSION).xml
-GENERATE_BOOK = $(abs_top_builddir)/doc/xml/generate-book
 
-XSL_FLAGS = --path '$(abs_builddir)'
+all: pdf html epub
+
+html: index.html
+
+pdf: $(BOOK).pdf
+
+epub: $(BOOK).epub
 
 index.html: check
 	$(GENERATE_BOOK) html $(srcdir)/$(BOOK).xml
@@ -46,3 +37,5 @@ check: $(SRCS)
 
 clean:
 	rm -f *.aux *.epub *.fo *.html *.log *.out *.pdf
+
+include @TOP_OBJDIR@/src/config/Makefile.version
