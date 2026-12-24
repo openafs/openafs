@@ -1,7 +1,4 @@
 AC_DEFUN([OPENAFS_DOC],[
-dnl Check whether kindlegen exists.  If not, we'll suppress that part of the
-dnl documentation build.
-AC_CHECK_PROGS([KINDLEGEN], [kindlegen])
 AC_CHECK_PROGS([DOXYGEN], [doxygen])
 AC_CHECK_PROGS([PERL], [perl])
 AX_PROG_PERL_MODULES([

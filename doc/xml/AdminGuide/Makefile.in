@@ -16,7 +16,7 @@ srcdir=@srcdir@
 
 BOOK = auagd000
 
-all: $(BOOK).pdf index.html $(BOOK).epub $(BOOK).mobi
+all: $(BOOK).pdf index.html $(BOOK).epub
 
 html: index.html
 
@@ -33,7 +33,6 @@ HTML_XSL = @HTML_XSL@
 DOCBOOK_STYLESHEETS = @DOCBOOK_STYLESHEETS@
 XSLTPROC = @XSLTPROC@
 DOCBOOK2PDF = @DOCBOOK2PDF@
-KINDLEGEN = @KINDLEGEN@
 DBTOEPUB = $(DOCBOOK_STYLESHEETS)/epub/bin/dbtoepub
 
 XSL_FLAGS = --path '@abs_builddir@'
@@ -62,13 +61,8 @@ $(BOOK).epub: check
 		    $(srcdir)/$(BOOK).xml; \
 	fi
 
-$(BOOK).mobi: $(BOOK).epub
-	if test -n "$(KINDLEGEN)" && test -x "$(DBTOEPUB)" ; then \
-		$(KINDLEGEN) $(BOOK).epub -o $(BOOK).mobi; \
-	fi
-
 check: $(SRCS)
 	xmllint $(XSL_FLAGS) --nonet --noout --valid $(srcdir)/$(BOOK).xml
 
 clean:
-	rm -f *.aux *.epub *.fo *.html *.log *.mobi *.out *.pdf
+	rm -f *.aux *.epub *.fo *.html *.log *.out *.pdf

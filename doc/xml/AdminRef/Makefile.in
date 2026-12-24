@@ -3,7 +3,7 @@ srcdir=@srcdir@
 
 BOOK = auarf000
 
-all: $(BOOK).pdf index.html $(BOOK).epub $(BOOK).mobi
+all: $(BOOK).pdf index.html $(BOOK).epub
 
 html: index.html
 
@@ -18,7 +18,6 @@ DOCBOOK_STYLESHEETS = @DOCBOOK_STYLESHEETS@
 XSLTPROC = @XSLTPROC@ --stringparam variablelist.as.blocks 1 --param use.id.as.filename 1
 DOCBOOK2PDF = @DOCBOOK2PDF@
 DBTOEPUB = $(DOCBOOK_STYLESHEETS)/epub/bin/dbtoepub
-KINDLEGEN = @KINDLEGEN@
 DOC_MAN_PAGES = $(TOP_SRCDIR)/../doc/man-pages
 
 XSL_FLAGS = --path '@abs_builddir@'
@@ -52,16 +51,11 @@ $(BOOK).epub: check
 		    $(srcdir)/$(BOOK).xml; \
 	fi
 
-$(BOOK).mobi: $(BOOK).epub
-	if test -n "$(KINDLEGEN)" && test -x "$(DBTOEPUB)" ; then \
-		$(KINDLEGEN) $(BOOK).epub -o $(BOOK).mobi; \
-	fi
-
 check: $(SRCS)
 	xmllint $(XSL_FLAGS) --nonet --noout --valid $(srcdir)/$(BOOK).xml
 
 clean:
-	rm -f *.html $(BOOK).pdf $(BOOK).mobi $(BOOK).epub $(BOOK).fo \
+	rm -f *.html $(BOOK).pdf $(BOOK).epub $(BOOK).fo \
 		entities.dtd sect1.xml sect3.xml sect5.xml sect8.xml $(VERSION).xml
 	rm -rf sect1 sect3 sect5 sect8
 	rm -rf pod1 pod3 pod5 pod8
