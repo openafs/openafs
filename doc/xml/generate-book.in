@@ -1,0 +1,179 @@
+#!/bin/sh
+#
+# Copyright (c) 2026 Sine Nomine Associates
+# All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+# 1. Redistributions of source code must retain the above copyright
+#    notice, this list of conditions and the following disclaimer.
+# 2. Redistributions in binary form must reproduce the above copyright
+#    notice, this list of conditions and the following disclaimer in the
+#    documentation and/or other materials provided with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE AUTHOR `AS IS'' AND ANY EXPRESS OR
+# IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+# OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+# IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+# INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+# NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+# THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+# usage: generate-book <format> <book.xml> [<xsltproc options>]
+#
+# Generate a DocBook book with the tools chosen by configure.
+#
+# Formats:
+#   epub  <book>.epub
+#   html  index.html and the other chunked HTML pages
+#   pdf   <book>.pdf
+#
+# The xsltproc options (such as --param) are passed to xsltproc for the
+# epub and html formats, and for the pdf format when the PDF tool is fop.
+
+set -e
+
+XSLTPROC='@XSLTPROC@'
+DOCBOOK2PDF='@DOCBOOK2PDF@'
+DOCBOOK_STYLESHEETS='@DOCBOOK_STYLESHEETS@'
+HTML_XSL='@HTML_XSL@'
+
+error() {
+    echo "generate-book: $*" >&2
+    exit 1
+}
+
+run() {
+    echo "$*"
+    "$@"
+}
+
+# Avoid broken image links in objdir builds by copying the image files to the
+# build directory. The icons go in the parent directory.
+copy_images() {
+    src="$1"
+    dst="$2"
+    for f in "$src"/*.png ; do
+        if [ -f "$f" ]; then
+            run cp "$f" "$dst"
+        fi
+    done
+    for f in home next prev up; do
+        run cp "$src/../$f.gif" "$dst/.."
+    done
+}
+
+generate_html() {
+    if [ "$abs_srcdir" != "$builddir" ]; then
+        copy_images "$abs_srcdir" "$builddir"
+    fi
+    run "$XSLTPROC" --nonet --path "$builddir" \
+        --param navig.graphics 1 \
+        --param chunk.quietly 1 \
+        --param use.id.as.filename 1 \
+        --stringparam navig.graphics.path ../ \
+        "$@" "$DOCBOOK_STYLESHEETS/$HTML_XSL" "$xml"
+}
+
+# An epub is a zip file with the book as XHTML pages, laid out as:
+#
+#   mimetype    "application/epub+zip"; must be the first file in the zip
+#               file, and must not be compressed
+#   META-INF/   container.xml, which names the package file
+#   OEBPS/      the pages and images, and the package file (package.opf),
+#               which lists them and gives their reading order
+#
+# The DocBook epub3 stylesheets write all of these, with OEBPS/ as base.dir.
+generate_epub() {
+    if ! command -v zip >/dev/null; then
+        error "zip not found; install zip to generate epub"
+    fi
+    epubdir="$builddir/$book.epub.d"
+    oebpsdir="$epubdir/OEBPS"
+
+    run rm -rf "$epubdir" "$book.epub"
+    run mkdir -p "$oebpsdir"
+    for f in "$abs_srcdir"/*.png ; do
+        if [ -f "$f" ]; then
+            run cp "$f" "$oebpsdir"
+        fi
+    done
+    run "$XSLTPROC" --nonet --path "$builddir" \
+        --stringparam base.dir "$oebpsdir/" "$@" \
+        "$DOCBOOK_STYLESHEETS/epub3/chunk.xsl" "$xml"
+
+    # The epub3 stylesheets list each refentry page twice in the reading
+    # order (the <itemref> lines in package.opf), which epub readers may
+    # reject. Keep the first one of each.
+    awk '!/<itemref / || !seen[$0]++' "$oebpsdir/package.opf" \
+        > "$epubdir/package.opf"
+    run mv "$epubdir/package.opf" "$oebpsdir/package.opf"
+
+    # zip stores the file names as given on the command line, so run it in
+    # the epub directory. -X leaves out extra file attributes, -0 stores
+    # mimetype uncompressed, and -D leaves out directory entries.
+    (
+        cd "$epubdir"
+        run zip -X0q "$builddir/$book.epub" mimetype
+        run zip -Xr9Dq "$builddir/$book.epub" META-INF OEBPS
+    )
+    run rm -rf "$epubdir"
+}
+
+generate_pdf() {
+    case "$DOCBOOK2PDF" in
+    dblatex|*/dblatex)
+        # dblatex passes -x options on to xsltproc.
+        run "$DOCBOOK2PDF" -o "$book.pdf" -x "--nonet --path $builddir" "$xml"
+        ;;
+    docbook2pdf|*/docbook2pdf)
+        SGML_SEARCH_PATH="$builddir"
+        export SGML_SEARCH_PATH
+        run "$DOCBOOK2PDF" -o "$builddir" "$xml"
+        ;;
+    fop|*/fop)
+        # fop finds images relative to the .fo file.
+        run "$XSLTPROC" --nonet --path "$builddir" -o "$book.fo" \
+            --stringparam img.src.path "$srcdir/" "$@" \
+            "$DOCBOOK_STYLESHEETS/fo/docbook.xsl" "$xml"
+        run "$DOCBOOK2PDF" "$book.fo" "$book.pdf"
+        ;;
+    echo|"")
+        error "no DocBook to PDF tool found; install dblatex, fop, or" \
+              "docbook2pdf, or run configure with --with-docbook2pdf"
+        ;;
+    *)
+        error "unsupported DocBook to PDF tool '$DOCBOOK2PDF'"
+        ;;
+    esac
+}
+
+if [ $# -lt 2 ] ; then
+    error "usage: generate-book <format> <book.xml> [<xsltproc options>]"
+fi
+format="$1"
+xml="$2"
+shift 2
+book=`basename "$xml" .xml`
+srcdir=`dirname "$xml"`
+abs_srcdir=`cd "$srcdir" && pwd`
+builddir=`pwd`
+
+case "$format" in
+epub)
+    generate_epub "$@"
+    ;;
+html)
+    generate_html "$@"
+    ;;
+pdf)
+    generate_pdf "$@"
+    ;;
+*)
+    error "unknown format '$format'"
+    ;;
+esac

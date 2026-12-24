@@ -9,10 +9,9 @@
 #     xsltproc
 #
 # gave me all the utilities needed.
-#
-# HTML_XSL is possibly specific to Debian and may need to be modified on other
-# systems.
 srcdir=@srcdir@
+abs_top_builddir = @abs_top_builddir@
+abs_builddir = @abs_builddir@
 
 BOOK = auagd000
 
@@ -29,37 +28,18 @@ SRCS     = $(BOOK).xml auagd005.xml auagd006.xml auagd007.xml auagd008.xml \
 	   auagd014.xml auagd015.xml auagd017.xml auagd018.xml \
 	   auagd019.xml auagd020.xml auagd021.xml auagd022.xml auagd023.xml \
 	   auagd024.xml auagd025.xml $(VERSION).xml
-HTML_XSL = @HTML_XSL@
-DOCBOOK_STYLESHEETS = @DOCBOOK_STYLESHEETS@
-XSLTPROC = @XSLTPROC@
-DOCBOOK2PDF = @DOCBOOK2PDF@
-DBTOEPUB = $(DOCBOOK_STYLESHEETS)/epub/bin/dbtoepub
+GENERATE_BOOK = $(abs_top_builddir)/doc/xml/generate-book
 
-XSL_FLAGS = --path '@abs_builddir@'
+XSL_FLAGS = --path '$(abs_builddir)'
 
 index.html: check
-	$(XSLTPROC) $(XSL_FLAGS) \
-	    --param navig.graphics 1 \
-	    --param chunk.quietly 1 \
-	    --param use.id.as.filename 1 \
-	    --stringparam navig.graphics.path ../ $(DOCBOOK_STYLESHEETS)/$(HTML_XSL) \
-	    $(srcdir)/$(BOOK).xml
+	$(GENERATE_BOOK) html $(srcdir)/$(BOOK).xml
 
 $(BOOK).pdf: check
-	if test "x$(DOCBOOK2PDF)" = "xfop"; then \
-		$(XSLTPROC) $(DOCBOOK_STYLESHEETS)/fo/docbook.xsl \
-		    $(srcdir)/$(BOOK).xml > $(BOOK).fo; \
-		$(DOCBOOK2PDF) $(BOOK).fo $(BOOK).pdf; \
-	else \
-		$(DOCBOOK2PDF) --output=$@ --xslt-opts="$(XSL_FLAGS)" \
-		    $(srcdir)/$(BOOK).xml; \
-	fi
+	$(GENERATE_BOOK) pdf $(srcdir)/$(BOOK).xml
 
 $(BOOK).epub: check
-	if test -x "$(DBTOEPUB)" ; then \
-		$(DBTOEPUB) -s $(TOP_SRCDIR)/../doc/xml/mobi-fixup.xsl \
-		    $(srcdir)/$(BOOK).xml; \
-	fi
+	$(GENERATE_BOOK) epub $(srcdir)/$(BOOK).xml
 
 check: $(SRCS)
 	xmllint $(XSL_FLAGS) --nonet --noout --valid $(srcdir)/$(BOOK).xml

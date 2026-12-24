@@ -1,5 +1,7 @@
 # Makefile to build the AFS Reference Guide for Unix.
 srcdir=@srcdir@
+abs_top_builddir = @abs_top_builddir@
+abs_builddir = @abs_builddir@
 
 BOOK = auarf000
 
@@ -13,14 +15,11 @@ include @TOP_OBJDIR@/src/config/Makefile.version
 include @TOP_OBJDIR@/doc/man-pages/Makefile.vars
 
 SRCS     = xml $(BOOK).xml preface.xml $(VERSION).xml
-HTML_XSL = @HTML_XSL@
-DOCBOOK_STYLESHEETS = @DOCBOOK_STYLESHEETS@
-XSLTPROC = @XSLTPROC@ --stringparam variablelist.as.blocks 1 --param use.id.as.filename 1
-DOCBOOK2PDF = @DOCBOOK2PDF@
-DBTOEPUB = $(DOCBOOK_STYLESHEETS)/epub/bin/dbtoepub
+XSL_PARAMS = --stringparam variablelist.as.blocks 1
+GENERATE_BOOK = $(abs_top_builddir)/doc/xml/generate-book
 DOC_MAN_PAGES = $(TOP_SRCDIR)/../doc/man-pages
 
-XSL_FLAGS = --path '@abs_builddir@'
+XSL_FLAGS = --path '$(abs_builddir)'
 
 .PHONY: xml
 xml:
@@ -28,28 +27,13 @@ xml:
 	$(PERL) $(DOC_MAN_PAGES)/generate-docbook
 
 index.html: check
-	$(XSLTPROC) $(XSL_FLAGS) \
-	    --param navig.graphics 1 \
-	    --param chunk.quietly 1 \
-	    --stringparam navig.graphics.path ../ $(DOCBOOK_STYLESHEETS)/$(HTML_XSL) \
-	    $(srcdir)/$(BOOK).xml
+	$(GENERATE_BOOK) html $(srcdir)/$(BOOK).xml $(XSL_PARAMS)
 
 $(BOOK).pdf: check
-	if test "x$(DOCBOOK2PDF)" = "xfop"; then \
-		$(XSLTPROC) $(XSL_FLAGS) \
-		    $(DOCBOOK_STYLESHEETS)/fo/docbook.xsl \
-		    $(srcdir)/$(BOOK).xml > $(BOOK).fo; \
-		$(DOCBOOK2PDF) $(BOOK).fo $(BOOK).pdf; \
-	else \
-		$(DOCBOOK2PDF) --output=$@ --xslt-opts="$(XSL_FLAGS)" \
-		    $(srcdir)/$(BOOK).xml; \
-	fi
+	$(GENERATE_BOOK) pdf $(srcdir)/$(BOOK).xml $(XSL_PARAMS)
 
 $(BOOK).epub: check
-	if test -x "$(DBTOEPUB)" ; then \
-		$(DBTOEPUB) -s $(TOP_SRCDIR)/../doc/xml/mobi-fixup.xsl \
-		    $(srcdir)/$(BOOK).xml; \
-	fi
+	$(GENERATE_BOOK) epub $(srcdir)/$(BOOK).xml $(XSL_PARAMS)
 
 check: $(SRCS)
 	xmllint $(XSL_FLAGS) --nonet --noout --valid $(srcdir)/$(BOOK).xml

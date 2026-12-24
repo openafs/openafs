@@ -25,7 +25,7 @@ AC_CONFIG_FILES([
     doc/xml/QuickStartUnix/Makefile
     doc/xml/UserGuide/Makefile
     doc/xml/AdminRef/Makefile
-    doc/xml/mobi-fixup.xsl
+    doc/xml/generate-book
     doc/doxygen/Doxyfile
     src/afs/Makefile
     src/afsd/Makefile
@@ -181,6 +181,7 @@ AS_CASE([$AFS_SYSNAME],
 AC_CONFIG_COMMANDS([default],[chmod a+x src/config/shlib-build
  chmod a+x src/config/shlib-install
  chmod a+x src/config/cc-wrapper
+ chmod a+x doc/xml/generate-book
  chmod a+x tests/cmdwrap],[])
 AC_OUTPUT
 OPENAFS_SUMMARY

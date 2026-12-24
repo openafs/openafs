@@ -974,6 +974,7 @@ distclean: clean
 	doc/xml/QuickStartUnix/Makefile \
 	doc/xml/UserGuide/Makefile \
 	doc/xml/AdminRef/Makefile \
+	doc/xml/generate-book \
 	doc/man-pages/Makefile \
 	doc/man-pages/Makefile.vars \
 	doc/doxygen/Doxyfile
@@ -987,7 +988,6 @@ pristine: distclean
 	src/cf/ltoptions.m4 \
 	src/cf/ltsugar.m4 \
 	src/cf/ltversion.m4 \
-	src/cf/lt~obsolete.m4 \
-	doc/xml/mobi-fixup.xsl
+	src/cf/lt~obsolete.m4
 
 maintainer-clean: pristine
