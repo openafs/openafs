@@ -4,6 +4,8 @@ srcdir=@srcdir@
 include @TOP_OBJDIR@/src/config/Makefile.config
 include @TOP_OBJDIR@/doc/man-pages/Makefile.vars
 
+@IF_MANPAGES_CHECK@TARGET_check = check
+
 all: man
 
 .PHONY: pod
@@ -11,11 +13,11 @@ pod:
 	$(PERL) $(srcdir)/generate-pod $(GENERATE_POD_FLAGS)
 
 .PHONY: man
-man: pod
+man: $(TARGET_check) pod
 	$(PERL) $(srcdir)/generate-man
 
 .PHONY: html
-html: check
+html: $(TARGET_check) pod
 	$(PERL) $(srcdir)/generate-html --stylesheet=$(srcdir)/style.css
 
 .PHONY: check

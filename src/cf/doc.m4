@@ -18,6 +18,12 @@ AX_PROG_PERL_MODULES([
     Pod::Simple::Search],
     [MAN_PAGES_HTML=yes], [MAN_PAGES_HTML=])
 
+dnl These perl modules are only needed for checking pod syntax of the man
+dnl pages sources. Pod::Checker 1.73 or later is required by check-pod.
+AX_PROG_PERL_MODULES([
+    Pod::Checker=1.73],
+    [MAN_PAGES_CHECK=yes], [MAN_PAGES_CHECK=])
+
 dnl Optionally generate graphs with doxygen.
 case "$with_dot" in
 maybe)
@@ -46,5 +52,9 @@ AS_IF([test x$MAN_PAGES = xyes],
 AS_IF([test x$MAN_PAGES$MAN_PAGES_HTML = xyesyes],
       [AC_SUBST([IF_MANPAGES_HTML], [])],
       [AC_SUBST([IF_MANPAGES_HTML], ['#'])])
+
+AS_IF([test x$MAN_PAGES_CHECK = xyes],
+      [AC_SUBST([IF_MANPAGES_CHECK], [])],
+      [AC_SUBST([IF_MANPAGES_CHECK], ['#'])])
 
 ])
