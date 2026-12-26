@@ -197,6 +197,7 @@ Consent/Disapproval List
 - [?] Nathan Neulinger <nneul@umr.edu>
 - [Y] Neale Ferguson <neale@sinenomine.net> (SNA)
 - [Y] Omkar Sathe <somkar@in.ibm.com> (IBM)
+- [Y] Pat Riehecky <riehecky@fnal.gov>
 - [Y] Paul Smeddle <paul.smeddle@morganstanley.com> (Morgan Stanley)
 - [Y] Perry Ruiter <pruiter@sinenomine.net> (SNA)
 - [Y] Rainer Schöpf <rainer.schoepf@proteosys.com>
