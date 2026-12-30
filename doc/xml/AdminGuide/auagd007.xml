@@ -4127,6 +4127,13 @@
       </itemizedlist>
       </para>
 
+      <para>These commands manage only the DES keys in the
+      <emphasis role="bold">KeyFile</emphasis> file. The <emphasis
+      role="bold">asetkey</emphasis> command, which manages the keys in
+      the <emphasis role="bold">/usr/afs/etc/KeyFileExt</emphasis> file,
+      runs on the server machine itself and does not send keys over the
+      network.</para>
+
       <para>In addition, the Update Server
       encrypts sensitive information (such as the contents of <emphasis
       role="bold">KeyFile</emphasis>) when distributing it. Other commands
