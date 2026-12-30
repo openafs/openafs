@@ -4562,8 +4562,8 @@ procedure, but is no longer needed.  It should not be used.</para>
                 <term><emphasis role="bold">-localauth</emphasis></term>
 
                 <listitem>
-                  <para>Constructs a server ticket using a key from the local <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis>
-                  file. The <emphasis role="bold">bos</emphasis> command interpreter presents it to the BOS Server during mutual
+                  <para>Constructs a server ticket using a server encryption key on the local
+                  machine. The <emphasis role="bold">bos</emphasis> command interpreter presents it to the BOS Server during mutual
                   authentication.</para>
                 </listitem>
               </varlistentry>

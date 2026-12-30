@@ -218,12 +218,12 @@
 
       <para>To perform backup operations without having administrative AFS tokens, you must log on as the local superuser <emphasis
       role="bold">root</emphasis> on both the Tape Coordinator machine and the machine where you issue <emphasis
-      role="bold">backup</emphasis> commands. Both machines must be server machines, or at least have a <emphasis
-      role="bold">/usr/afs/etc/KeyFile</emphasis> file that matches the file on other server machines. Then include the <emphasis
+      role="bold">backup</emphasis> commands. Both machines must be server machines, or at least have the same
+      server encryption keys as the other server machines. Then include the <emphasis
       role="bold">-localauth</emphasis> argument on both the <emphasis role="bold">butc</emphasis> command and all <emphasis
       role="bold">backup</emphasis> commands (or the <emphasis role="bold">backup (interactive)</emphasis> command). The Tape
       Coordinator and <emphasis role="bold">backup</emphasis> command interpreter construct a server ticket using the server
-      encryption key with the highest key version number in the local <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis> file,
+      encryption key with the highest key version number on the local machine,
       and present it to the Backup Server, Volume Server, and VL Server that belong to the cell named in the local <emphasis
       role="bold">/usr/afs/etc/ThisCell</emphasis> file. The ticket never expires.</para>
 
@@ -927,8 +927,8 @@
                 <term><emphasis role="bold">-localauth</emphasis></term>
 
                 <listitem>
-                  <para>Constructs a server ticket using a key from the local <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis>
-                  file. The <emphasis role="bold">butc</emphasis> process presents it to the Backup Server, Volume Server, and VL
+                  <para>Constructs a server ticket using a server encryption key on the local
+                  machine. The <emphasis role="bold">butc</emphasis> process presents it to the Backup Server, Volume Server, and VL
                   Server during mutual authentication. You must be logged into a file server machine as the local superuser
                   <emphasis role="bold">root</emphasis> to include this flag, and cannot combine it with the <emphasis
                   role="bold">-cell</emphasis> argument.</para>
@@ -1352,8 +1352,8 @@
             Administrative Privilege to Backup Operators</link>). This is a special concern for scheduled dumps. One alternative is
             to run <emphasis role="bold">backup</emphasis> commands (or the script that invokes them) and the <emphasis
             role="bold">butc</emphasis> command on server machines, and to include the <emphasis role="bold">-localauth</emphasis>
-            argument on the command. In this case, the processes use the key with the highest key version number in the local
-            <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis> file to construct a token that never expires. Otherwise, you must
+            argument on the command. In this case, the processes use the key with the highest key version number on the local
+            machine to construct a token that never expires. Otherwise, you must
             use a method to renew tokens before they expire, or grant tokens with long lifetimes. In either case, you must protect
             against improper access to the tokens by securing the machines both physically and against unauthorized network access.
             The protection possibly needs to be even stronger than when a human operator is present during the operations.</para>
@@ -4289,8 +4289,8 @@
    # <emphasis role="bold">backup -localauth</emphasis>
 </programlisting></para>
 
-          <para>where <emphasis role="bold">-localauth</emphasis> constructs a server ticket from the local <emphasis
-          role="bold">/usr/afs/etc/KeyFile</emphasis> file. This flag enables you to issue a privileged command while logged in as
+          <para>where <emphasis role="bold">-localauth</emphasis> constructs a server ticket from a server encryption key
+          on the local machine. This flag enables you to issue a privileged command while logged in as
           the local superuser <emphasis role="bold">root</emphasis> but without AFS administrative tokens.</para>
         </listitem>
 
@@ -4366,8 +4366,8 @@
    # <emphasis role="bold">backup -localauth</emphasis>
 </programlisting></para>
 
-          <para>where <emphasis role="bold">-localauth</emphasis> constructs a server ticket from the local <emphasis
-          role="bold">/usr/afs/etc/KeyFile</emphasis> file.</para>
+          <para>where <emphasis role="bold">-localauth</emphasis> constructs a server ticket from a server encryption key
+          on the local machine.</para>
         </listitem>
 
         <listitem>
