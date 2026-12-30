@@ -2305,9 +2305,8 @@
       and all of its subdirectories and files must be owned by the local
       superuser <emphasis role="bold">root</emphasis> and have only the
       first <emphasis role="bold">w</emphasis> (<emphasis
-      role="bold">write</emphasis>) mode bit turned on. Some files even
-      have only the first <emphasis role="bold">r</emphasis> (<emphasis
-      role="bold">read</emphasis>) mode bit turned on (for example, the
+      role="bold">write</emphasis>) mode bit turned on. Some files must
+      also not be readable by other users (for example, the
       <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis> file, which
       lists the AFS server encryption keys). Each time the BOS Server
       starts, it checks that the mode bits on certain files and
