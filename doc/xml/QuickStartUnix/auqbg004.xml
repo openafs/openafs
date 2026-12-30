@@ -476,7 +476,7 @@
 
     <para>On most modern systems, using Kerberos 5 for authentication and
       the namei fileserver backend, no particular precautions need to be
-      taken across operating system upgrades.  Legacy confiruations
+      taken across operating system upgrades.  Legacy configurations
       involving kaserver authentication or inode fileserver backends
       will need to undertake the following precautions.</para>
 

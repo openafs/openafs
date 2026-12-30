@@ -900,7 +900,7 @@
           <para>If you have not already done so, unpack the distribution 
           tarball for this machine's system type into a suitable location on 
           the filesystem, such as <emphasis role="bold">/tmp/afsdist</emphasis>.
-          If you use a different location, substitue that in the examples that 
+          If you use a different location, substitute that in the examples that
           follow.</para>
         </listitem>
 

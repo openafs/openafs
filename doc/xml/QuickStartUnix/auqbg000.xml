@@ -37,12 +37,7 @@
     </revhistory>
 
     <abstract>
-      <para>This document describes the initial setup of an OpenAFS cell
-      and an OpenAFS client.  It is currently being updated for OpenAFS
-      1.6.10 and is still dated and incorrect in many details.  This
-      edition applies to OpenAFS for UNIX, Version 1.4.10, and to all
-      subsequent releases and modifications until otherwise indicated in
-      new editions.</para>
+      <para>This document describes the initial setup of an OpenAFS cell and an OpenAFS client. It is being updated for the OpenAFS 1.8 release series. Some sections, particularly those for platforms other than Linux, are still dated.</para>
     </abstract>
   </bookinfo>
 

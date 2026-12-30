@@ -579,7 +579,7 @@ ll name</replaceable>&gt; <emphasis
         <title>Installing Additional Server Machines</title>
         
         <sect3 id="KAS010">
-          <title>Starting the Authenticxation Service</title>
+          <title>Starting the Authentication Service</title>
           <indexterm>
             <primary>Authentication Server</primary>
             <secondary>starting</secondary>

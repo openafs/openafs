@@ -2666,7 +2666,7 @@ Password for <replaceable>you/admin@REALM</replaceable>: <replaceable>your_passw
       <para>Now continue to configure your cell's security systems by
       populating the Protection Database with the newly created
       <emphasis role="bold">admin</emphasis> user, and permitting it
-      to issue priviledged commands on the AFS filesystem.
+      to issue privileged commands on the AFS filesystem.
       There is nothing special about the name "admin"; it is just a
       convenient name for these instructions.  An other name could
       be used throughout this document, or multiple privileged
@@ -3113,9 +3113,9 @@ Password for <replaceable>you/admin@REALM</replaceable>: <replaceable>your_passw
     role="bold">/usr/vice/etc</emphasis> directory. <orderedlist>
         <listitem>
           <para>If you have not already done so, unpack the distribution 
-          tarball for this machine's system type into a suitable location on 
+          tarball for this machine's system type into a suitable location on
           the filesystem, such as <emphasis role="bold">/tmp/afsdist</emphasis>.
-          If you use a different location, substitue that in the examples that 
+          If you use a different location, substitute that in the examples that
           follow.</para>
         </listitem>
 
@@ -3713,7 +3713,7 @@ Password for <replaceable>you/admin@REALM</replaceable>: <replaceable>your_passw
               </listitem>
 
 	          <listitem>
-                <para>On Fedora and RHEL systems, <emphasis role="bold">/etc/sysconfg/openafs</emphasis></para>
+                <para>On Fedora and RHEL systems, <emphasis role="bold">/etc/sysconfig/openafs</emphasis></para>
               </listitem>
               
               <listitem>
@@ -3744,11 +3744,11 @@ Password for <replaceable>you/admin@REALM</replaceable>: <replaceable>your_passw
       remainder of this guide, it is important that the machine does not have
       a synthetic root (as discussed in <link linkend="HDRWQ91">Enabling Access
       to Foreign Cells</link>). As some distributions ship with this enabled, it
-      may be necessary to remove any occurences of the 
+      may be necessary to remove any occurrences of the
       <emphasis role="bold">-dynroot</emphasis> and 
       <emphasis role="bold">-afsdb</emphasis> options from both the AFS 
       initialisation script and options file. If this functionality is 
-      required it may be renabled as detailed in 
+      required it may be re-enabled as detailed in
       <link linkend="HDRWQ91">Enabling Access to Foreign Cells</link>.
       </para></note>
       </para>
