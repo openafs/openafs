@@ -4269,13 +4269,10 @@
 
             <listitem>
               <para>Change the AFS server encryption key on a frequent and
-              regular schedule. Make it difficult to guess (a long string
-              including nonalphabetic characters, for instance). Unlike
-              user passwords, the password from which the AFS key is
-              derived can be longer than eight characters, because it is
-              never used during login. The <emphasis role="bold">kas
-              setpassword</emphasis> command accepts a password hundreds
-              of characters long. For instructions, see <link
+              regular schedule. Use a random key created with the Kerberos
+              administration tools, rather than one derived from a
+              password. For instructions,
+              see <link
               linkend="HDRWQ355">Managing Server Encryption
               Keys</link>.</para>
             </listitem>
