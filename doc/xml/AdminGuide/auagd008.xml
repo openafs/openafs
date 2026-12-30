@@ -874,6 +874,30 @@
             <term><emphasis role="bold">KeyFile</emphasis></term>
 
             <listitem>
+              <para>A machine-independent, binary-format file that lists DES server encryption keys. The file is specially
+              protected so that only privileged users can read or change it.</para>
+
+              <para>For instructions on maintaining this file, see <link linkend="HDRWQ355">Managing Server Encryption
+              Keys</link>.</para>
+
+              <indexterm>
+                <primary>KeyFileExt file</primary>
+
+                <secondary>function of</secondary>
+              </indexterm>
+
+              <indexterm>
+                <primary>files</primary>
+
+                <secondary>KeyFileExt</secondary>
+              </indexterm>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term><emphasis role="bold">KeyFileExt</emphasis></term>
+
+            <listitem>
               <para>A machine-independent, binary-format file that lists the server encryption keys the AFS server processes use to
               encrypt and decrypt tickets. The information in this file is the basis for secure communication in the cell, and so is
               extremely sensitive. The file is specially protected so that only privileged users can read or change it.</para>

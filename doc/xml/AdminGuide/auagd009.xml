@@ -224,7 +224,7 @@
           </listitem>
 
           <listitem>
-            <para>Defining AFS server encryption keys in the <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis> file as described
+            <para>Defining AFS server encryption keys in the <emphasis role="bold">/usr/afs/etc/KeyFileExt</emphasis> file as described
             in <link linkend="HDRWQ355">Managing Server Encryption Keys</link>.</para>
           </listitem>
 
@@ -1210,6 +1210,12 @@
 
             <row>
               <entry><emphasis role="bold">/usr/afs/etc/KeyFile</emphasis></entry>
+
+              <entry><computeroutput>-rw????---</computeroutput></entry>
+            </row>
+
+            <row>
+              <entry><emphasis role="bold">/usr/afs/etc/KeyFileExt</emphasis></entry>
 
               <entry><computeroutput>-rw????---</computeroutput></entry>
             </row>
