@@ -450,14 +450,16 @@
     when more machines are involved.</para>
 
     <para>One common cause of server encryption key problems is that the client's ticket is encrypted with a key that the server
-    process does not know. Usually this means that the <emphasis role="bold">/usr/afs/etc/KeyFile</emphasis> on the server machine
-    does not include the key in the <emphasis role="bold">afs</emphasis> Authentication Database entry, which the Authentication
-    Server's Ticket Granting Service (TGS) module is using to encrypt server tickets.</para>
+    process does not know. Usually this means that the server machine does not have the current key of the AFS service
+    principal, which the KDC is using to encrypt tickets.</para>
 
-    <para>Another possibility is that the <emphasis role="bold">KeyFile</emphasis> files on different machines do not contain the
-    same keys. In this case, communications among server processes themselves become impossible. For instance, AFS's replicated
-    database mechanism (Ubik) breaks down if the instances of a database server process on the different database server machines
-    are not using the same key.</para>
+    <para>Another possibility is that different server machines do not have the same keys. In this case, communications among
+    server processes themselves become impossible. For instance, AFS's replicated database mechanism (Ubik) breaks down if the
+    instances of a database server process on the different database server machines are not using the same key.</para>
+
+    <para>To compare the keys on a server machine with the key in the Kerberos database, use the <emphasis role="bold">asetkey
+    list</emphasis> command on the server machine and the Kerberos administration tools, as described in <link
+    linkend="HDRWQ359">Displaying Server Encryption Keys</link>.</para>
 
     <para>The appearance of the following error message when you direct a <emphasis role="bold">bos</emphasis> command to a file
     server machine in the local cell is one possible symptom of server encryption key mismatch. (Note, however, that you can also
@@ -468,9 +470,10 @@
    bos: failed to contact host's bosserver (security object was passed a bad ticket).
 </programlisting>
 
-    <para>The solution to server encryption key emergencies is to put a new AFS server encryption key in both the Authentication
-    Database and the <emphasis role="bold">KeyFile</emphasis> file on every server machine, so that the TGS and all server processes
-    again share the same key.</para>
+    <para>The solution to server encryption key emergencies is to create a new key for the AFS service principal with the
+    Kerberos administration tools, and add it on every server machine with the <emphasis
+    role="bold">asetkey add</emphasis> command, as instructed in <link linkend="HDRWQ363">To add a new server encryption
+    key</link>, so that the KDC and all server processes again share the same key.</para>
 
     <para>Installing a new server encryption key involves logging in to each
     server machine as root and using the <emphasis role="bold">asetkey
