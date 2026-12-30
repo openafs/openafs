@@ -1096,10 +1096,9 @@
     again share the same key.</para>
 
     <para>Installing a new server encryption key involves logging in to each
-    server machine as root and confirming that the correct (i.e., new) key
-    are in place in the <emphasis role="bold">KeyFileExt</emphasis> or
-    <emphasis role="bold">rxkad.keytab</emphasis> (for OpenAFS 1.8.x
-    releases).  The same keys must be installed on all servers in the cell,
+    server machine as root and using the <emphasis role="bold">asetkey
+    list</emphasis> command to confirm that the new key is in place.
+    The same keys must be installed on all servers in the cell,
     and when Kerberos is used for authentication, must match the key in the
     Kerberos database.</para>
 
